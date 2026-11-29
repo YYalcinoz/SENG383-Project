@@ -343,6 +343,23 @@ Request: `{ "title": "...", "description": "...", "developmentArea": "language",
 | 403 | A parent or a specialist, or a child asking about another child |
 | 404 | `{ "error": "Task not found" }`, the same for a task that does not exist and a task of another child |
 
+### Weekly statistics API format
+
+**GET `/api/children/:childId/statistics/weekly?weekStart=YYYY-MM-DD`**
+
+Header: `Authorization: Bearer <token>`
+
+`weekStart` is optional and can be any day of the week; the server turns it into that week's Monday with `getWeekRange`. Without it, the current week is used (FR-M7-05).
+
+A task belongs to the week of its `due_date` and counts as done if its `status` is `done` at the time of the request, even if it was finished in a later week (FR-M7-02). `rate` is `done / count` as a whole-number percentage, rounded to the nearest (1/3 → 33, 2/3 → 67); it is `null` when `count` is 0, so the page shows "no tasks this week" instead of 0% (FR-M7-04). `byArea` always lists the five development areas in this order, also those without tasks (FR-M7-03).
+
+| Status | Response |
+|---|---|
+| 200 | `{ "statistics": { "weekStart": "2026-11-16", "weekEnd": "2026-11-22", "total": { "done": 4, "count": 9, "rate": 44 }, "byArea": [{ "area": "motor", "done": 1, "count": 1, "rate": 100 }, { "area": "language", "done": 2, "count": 3, "rate": 67 }, { "area": "cognitive", "done": 0, "count": 0, "rate": null }, { "area": "social-emotional", "done": 1, "count": 3, "rate": 33 }, { "area": "self-care", "done": 0, "count": 2, "rate": 0 }] } }` |
+| 400 (invalid date) | `{ "error": "weekStart must be a date in YYYY-MM-DD format" }` |
+| 401 | Same as for every protected endpoint (see above) |
+| 403 | The user is a child, a parent of another child, or a specialist who is not linked to the child (FR-M7-06) |
+
 ### AI summary API format
 
 **GET `/api/children/:childId/summary/weekly?weekStart=YYYY-MM-DD`**
@@ -569,4 +586,5 @@ The images are wireframes of the planned screens; the login and role home screen
 | 2026-11-26 | JSON answers for unknown routes, no `X-Powered-By` header, `nosniff` and `no-store` on every response | Yağız Yalçınöz |
 | 2026-11-26 | Specialist entries API format and edit rules added | Zeynep Dila Tetik |
 | 2026-11-26 | How the documents page opens and downloads files | Yağız Yalçınöz |
+| 2026-11-29 | Weekly statistics API format | Yağız Yalçınöz |
 | 2026-11-29 | AI module: files, input and output, limits, mock text, startup check and logging | Yağız Yalçınöz |

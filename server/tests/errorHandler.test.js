@@ -13,6 +13,7 @@ const TABLES = {
   schedule: 'calendar_events',
   entries: 'specialist_entries',
   documents: 'documents',
+  'statistics/weekly': 'tasks',
 };
 
 afterAll((done) => {
