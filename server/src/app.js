@@ -5,6 +5,7 @@ const specialistRoutes = require('./routes/specialists');
 const taskRoutes = require('./routes/tasks');
 const scheduleRoutes = require('./routes/schedule');
 const entryRoutes = require('./routes/entries');
+const statisticsRoutes = require('./routes/statistics');
 const documentRoutes = require('./routes/documents');
 const { apiLimiter } = require('./middleware/rateLimit');
 
@@ -39,6 +40,7 @@ app.use('/api/children/:childId/specialists', specialistRoutes);
 app.use('/api/children/:childId/schedule', scheduleRoutes);
 app.use('/api/children/:childId/tasks', taskRoutes);
 app.use('/api/children/:childId/entries', entryRoutes);
+app.use('/api/children/:childId/statistics', statisticsRoutes);
 app.use('/api/children/:childId/documents', documentRoutes);
 // Unknown routes answer in the same { error } format instead of Express's HTML page
 app.use((req, res) => {
