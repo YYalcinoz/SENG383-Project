@@ -41,7 +41,9 @@ export default defineConfig({
       // Her çalıştırmada temiz seed verisiyle başlar
       command: 'npm run seed && npm start',
       cwd: path.join(dir, '../server'),
-      env: { ...process.env, DB_PATH, PORT: String(BACKEND_PORT), JWT_SECRET: 'e2e-only-secret' },
+      // AI_MODE is fixed to mock, so an AI_MODE=gemini in server/.env never makes the
+      // E2E tests call the real Gemini API (FR-M8-07)
+      env: { ...process.env, DB_PATH, PORT: String(BACKEND_PORT), JWT_SECRET: 'e2e-only-secret', AI_MODE: 'mock' },
       url: `http://localhost:${BACKEND_PORT}/api/health`,
       // Var olan bir sunucuyu asla kullanma: yanlış veritabanına bağlanmış olabilir
       reuseExistingServer: false,
