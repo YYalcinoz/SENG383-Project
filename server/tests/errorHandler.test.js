@@ -14,6 +14,7 @@ const TABLES = {
   entries: 'specialist_entries',
   documents: 'documents',
   'statistics/weekly': 'tasks',
+  'summary/weekly': 'tasks',
 };
 
 afterAll((done) => {

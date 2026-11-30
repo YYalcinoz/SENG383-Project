@@ -67,6 +67,16 @@ const uploadLimiter = createLimiter({
   message: 'Too many uploads, please try again in 15 minutes',
 });
 
+// The weekly AI summary (M8), per logged-in user (so it must run after authenticate).
+// Every request is counted: in gemini mode each one can use the provider's free quota,
+// and a user who reloads the page again and again must not use it up for everyone.
+// Normal use (a few weeks of a few children) stays far below the limit.
+const summaryLimiter = createLimiter({
+  limit: 30,
+  keyGenerator: (req) => `user:${req.user.id}`,
+  message: 'Too many summary requests, please try again in 15 minutes',
+});
+
 // For tests only; the server never calls it. A test file shares one app, so its
 // failed attempts add up across tests. A test file that does not test the limits
 // calls this in beforeEach, so a new test can never fail with an unexpected 429.
@@ -74,4 +84,11 @@ async function resetRateLimits() {
   await Promise.all(stores.map((store) => store.resetAll()));
 }
 
-module.exports = { apiLimiter, loginLimiter, linkSpecialistLimiter, uploadLimiter, resetRateLimits };
+module.exports = {
+  apiLimiter,
+  loginLimiter,
+  linkSpecialistLimiter,
+  uploadLimiter,
+  summaryLimiter,
+  resetRateLimits,
+};

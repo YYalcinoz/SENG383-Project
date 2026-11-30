@@ -83,7 +83,7 @@ npm run dev
 
 Open http://localhost:5173 in your browser. The login page should open. Log in with one of the [demo accounts](#demo-accounts) below (password `password123`). If the page says "Cannot reach the server", check that the backend in terminal 1 is running.
 
-**Login limit:** after 10 failed login attempts from the same IP address, login is blocked for 15 minutes; successful logins are not counted. The counters are kept in memory, so restarting the backend resets them. While you develop, all browsers on your machine share one IP address, so mistyped passwords of different users add up. Linking a specialist (20 failed attempts per parent), uploading documents (20 uploads per user) and the API as a whole (1000 requests per IP address) have limits too, each per 15 minutes.
+**Login limit:** after 10 failed login attempts from the same IP address, login is blocked for 15 minutes; successful logins are not counted. The counters are kept in memory, so restarting the backend resets them. While you develop, all browsers on your machine share one IP address, so mistyped passwords of different users add up. Linking a specialist (20 failed attempts per parent), uploading documents (20 uploads per user), AI summaries (30 requests per user) and the API as a whole (1000 requests per IP address) have limits too, each per 15 minutes.
 
 ## Running the tests
 
@@ -187,7 +187,7 @@ server/                  Express backend
   src/app.js             Express app: middleware, routers and the error handler
   src/index.js           Starts the server
   src/config.js          Reads the settings from .env
-  src/routes/            One router per module (auth, children, specialists, schedule, tasks, entries, statistics, documents)
+  src/routes/            One router per module (auth, children, specialists, schedule, tasks, entries, statistics, summary, documents)
   src/middleware/        Login, role and child access checks; rate limits
   src/utils/             Week and date helpers
   src/db/                SQLite connection, tables and query helpers
