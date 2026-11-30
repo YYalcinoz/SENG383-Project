@@ -1,5 +1,5 @@
 const express = require('express');
-const { all } = require('../db/helpers');
+const { all, get, run } = require('../db/helpers');
 const { authenticate, requireRole } = require('../middleware/auth');
 const { requireChildAccess } = require('../middleware/childAccess');
 const { summaryLimiter } = require('../middleware/rateLimit');
@@ -11,6 +11,9 @@ const { MAX_RECORDS } = require('../ai/prompts');
 const router = express.Router({ mergeParams: true });
 
 const NO_RECORDS_MESSAGE = 'There are no records for this week';
+
+// Must match the CHECK constraint on ai_feedback.rating
+const RATINGS = ['helpful', 'incorrect'];
 
 // Records of the same day: events first, then tasks, then entries (then by id), so the
 // AI and the source list always get them in the same order
@@ -87,6 +90,14 @@ router.get(
       return res.json({ summary: null, message: NO_RECORDS_MESSAGE });
     }
 
+    // The user's own earlier rating of this week, so the page can show it; never the
+    // rating of another user
+    const feedback = await get('SELECT rating FROM ai_feedback WHERE child_id = ? AND user_id = ? AND week_start = ?', [
+      req.child.id,
+      req.user.id,
+      week.start,
+    ]);
+
     let text;
     try {
       // FR-M8-03: the role chooses the prompt. All records are passed; the AI module
@@ -110,9 +121,45 @@ router.get(
         // so the AI cannot add a source of its own. Only the records the AI module
         // actually sent are listed.
         sources: records.slice(0, MAX_RECORDS).map(({ type, id, title, date }) => ({ type, id, title, date })),
+        myRating: feedback ? feedback.rating : null,
       },
     });
   }
 );
+
+// FR-M8-06, FR-M8-08: the parent or a linked specialist rates the summary of one week as
+// helpful or incorrect. The summary text is not sent or stored (SDD): it would come from
+// the client, so the server could not check it. Rating the same week again replaces the
+// earlier rating.
+router.post('/feedback', authenticate, requireRole('parent', 'specialist'), requireChildAccess, async (req, res) => {
+  const { weekStart, rating } = req.body || {};
+
+  // A missing weekStart is an error here: a rating always belongs to one week
+  if (!isValidDate(weekStart)) {
+    return res.status(400).json({ error: 'weekStart must be a date in YYYY-MM-DD format' });
+  }
+  if (!RATINGS.includes(rating)) {
+    return res.status(400).json({ error: 'Rating must be helpful or incorrect' });
+  }
+
+  // Any day of the week is stored as its Monday, so one week is always one row
+  const week = getWeekRange(weekStart);
+
+  // FR-M8-09: a week without records has no summary, so there is nothing to rate. The
+  // same function as the summary decides it, so the two can never disagree.
+  if ((await weekRecords(req.child.id, week)).length === 0) {
+    return res.status(400).json({ error: 'There is no summary for this week' });
+  }
+
+  // The user and the child come from the token and the URL, never from the body
+  await run(
+    `INSERT INTO ai_feedback (child_id, user_id, week_start, rating) VALUES (?, ?, ?, ?)
+      ON CONFLICT (child_id, user_id, week_start)
+      DO UPDATE SET rating = excluded.rating, created_at = CURRENT_TIMESTAMP`,
+    [req.child.id, req.user.id, week.start, rating]
+  );
+
+  res.json({ feedback: { weekStart: week.start, rating } });
+});
 
 module.exports = router;

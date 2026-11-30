@@ -113,6 +113,21 @@ db.serialize(() => {
     size_bytes INTEGER NOT NULL CHECK(size_bytes BETWEEN 1 AND 10485760),
     uploaded_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
   )`);
+
+  // M8: AI özeti geri bildirimi (FR-M8-06). Özetin kendisi saklanmaz, sadece kimin hangi
+  // çocuğun hangi haftasını nasıl puanladığı. week_start her zaman o haftanın Pazartesi'sidir
+  // (API getWeekRange ile çevirir, CHECK de bunu zorlar; strftime('%w') Pazartesi için '1'),
+  // böylece aynı hafta hep aynı satıra düşer. UNIQUE sayesinde bir kişi bir haftayı bir kez
+  // puanlar; tekrar puanlarsa satır güncellenir ve created_at son puanın zamanı olur.
+  db.run(`CREATE TABLE IF NOT EXISTS ai_feedback (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    child_id INTEGER NOT NULL REFERENCES users(id),
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    week_start TEXT NOT NULL CHECK(date(week_start) IS week_start AND strftime('%w', week_start) = '1'),
+    rating TEXT NOT NULL CHECK(rating IN ('helpful', 'incorrect')),
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(child_id, user_id, week_start)
+  )`);
 });
 
 module.exports = db;
