@@ -51,10 +51,14 @@ function canConnect(address, port) {
   });
 }
 
-// An IPv4 address of this machine on a real network, if there is one
-const networkAddress = Object.values(os.networkInterfaces())
-  .flat()
-  .find((i) => i && i.family === 'IPv4' && !i.internal)?.address;
+const interfaces = Object.values(os.networkInterfaces()).flat();
+// An IPv4 address of this machine on a real network, if there is one (CI and laptops have one)
+const networkAddress = interfaces.find((i) => i.family === 'IPv4' && !i.internal)?.address;
+const hasIpv6Loopback = interfaces.some((i) => i.address === '::1');
+
+// Tests that need a network address or IPv6 are reported as skipped on a machine without
+// them, instead of passing without checking anything
+const describeIf = (condition) => (condition ? describe : describe.skip);
 
 let running;
 
@@ -73,15 +77,6 @@ test('by default the API listens on 127.0.0.1 only (F-07)', async () => {
   expect(running.output.stderr).not.toContain('other devices on the network');
 });
 
-test('by default other devices cannot connect', async () => {
-  // Needs a network address of this machine (CI and laptops have one)
-  if (!networkAddress) return;
-  running = startServer();
-  const { port } = await running.started;
-
-  expect(await canConnect('127.0.0.1', port)).toBe(true);
-  expect(await canConnect(networkAddress, port)).toBe(false);
-});
 
 test('HOST=0.0.0.0 opens the API to the network on purpose, with a warning', async () => {
   running = startServer({ HOST: '0.0.0.0' });
@@ -94,19 +89,30 @@ test('HOST=0.0.0.0 opens the API to the network on purpose, with a warning', asy
   );
 });
 
-test('with HOST=0.0.0.0 other devices can connect', async () => {
-  if (!networkAddress) return;
-  running = startServer({ HOST: '0.0.0.0' });
-  const { port } = await running.started;
+describeIf(networkAddress)('from another device (needs a network address)', () => {
+  test('by default other devices cannot connect', async () => {
+    running = startServer();
+    const { port } = await running.started;
 
-  expect(await canConnect(networkAddress, port)).toBe(true);
+    expect(await canConnect('127.0.0.1', port)).toBe(true);
+    expect(await canConnect(networkAddress, port)).toBe(false);
+  });
+
+  test('with HOST=0.0.0.0 other devices can connect', async () => {
+    running = startServer({ HOST: '0.0.0.0' });
+    const { port } = await running.started;
+
+    expect(await canConnect(networkAddress, port)).toBe(true);
+  });
 });
 
-test('an IPv6 address is shown in brackets', async () => {
-  running = startServer({ HOST: '::1' });
-  const { host } = await running.started.catch(() => ({ host: 'no IPv6' }));
+describeIf(hasIpv6Loopback)('IPv6 (needs the ::1 loopback)', () => {
+  test('an IPv6 address is shown in brackets and counts as this computer only', async () => {
+    running = startServer({ HOST: '::1' });
+    const { host, port } = await running.started;
 
-  // Some machines have no IPv6 loopback; then the server cannot start on ::1 at all
-  expect(['[::1]', 'no IPv6']).toContain(host);
-  expect(running.output.stderr).not.toContain('other devices on the network');
+    expect(host).toBe('[::1]');
+    expect(await canConnect('::1', port)).toBe(true);
+    expect(running.output.stderr).not.toContain('other devices on the network');
+  });
 });

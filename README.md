@@ -99,6 +99,8 @@ cd client
 npm test
 ```
 
+On Windows, the first `npm test` in `server` may open a Windows Defender Firewall window for Node.js: one test starts the backend on all network interfaces (`HOST=0.0.0.0`) to check that this setting works. Choosing Cancel is fine; the tests still pass.
+
 Add `:coverage` (`npm run test:coverage`) to also measure test coverage; the HTML report is written to `coverage/index.html` in the same folder. The tests fail if branch coverage drops below 60% (NFR-05).
 
 Linter (oxlint), in `server` or `client`:
