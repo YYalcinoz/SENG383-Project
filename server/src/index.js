@@ -14,7 +14,17 @@ try {
 const app = require('./app');
 
 const PORT = process.env.PORT || 3000;
+// Only this computer can reach the API by default. On another address, anyone on the same
+// network could reach it, and log in to the demo accounts with their published password.
+// HOST=0.0.0.0 opens it to the network on purpose, for example to try the app on a phone.
+const HOST = process.env.HOST || '127.0.0.1';
+const LOOPBACK = ['127.0.0.1', '::1', 'localhost'];
 
-app.listen(PORT, () => {
-    console.log(`Server running on http://localhost:${PORT}`);
+const server = app.listen(PORT, HOST, () => {
+  const { address, port } = server.address();
+  const shown = address.includes(':') ? `[${address}]` : address;
+  console.log(`Server running on http://${shown}:${port}`);
+  if (!LOOPBACK.includes(HOST)) {
+    console.warn(`HOST is ${HOST}: other devices on the network can reach the API.`);
+  }
 });

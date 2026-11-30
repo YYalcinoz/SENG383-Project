@@ -44,7 +44,7 @@ export default defineConfig({
       // AI_MODE is fixed to mock, so an AI_MODE=gemini in server/.env never makes the
       // E2E tests call the real Gemini API (FR-M8-07)
       env: { ...process.env, DB_PATH, PORT: String(BACKEND_PORT), JWT_SECRET: 'e2e-only-secret', AI_MODE: 'mock' },
-      url: `http://localhost:${BACKEND_PORT}/api/health`,
+      url: `http://127.0.0.1:${BACKEND_PORT}/api/health`,
       // Var olan bir sunucuyu asla kullanma: yanlış veritabanına bağlanmış olabilir
       reuseExistingServer: false,
       timeout: 60_000,
@@ -52,7 +52,7 @@ export default defineConfig({
     {
       command: `npm run dev -- --port ${FRONTEND_PORT} --strictPort`,
       cwd: path.join(dir, '../client'),
-      env: { ...process.env, API_URL: `http://localhost:${BACKEND_PORT}` },
+      env: { ...process.env, API_URL: `http://127.0.0.1:${BACKEND_PORT}` },
       url: `http://localhost:${FRONTEND_PORT}`,
       reuseExistingServer: false,
       timeout: 60_000,
