@@ -131,6 +131,7 @@ In GitHub Actions, every pull request runs the server and client linters, the se
 | Problem | Solution |
 |---|---|
 | `npm install` warns about an unsupported engine, or the app fails to start | Check `node -v`; Node.js 22 or later is required. |
+| The backend stops with `Error: Could not locate the bindings file` | The install script of `sqlite3`, which builds its native part, did not run. npm 12 runs only the install scripts allowed in `allowScripts` in `server/package.json`. In `server`, run `npm rebuild sqlite3`. If `sqlite3` was updated, approve the new version first with `npm install-scripts approve sqlite3`. |
 | The login page says "Cannot reach the server" | Start the backend (`cd server` then `npm start`) and reload the page. |
 | The login page says "Too many failed login attempts, please try again in 15 minutes" | Wait 15 minutes, or stop the backend and run `npm start` again to reset the counter. |
 | `Error: listen EADDRINUSE` on port 3000 | Another program (often an earlier backend that is still running) uses port 3000. Stop it and run `npm start` again; the frontend expects the backend on port 3000. |

@@ -20,7 +20,8 @@ export default defineConfig({
   // at a time. Rule for every new test: a test that changes data must either undo its change
   // (e.g. link a specialist, then unlink them) or use data that no other test relies on.
   // The login tests rely on Ayşe, Zeynep and Mehmet being linked to Zeynep only; Fatma, Ali and Elif
-  // are free for tests that change data. There is deliberately no reset endpoint: a test-only
+  // are free for tests that change data. Flow 2 adds one task to Zeynep (there is no API to
+  // delete it), so no test may rely on Zeynep having no tasks. There is deliberately no reset endpoint: a test-only
   // route that wipes the database would be dangerous if it were ever enabled in production.
   workers: 1,
   fullyParallel: false,
