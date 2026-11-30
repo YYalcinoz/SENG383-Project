@@ -67,7 +67,7 @@ cd ..
 
 The backend and the frontend run in two separate terminals.
 
-**Terminal 1, backend** (http://localhost:3000):
+**Terminal 1, backend** (http://127.0.0.1:3000, reachable only from this computer):
 
 ```bash
 cd server
@@ -98,6 +98,8 @@ npm test
 cd client
 npm test
 ```
+
+On Windows, the first `npm test` in `server` may open a Windows Defender Firewall window for Node.js: one test starts the backend on all network interfaces (`HOST=0.0.0.0`) to check that this setting works. Choosing Cancel is fine; the tests still pass.
 
 Add `:coverage` (`npm run test:coverage`) to also measure test coverage; the HTML report is written to `coverage/index.html` in the same folder. The tests fail if branch coverage drops below 60% (NFR-05).
 
@@ -171,9 +173,13 @@ Optional environment variables for the backend (copy `server/.env.example` to `s
 | Variable | Default | Description |
 |---|---|---|
 | `PORT` | `3000` | Port of the backend server |
+| `HOST` | `127.0.0.1` | Address the backend listens on. Only this computer can reach it; `0.0.0.0` opens it to the network (use only on a network you trust) |
 | `DB_PATH` | `server/database.db` | Path of the SQLite database file |
 | `UPLOAD_DIR` | `server/uploads` | Folder where uploaded documents are stored |
 | `JWT_SECRET` | random on each start | Secret that signs login tokens; without it, users are logged out when the server restarts |
+| `AI_MODE` | `mock` | `mock` returns a sample summary without calling any service; `gemini` calls the Gemini API. A wrong value stops the server at start |
+| `GEMINI_API_KEY` | none | API key from Google AI Studio; needed for `AI_MODE=gemini` |
+| `GEMINI_MODEL` | none | Gemini model name; needed for `AI_MODE=gemini` (see `server/.env.example`) |
 
 ## Project structure
 

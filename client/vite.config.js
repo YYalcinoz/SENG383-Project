@@ -5,8 +5,10 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
-      // E2E testleri backend'i başka bir portta çalıştırır (e2e/playwright.config.js)
-      '/api': process.env.API_URL || 'http://localhost:3000',
+      // The backend listens on 127.0.0.1 only (server/src/index.js); the address is written
+      // out, because "localhost" may resolve to ::1 first. The E2E tests run the backend on
+      // another port (e2e/playwright.config.js).
+      '/api': process.env.API_URL || 'http://127.0.0.1:3000',
     },
   },
   test: {
