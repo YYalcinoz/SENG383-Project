@@ -20,7 +20,8 @@ export default defineConfig({
   // at a time. Rule for every new test: a test that changes data must either undo its change
   // (e.g. link a specialist, then unlink them) or use data that no other test relies on.
   // The login tests rely on Ayşe, Zeynep and Mehmet being linked to Zeynep only; Fatma, Ali and Elif
-  // are free for tests that change data. There is deliberately no reset endpoint: a test-only
+  // are free for tests that change data. Flow 2 adds one task to Zeynep (there is no API to
+  // delete it), so no test may rely on Zeynep having no tasks. There is deliberately no reset endpoint: a test-only
   // route that wipes the database would be dangerous if it were ever enabled in production.
   workers: 1,
   fullyParallel: false,
@@ -44,7 +45,7 @@ export default defineConfig({
       // AI_MODE is fixed to mock, so an AI_MODE=gemini in server/.env never makes the
       // E2E tests call the real Gemini API (FR-M8-07)
       env: { ...process.env, DB_PATH, PORT: String(BACKEND_PORT), JWT_SECRET: 'e2e-only-secret', AI_MODE: 'mock' },
-      url: `http://localhost:${BACKEND_PORT}/api/health`,
+      url: `http://127.0.0.1:${BACKEND_PORT}/api/health`,
       // Var olan bir sunucuyu asla kullanma: yanlış veritabanına bağlanmış olabilir
       reuseExistingServer: false,
       timeout: 60_000,
@@ -52,7 +53,7 @@ export default defineConfig({
     {
       command: `npm run dev -- --port ${FRONTEND_PORT} --strictPort`,
       cwd: path.join(dir, '../client'),
-      env: { ...process.env, API_URL: `http://localhost:${BACKEND_PORT}` },
+      env: { ...process.env, API_URL: `http://127.0.0.1:${BACKEND_PORT}` },
       url: `http://localhost:${FRONTEND_PORT}`,
       reuseExistingServer: false,
       timeout: 60_000,

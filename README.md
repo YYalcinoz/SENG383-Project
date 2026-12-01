@@ -67,7 +67,7 @@ cd ..
 
 The backend and the frontend run in two separate terminals.
 
-**Terminal 1, backend** (http://localhost:3000):
+**Terminal 1, backend** (http://127.0.0.1:3000, reachable only from this computer):
 
 ```bash
 cd server
@@ -99,6 +99,8 @@ cd client
 npm test
 ```
 
+On Windows, the first `npm test` in `server` may open a Windows Defender Firewall window for Node.js: one test starts the backend on all network interfaces (`HOST=0.0.0.0`) to check that this setting works. Choosing Cancel is fine; the tests still pass.
+
 Add `:coverage` (`npm run test:coverage`) to also measure test coverage; the HTML report is written to `coverage/index.html` in the same folder. The tests fail if branch coverage drops below 60% (NFR-05).
 
 Linter (oxlint), in `server` or `client`:
@@ -129,6 +131,7 @@ In GitHub Actions, every pull request runs the server and client linters, the se
 | Problem | Solution |
 |---|---|
 | `npm install` warns about an unsupported engine, or the app fails to start | Check `node -v`; Node.js 22 or later is required. |
+| The backend stops with `Error: Could not locate the bindings file` | The install script of `sqlite3`, which builds its native part, did not run. npm 12 runs only the install scripts allowed in `allowScripts` in `server/package.json`. In `server`, run `npm rebuild sqlite3`. If `sqlite3` was updated, approve the new version first with `npm install-scripts approve sqlite3`. |
 | The login page says "Cannot reach the server" | Start the backend (`cd server` then `npm start`) and reload the page. |
 | The login page says "Too many failed login attempts, please try again in 15 minutes" | Wait 15 minutes, or stop the backend and run `npm start` again to reset the counter. |
 | `Error: listen EADDRINUSE` on port 3000 | Another program (often an earlier backend that is still running) uses port 3000. Stop it and run `npm start` again; the frontend expects the backend on port 3000. |
@@ -170,9 +173,13 @@ Optional environment variables for the backend (copy `server/.env.example` to `s
 | Variable | Default | Description |
 |---|---|---|
 | `PORT` | `3000` | Port of the backend server |
+| `HOST` | `127.0.0.1` | Address the backend listens on. Only this computer can reach it; `0.0.0.0` opens it to the network (use only on a network you trust) |
 | `DB_PATH` | `server/database.db` | Path of the SQLite database file |
 | `UPLOAD_DIR` | `server/uploads` | Folder where uploaded documents are stored |
 | `JWT_SECRET` | random on each start | Secret that signs login tokens; without it, users are logged out when the server restarts |
+| `AI_MODE` | `mock` | `mock` returns a sample summary without calling any service; `gemini` calls the Gemini API. A wrong value stops the server at start |
+| `GEMINI_API_KEY` | none | API key from Google AI Studio; needed for `AI_MODE=gemini` |
+| `GEMINI_MODEL` | none | Gemini model name; needed for `AI_MODE=gemini` (see `server/.env.example`) |
 
 ## Project structure
 

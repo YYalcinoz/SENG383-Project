@@ -8,7 +8,7 @@
 
 ## 1. Architecture Overview
 
-The system is a client–server web application. A React single-page application runs in the browser and talks only to an Express REST API under `/api`; during development the Vite dev server forwards `/api` requests to the backend, so the browser never calls the backend directly. The backend checks the JWT and the user's access on every protected request, stores data in a single SQLite file, and is the only part that calls the AI service, so the API key and the child's records never reach the browser unchecked.
+The system is a client–server web application. A React single-page application runs in the browser and talks only to an Express REST API under `/api`; during development the Vite dev server forwards `/api` requests to the backend, so the browser never calls the backend directly. The backend listens only on `127.0.0.1` by default (`HOST`), so other devices on the network cannot reach the API. The backend checks the JWT and the user's access on every protected request, stores data in a single SQLite file, and is the only part that calls the AI service, so the API key and the child's records never reach the browser unchecked.
 
 ```mermaid
 flowchart LR
@@ -591,5 +591,6 @@ The images are wireframes of the planned screens; the login and role home screen
 | 2026-11-26 | How the documents page opens and downloads files | Yağız Yalçınöz |
 | 2026-11-29 | Weekly statistics API format | Yağız Yalçınöz |
 | 2026-11-29 | AI module: files, input and output, limits, mock text, startup check and logging | Yağız Yalçınöz |
+| 2026-11-30 | The backend listens on 127.0.0.1 only | Yağız Yalçınöz |
 | 2026-12-01 | AI summary API: records used, order, source list, rate limit and 502 handling | Zeynep Dila Tetik |
 | 2026-12-01 | AI summary feedback: table rules, replacing a rating and `myRating` in the summary | Zeynep Dila Tetik |
