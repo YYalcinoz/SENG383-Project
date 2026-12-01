@@ -250,9 +250,13 @@ erDiagram
 
 Every error answer of the server is JSON (only a document download returns the file itself): a route that does not exist returns `404 { "error": "Not found" }` instead of Express's HTML page, and a 500 returns `{ "error": "Internal server error" }` without internal details. The `X-Powered-By` header is not sent, so a response does not tell which framework the server runs on. Every response has `X-Content-Type-Options: nosniff`, so browsers use the Content-Type the server sends and never read a response as HTML, and `Cache-Control: no-store`, so a child's data is not kept in the browser cache of a computer the family shares (a document download uses `private, no-store`). Because nothing is cached, the API sends no `ETag`.
 
-**Text lengths.** The limits on titles, descriptions and texts (for example "at most 200 characters") are counted as JavaScript counts the length of a string, in UTF-16 code units, by the backend and by the `maxLength` of the form fields alike. Letters, including Turkish ones, count as one, but an emoji counts as two, so a title made only of emoji can hold at most 100 of them. Document names are the exception: they are counted in Unicode characters (at most 255), so shortening a long name never cuts an emoji in half.
+### Text lengths
 
-**Rate limits.** Every limit counts requests in a 15-minute window and is kept in memory, so it starts again from zero when the backend restarts. A request over a limit gets `429` with `{ "error": "..." }`, and the `RateLimit` and `RateLimit-Policy` headers say when the window resets. The client's IP is taken from the connection; `trust proxy` is not set, because otherwise a client could choose its own IP with an `X-Forwarded-For` header. During development all requests come through the Vite proxy from the same machine, so all users of one computer share the IP limits.
+The limits on titles, descriptions and texts (for example "at most 200 characters") are counted as JavaScript counts the length of a string, in UTF-16 code units, by the backend and by the `maxLength` of the form fields alike. Letters, including Turkish ones, count as one, but an emoji counts as two, so a title made only of emoji can hold at most 100 of them. Document names are the exception: they are counted in Unicode characters (at most 255), so shortening a long name never cuts an emoji in half.
+
+### Rate limits
+
+Every limit counts requests in a 15-minute window and is kept in memory, so it starts again from zero when the backend restarts. A request over a limit gets `429` with `{ "error": "..." }`, and the `RateLimit` and `RateLimit-Policy` headers say when the window resets. The client's IP is taken from the connection; `trust proxy` is not set, because otherwise a client could choose its own IP with an `X-Forwarded-For` header. During development all requests come through the Vite proxy from the same machine, so all users of one computer share the IP limits.
 
 | Limit | Counts | 429 response |
 |---|---|---|
@@ -275,7 +279,7 @@ Request: `{ "email": "...", "password": "..." }`
 | 200 | `{ "token": "...", "user": { "id": 1, "name": "...", "role": "parent" } }` |
 | 400 | `{ "error": "Email and password are required" }` |
 | 401 | `{ "error": "Invalid email or password" }` |
-| 429 | After 10 failed attempts from the same IP in 15 minutes (see [Rate limits](#4-api--interfaces)) |
+| 429 | After 10 failed attempts from the same IP in 15 minutes (see [Rate limits](#rate-limits)) |
 
 **GET `/api/auth/me`**
 
@@ -316,7 +320,7 @@ Request: `{ "email": "...", "specialistType": "teacher" }`. `specialistType` is 
 | 400 | `{ "error": "Email is required" }` or `{ "error": "Specialist type must be one of: ..." }` |
 | 400 | `{ "error": "No registered specialist with this email" }`, the same for an unknown email and for the email of a parent or a child (FR-M2-02) |
 | 409 | `{ "error": "This specialist is already linked to the child" }` |
-| 429 | After 20 failed attempts of the same parent in 15 minutes (see [Rate limits](#4-api--interfaces)) |
+| 429 | After 20 failed attempts of the same parent in 15 minutes (see [Rate limits](#rate-limits)) |
 
 **DELETE `/api/children/:childId/specialists/:specialistId`** (the child's parent only; the confirmation step is in the UI)
 
@@ -350,7 +354,7 @@ Request: `multipart/form-data` with exactly one part, a file in the field `file`
 | 400 | `{ "error": "Choose a file to upload" }` (no file), `{ "error": "Send exactly one file in the \"file\" field" }` (another field or a second part), or `{ "error": "The upload could not be read" }` (a broken multipart body) |
 | 400 (FR-M6-02) | `{ "error": "Only PDF, PNG and JPEG files can be uploaded" }`, decided by the first bytes of the file, not by its name or the type the browser sends |
 | 413 (FR-M6-06) | `{ "error": "The file must be at most 10 MB" }` |
-| 429 | After 20 uploads of the same user in 15 minutes (see [Rate limits](#4-api--interfaces)) |
+| 429 | After 20 uploads of the same user in 15 minutes (see [Rate limits](#rate-limits)) |
 
 **GET `/api/children/:childId/documents/:documentId/download`**
 
