@@ -6,9 +6,11 @@ const sqlite3 = require('sqlite3');
 const bcrypt = require('bcryptjs');
 const { addDays, getWeekRange, today } = require('../src/utils/week');
 
-const runSeed = (dbPath) =>
+// UPLOAD_DIR is always a folder of the test: the seed empties the upload folder, and it
+// must never touch the developer's own server/uploads
+const runSeed = (dbPath, uploadDir = path.join(path.dirname(dbPath), 'uploads')) =>
   execFileSync(process.execPath, [path.resolve(__dirname, '../scripts/seed.js')], {
-    env: { ...process.env, DB_PATH: dbPath },
+    env: { ...process.env, DB_PATH: dbPath, UPLOAD_DIR: uploadDir },
     encoding: 'utf8',
   });
 
@@ -242,5 +244,75 @@ describe('seed script', () => {
       );
       expect(rows).toEqual([{ count: 0 }]);
     });
+  });
+});
+
+describe('seed script and the upload folder (M6)', () => {
+  const UUID_A = '9a2df530-19d4-4e88-bd44-fdd447cceb49';
+  const UUID_B = '0c1b8e2f-5d3a-4f6e-9b7c-1a2b3c4d5e6f';
+  let dir, dbPath, uploadDir;
+
+  beforeEach(() => {
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'helix-seed-uploads-'));
+    dbPath = path.join(dir, 'test.db');
+    uploadDir = path.join(dir, 'uploads');
+  });
+
+  afterEach(() => {
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+
+  test('removes the uploaded files of the old database and keeps everything else', () => {
+    fs.mkdirSync(uploadDir);
+    fs.writeFileSync(path.join(uploadDir, UUID_A), '%PDF-old');
+    fs.writeFileSync(path.join(uploadDir, UUID_B), 'old png');
+    // Not an uploaded document: a file with another name, an upper-case UUID, and a folder
+    fs.writeFileSync(path.join(uploadDir, 'notes.txt'), 'keep me');
+    fs.writeFileSync(path.join(uploadDir, UUID_A.toUpperCase()), 'keep me too');
+    fs.mkdirSync(path.join(uploadDir, '1b4e28ba-2fa1-41d2-883f-0016d3cca427'));
+
+    const output = runSeed(dbPath, uploadDir);
+
+    expect(fs.readdirSync(uploadDir).sort()).toEqual(
+      ['1b4e28ba-2fa1-41d2-883f-0016d3cca427', 'notes.txt', UUID_A.toUpperCase()].sort()
+    );
+    expect(output).toContain('Removed 2 uploaded files of the old database');
+    expect(output).toContain(`Kept 3 other entries in ${uploadDir}`);
+    expect(output).toContain('Seed process completed.');
+  });
+
+  // Creating a symbolic link on Windows needs administrator rights or developer mode
+  const describeIf = (condition) => (condition ? describe : describe.skip);
+
+  describeIf(process.platform !== 'win32')('symbolic links', () => {
+    test('a symbolic link is neither followed nor removed', () => {
+      const outside = path.join(dir, 'outside');
+      fs.mkdirSync(outside);
+      fs.writeFileSync(path.join(outside, UUID_B), 'must stay');
+      fs.mkdirSync(uploadDir);
+      fs.symlinkSync(path.join(outside, UUID_B), path.join(uploadDir, UUID_A));
+
+      runSeed(dbPath, uploadDir);
+
+      expect(fs.lstatSync(path.join(uploadDir, UUID_A)).isSymbolicLink()).toBe(true);
+      expect(fs.readFileSync(path.join(outside, UUID_B), 'utf8')).toBe('must stay');
+    });
+  });
+
+  test('works when the upload folder does not exist yet, and says nothing about it', () => {
+    const output = runSeed(dbPath, uploadDir);
+
+    expect(fs.existsSync(uploadDir)).toBe(false);
+    expect(output).not.toMatch(/Removed|Kept/);
+    expect(output).toContain('Seed process completed.');
+  });
+
+  test('an empty upload folder stays and nothing is reported', () => {
+    fs.mkdirSync(uploadDir);
+
+    const output = runSeed(dbPath, uploadDir);
+
+    expect(fs.readdirSync(uploadDir)).toEqual([]);
+    expect(output).not.toMatch(/Removed|Kept/);
   });
 });
