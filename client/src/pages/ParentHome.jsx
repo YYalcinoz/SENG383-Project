@@ -9,7 +9,7 @@ const MODULES = [
   { label: 'Entries', slug: 'entries' },
   { label: 'Documents', slug: 'documents' },
   { label: 'Statistics' },
-  { label: 'AI summary' },
+  { label: 'AI summary', slug: 'summary' },
 ]
 
 export default function ParentHome() {

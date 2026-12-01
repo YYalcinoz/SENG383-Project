@@ -19,7 +19,7 @@ A web-based decision support platform that brings parents, specialists and child
 | M5 – Specialist entries | Ready | Parents and linked specialists see a child's entries. Linked specialists add entries and edit their own, which are then marked as edited. A child does not see entries. |
 | M6 – Documents | Ready | Parents and linked specialists upload PDF, PNG and JPEG files (at most 10 MB) for a child, see who uploaded each one and when, and open or download them. A child does not see documents. |
 | M7 – Weekly statistics | Not started | |
-| M8 – Role-based AI summary | Not started | |
+| M8 – Role-based AI summary | Ready | Parents and linked specialists see an AI summary of a child's week, labelled "AI-generated", with links to the records it is based on, and rate it as helpful or incorrect. Parents and specialists get different summaries. A child does not see summaries. By default the summary comes from the mock mode (see `AI_MODE`). |
 
 The monthly view (FR-M3-06) and the "Overdue" label (FR-M4-09) are "Could" requirements and are not part of v0.1.
 

@@ -12,6 +12,7 @@ import MySchedulePage from './pages/MySchedulePage.jsx'
 import ParentHome from './pages/ParentHome.jsx'
 import SchedulePage from './pages/SchedulePage.jsx'
 import SpecialistHome from './pages/SpecialistHome.jsx'
+import SummaryPage from './pages/SummaryPage.jsx'
 import TasksPage from './pages/TasksPage.jsx'
 import MyTasksPage from './pages/MyTasksPage.jsx'
 
@@ -44,6 +45,7 @@ export default function App() {
         <Route path="/parent/children/:childId/tasks" element={<TasksPage />} />
         <Route path="/parent/children/:childId/entries" element={<EntriesPage />} />
         <Route path="/parent/children/:childId/documents" element={<DocumentsPage />} />
+        <Route path="/parent/children/:childId/summary" element={<SummaryPage />} />
       </Route>
 
       <Route
@@ -58,6 +60,7 @@ export default function App() {
         <Route path="/specialist/children/:childId/tasks" element={<TasksPage />} />
         <Route path="/specialist/children/:childId/entries" element={<EntriesPage />} />
         <Route path="/specialist/children/:childId/documents" element={<DocumentsPage />} />
+        <Route path="/specialist/children/:childId/summary" element={<SummaryPage />} />
       </Route>
 
       <Route

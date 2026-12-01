@@ -1,0 +1,145 @@
+.summary-page {
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+  padding: 0 16px 32px;
+}
+
+.summary-page section,
+.summary-page article {
+  width: 100%;
+  max-width: 640px;
+  text-align: left;
+}
+
+.summary-page h3,
+.summary-page h4 {
+  margin: 0 0 8px;
+  color: var(--text-h);
+}
+
+.summary-week {
+  display: grid;
+  gap: 16px;
+}
+
+.summary-week .week-nav {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.summary-week .week-nav-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.summary {
+  /* Padding ve kenarlık genişliğin içinde: yoksa 100% + padding mobilde sayfayı yana taşırır */
+  box-sizing: border-box;
+  display: grid;
+  gap: 8px;
+  padding: 12px 16px;
+  border: 1px solid var(--accent-border);
+  border-radius: 8px;
+  background: var(--accent-bg);
+}
+
+.summary-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.summary-heading h4 {
+  margin: 0;
+}
+
+/* Etiketin yazı rengi normal başlık rengi: mor vurgu rengi açık mor zeminde 4.5:1'in altında kalır */
+.ai-label {
+  padding: 0 8px;
+  font-size: 0.8em;
+  font-weight: 600;
+  color: var(--text-h);
+  border: 1px solid var(--accent-border);
+  border-radius: 999px;
+}
+
+/* AI'ın verdiği satır sonları korunur */
+.summary-text {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  color: var(--text-h);
+}
+
+.summary-note {
+  margin: 0;
+  font-size: 0.85em;
+}
+
+.source-list {
+  display: grid;
+  gap: 6px;
+  padding-left: 20px;
+  margin: 0;
+}
+
+.source-meta {
+  font-size: 0.9em;
+}
+
+.feedback-buttons,
+.summary-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Seçili puan kalın kenarlık ve yazı kalınlığıyla da belli olur, sadece renkle değil */
+.feedback-button.selected {
+  font-weight: 600;
+  border: 2px solid var(--accent-border);
+  background: var(--accent-bg);
+}
+
+.summary-page button {
+  padding: 6px 12px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.summary-page button:disabled {
+  cursor: not-allowed;
+}
+
+.summary-page .notice:empty {
+  display: none;
+}
+
+.summary-page .form-error {
+  margin: 0;
+  color: var(--error);
+}
+
+.summary-loading,
+.summary-empty {
+  margin: 0;
+  text-align: center;
+}
+
+/* Dar ekranlarda üç hafta butonu tek satıra sığsın (schedule sayfasındaki gibi) */
+@media (max-width: 420px) {
+  .summary-week .week-nav-buttons {
+    gap: 6px;
+  }
+
+  .summary-week .week-nav-buttons button {
+    padding: 6px 8px;
+    font-size: 0.9em;
+  }
+}
