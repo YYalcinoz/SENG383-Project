@@ -139,7 +139,7 @@ In GitHub Actions, every pull request runs the server and client linters, the se
 
 ## Sample data
 
-All data is synthetic. `npm run seed` creates the database file `server/database.db` with three families (a parent and a child each) and three specialists. The third family, Selin and Deniz Kaya, has demo calendar events and tasks in the current week and the next week, counted from the day the seed runs, so the pages are never empty during a demo. The script deletes any existing database file first, so it always builds the current schema with the same sample data. Run it again after pulling changes to the schema. Anything added through the application is lost, and the backend must be stopped first, because a running server keeps using the deleted file.
+All data is synthetic. `npm run seed` creates the database file `server/database.db` with three families (a parent and a child each) and three specialists. The third family, Selin and Deniz Kaya, has demo calendar events and tasks in the current week and the next week, counted from the day the seed runs, so the pages are never empty during a demo. The script deletes any existing database file first, so it always builds the current schema with the same sample data. It also deletes the uploaded documents in the upload folder (`UPLOAD_DIR`), because their database rows are gone; other files there are kept. Run it again after pulling changes to the schema. Anything added through the application is lost, and the backend must be stopped first, because a running server keeps using the deleted file.
 
 ### Demo accounts
 
@@ -196,9 +196,9 @@ server/                  Express backend
   src/config.js          Reads the settings from .env
   src/routes/            One router per module (auth, children, specialists, schedule, tasks, entries, statistics, documents)
   src/middleware/        Login, role and child access checks; rate limits
-  src/utils/             Week and date helpers
+  src/utils/             Week and date helpers; the name format of uploaded files
   src/db/                SQLite connection, tables and query helpers
-  scripts/               Seed data (seed.js) and database reset (resetDatabase.js)
+  scripts/               Seed data (seed.js), database reset (resetDatabase.js) and upload folder cleanup (clearUploads.js)
   tests/                 Jest + Supertest tests
 e2e/                     Playwright end-to-end tests
 docs/                    SRS, SDD and PMP

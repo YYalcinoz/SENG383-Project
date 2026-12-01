@@ -12,6 +12,9 @@ const BACKEND_PORT = 3100
 const FRONTEND_PORT = 5180
 const DATA_DIR = path.join(dir, '.data')
 const DB_PATH = path.join(DATA_DIR, 'e2e.db')
+// Uploaded documents go here, not to server/uploads, so the E2E tests never add files to
+// (and the seed never removes files from) the developer's own upload folder (M6)
+const UPLOAD_DIR = path.join(DATA_DIR, 'uploads')
 fs.mkdirSync(DATA_DIR, { recursive: true })
 
 export default defineConfig({
@@ -21,7 +24,9 @@ export default defineConfig({
   // (e.g. link a specialist, then unlink them) or use data that no other test relies on.
   // The login tests rely on Ayşe, Zeynep and Mehmet being linked to Zeynep only; Fatma, Ali and Elif
   // are free for tests that change data. Flow 2 adds one task to Zeynep (there is no API to
-  // delete it), so no test may rely on Zeynep having no tasks. There is deliberately no reset endpoint: a test-only
+  // delete it), so no test may rely on Zeynep having no tasks. The documents test uploads one
+  // file for Deniz (documents cannot be deleted), so no test may rely on Deniz having a fixed
+  // number of documents. There is deliberately no reset endpoint: a test-only
   // route that wipes the database would be dangerous if it were ever enabled in production.
   workers: 1,
   fullyParallel: false,
@@ -44,7 +49,7 @@ export default defineConfig({
       cwd: path.join(dir, '../server'),
       // AI_MODE is fixed to mock, so an AI_MODE=gemini in server/.env never makes the
       // E2E tests call the real Gemini API (FR-M8-07)
-      env: { ...process.env, DB_PATH, PORT: String(BACKEND_PORT), JWT_SECRET: 'e2e-only-secret', AI_MODE: 'mock' },
+      env: { ...process.env, DB_PATH, UPLOAD_DIR, PORT: String(BACKEND_PORT), JWT_SECRET: 'e2e-only-secret', AI_MODE: 'mock' },
       url: `http://127.0.0.1:${BACKEND_PORT}/api/health`,
       // Var olan bir sunucuyu asla kullanma: yanlış veritabanına bağlanmış olabilir
       reuseExistingServer: false,
