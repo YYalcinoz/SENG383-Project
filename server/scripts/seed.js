@@ -12,6 +12,14 @@ if (!resetDatabase(dbPath)) {
   process.exit(1);
 }
 
+// The uploaded files of the old database are removed too, so the folder matches the new,
+// empty documents table (M6)
+const { uploadDir } = require('../src/config');
+const { clearUploads } = require('./clearUploads');
+const uploads = clearUploads(uploadDir);
+if (uploads.removed > 0) console.log(`Removed ${uploads.removed} uploaded files of the old database`);
+if (uploads.kept > 0) console.log(`Kept ${uploads.kept} other entries in ${uploadDir} (not uploaded documents)`);
+
 const db = require('../src/db/database');
 const { run } = require('../src/db/helpers');
 const { addDays, getWeekRange, today } = require('../src/utils/week');
