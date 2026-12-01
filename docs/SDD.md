@@ -372,12 +372,15 @@ Header: `Authorization: Bearer <token>`
 |---|---|
 | 200 | `{ "summary": { "weekStart": "2026-11-02", "weekEnd": "2026-11-08", "text": "...", "aiGenerated": true, "sources": [{ "type": "task", "id": 12, "title": "Read for 20 minutes", "date": "2026-11-04" }] } }` |
 | 200 (no records in the week, FR-M8-09) | `{ "summary": null, "message": "There are no records for this week" }` |
+| 429 | `{ "error": "Too many summary requests, please try again in 15 minutes" }`, after 30 summary requests of the same user in 15 minutes |
 | 400 (invalid date) | `{ "error": "weekStart must be a date in YYYY-MM-DD format" }` |
 | 401 | Same as for every protected endpoint (see above) |
 | 403 | The user is a child, a parent of another child, or a specialist who is not linked to the child |
 | 502 | `{ "error": "The AI summary is not available right now" }` |
 
 `sources[].type` is `task`, `event` or `entry`. A week without records returns 200, not an error, because it is a normal state that the page shows as a message.
+
+The week's records are the child's tasks (by `due_date`), calendar events (by `event_date`) and specialist entries (by `entry_date`); the parent and every linked specialist may see all three, so all of them are used (FR-M8-02). They are sorted by date, and on the same date events come first, then tasks, then entries. The AI module receives them without ids: a task with its title, development area, status and description (when it has one), an event with its title, and an entry with its title, development area, entry type and text. `sources` lists the same records in the same order, with their ids, and only the first 200, because the AI module sends at most 200 records to the AI. The access checks come before the rate limit, so a rejected request is not counted. A provider failure is answered in the route (502), so the provider's error never reaches the global error handler.
 
 ### AI summary feedback API format
 
@@ -589,3 +592,4 @@ The images are wireframes of the planned screens; the login and role home screen
 | 2026-11-29 | Weekly statistics API format | Yağız Yalçınöz |
 | 2026-11-29 | AI module: files, input and output, limits, mock text, startup check and logging | Yağız Yalçınöz |
 | 2026-11-30 | The backend listens on 127.0.0.1 only | Yağız Yalçınöz |
+| 2026-12-01 | AI summary API: records used, order, source list, rate limit and 502 handling | Zeynep Dila Tetik |
