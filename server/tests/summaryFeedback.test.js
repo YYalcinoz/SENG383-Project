@@ -211,6 +211,20 @@ describe('myRating in the weekly summary', () => {
 
     expect((await getSummary('Ayse', 'Zeynep', '2026-11-23')).body.summary.myRating).toBeNull();
   });
+
+  test("never shows the rating of another child, even of the same parent and week", async () => {
+    // Deniz's id is larger than Zeynep's, so a wrong child filter (>= instead of =)
+    // would show Ayse's rating of Deniz's week in Zeynep's summary
+    await run(
+      `INSERT INTO tasks (child_id, assigner_id, title, development_area, due_date)
+        VALUES (?, ?, 'Deniz task', 'motor', '2026-11-18')`,
+      [users.Deniz.id, users.Ayse.id]
+    );
+    await rate('Ayse', 'Deniz', { weekStart: '2026-11-16', rating: 'incorrect' });
+
+    expect((await getSummary('Ayse', 'Zeynep', '2026-11-16')).body.summary.myRating).toBeNull();
+    expect((await getSummary('Ayse', 'Deniz', '2026-11-16')).body.summary.myRating).toBe('incorrect');
+  });
 });
 
 // Last in the file, because it drops the table
