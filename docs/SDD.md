@@ -633,10 +633,14 @@ The pages follow the browser's light or dark color scheme.
 | Specialist home | ![Specialist home](img/specialist-home.png) | Wireframe | M1 |
 | Child home | ![Child home](img/child-home.png) | Screenshot | M1 |
 | Linked specialists (parent) | ![Linked specialists](img/linked-specialists.png) | Screenshot | M2 |
-| Documents (parent and specialist) | ![Documents](img/documents.png) | Screenshot | M6 |
+| Weekly schedule (parent and specialist; today is highlighted) | ![Weekly schedule](img/schedule.png) | Screenshot | M3 |
+| My schedule (child) | ![My schedule](img/my-schedule.png) | Screenshot | M3 |
 | Tasks (parent and specialist) | ![Tasks](img/tasks.png) | Wireframe | M4 |
 | My tasks (child) | ![My tasks](img/my-tasks.png) | Wireframe | M4 |
+| Specialist entries (specialist, with "Edit" on their own entries) | ![Specialist entries](img/entries.png) | Screenshot | M5 |
+| Documents (parent and specialist) | ![Documents](img/documents.png) | Screenshot | M6 |
 | Weekly statistics | ![Weekly statistics](img/weekly-statistics.png) | Wireframe | M7 |
+| AI summary (parent; mock mode) | ![AI summary](img/summary.png) | Screenshot | M8 |
 
 ---
 
@@ -667,4 +671,4 @@ The pages follow the browser's light or dark color scheme.
 | 2026-12-01 | AI summary API: records used, order, source list, rate limit and 502 handling | Zeynep Dila Tetik |
 | 2026-12-01 | AI summary feedback: table rules, replacing a rating and `myRating` in the summary | Zeynep Dila Tetik |
 | 2026-12-01 | Documents API format, rate limits and 429 answers, how text lengths are counted, why only the parent sees the linked specialists, the seed's upload folder cleanup, and screenshots of the M1, M2 and M6 screens | Yağız Yalçınöz |
-| 2026-12-01 | Final M3, M5 and M8 sections: requirements implemented, components, source links, rate limit, Flow 3 with feedback and errors | Zeynep Dila Tetik |
+| 2026-12-01 | Final M3, M5 and M8 sections: requirements implemented, components, source links, rate limit, Flow 3 with feedback and errors, and screenshots of the M3, M5 and M8 screens; screens listed in module order | Zeynep Dila Tetik |
