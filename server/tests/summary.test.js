@@ -105,6 +105,7 @@ beforeAll(async () => {
   // Another child in the same week: never part of Zeynep's summary
   await addTask('Deniz', '2026-11-18', 'Deniz task', 'cognitive');
   await addEvent('Ali', '2026-11-18', 'Ali event');
+  await addEntry('Ali', '2026-11-18', 'Ali entry', 'language');
 });
 
 beforeEach(async () => {
