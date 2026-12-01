@@ -210,6 +210,7 @@ erDiagram
 - A child is a user with the role `child`; `parent_id` links the child to their parent. A parent can have more than one child, and each child has one parent.
 - `(child_id, specialist_id)` is unique in `specialist_links`, so a specialist cannot be linked to the same child twice. Unlinking deletes the row.
 - Uploaded files are stored on disk under a random name (`crypto.randomUUID()`), readable only by the server's user, so user-supplied file names are never used as paths. Only PDF, PNG and JPEG files are accepted, and the type is decided by the first bytes of the file, not by its name or by the type the browser sends; `mime_type` stores the type found. The name shown to users keeps only the last part of the uploaded name, without control characters or Unicode direction marks, and always ends with an extension that matches the type. A download is always sent as an attachment with the stored type, `X-Content-Type-Options: nosniff` and `Content-Security-Policy: default-src 'none'`, so a browser never runs an uploaded file as a page. Each user may upload 20 files per 15 minutes, so one account cannot fill the disk.
+- `npm run seed` deletes the database file and rebuilds it, so the uploaded files of the old database would have no rows any more; the seed therefore also deletes the files in the upload folder whose names have the format of a stored file (a UUID). Other files, folders and symbolic links in the folder are kept, and a link is never followed.
 - A task belongs to one child and was assigned by one user (the parent or a linked specialist). Every task starts with the status `todo`; only the child can change it to `done`.
 - `development_area` and `status` are text columns with a `CHECK` constraint, so only the allowed values can be stored.
 - The database also enforces that `done_at` is set exactly when `status` is `done`, and that it has the format of `CURRENT_TIMESTAMP` (`YYYY-MM-DD HH:MM:SS`, UTC). An existing database file keeps its old table; `npm run seed` rebuilds it with the current rules.
@@ -249,6 +250,18 @@ erDiagram
 
 Every error answer of the server is JSON (only a document download returns the file itself): a route that does not exist returns `404 { "error": "Not found" }` instead of Express's HTML page, and a 500 returns `{ "error": "Internal server error" }` without internal details. The `X-Powered-By` header is not sent, so a response does not tell which framework the server runs on. Every response has `X-Content-Type-Options: nosniff`, so browsers use the Content-Type the server sends and never read a response as HTML, and `Cache-Control: no-store`, so a child's data is not kept in the browser cache of a computer the family shares (a document download uses `private, no-store`). Because nothing is cached, the API sends no `ETag`.
 
+**Text lengths.** The limits on titles, descriptions and texts (for example "at most 200 characters") are counted as JavaScript counts the length of a string, in UTF-16 code units, by the backend and by the `maxLength` of the form fields alike. Letters, including Turkish ones, count as one, but an emoji counts as two, so a title made only of emoji can hold at most 100 of them. Document names are the exception: they are counted in Unicode characters (at most 255), so shortening a long name never cuts an emoji in half.
+
+**Rate limits.** Every limit counts requests in a 15-minute window and is kept in memory, so it starts again from zero when the backend restarts. A request over a limit gets `429` with `{ "error": "..." }`, and the `RateLimit` and `RateLimit-Policy` headers say when the window resets. The client's IP is taken from the connection; `trust proxy` is not set, because otherwise a client could choose its own IP with an `X-Forwarded-For` header. During development all requests come through the Vite proxy from the same machine, so all users of one computer share the IP limits.
+
+| Limit | Counts | 429 response |
+|---|---|---|
+| Every `/api` request | 1000 per IP | `{ "error": "Too many requests, please try again later" }` |
+| `POST /api/auth/login` | 10 failed attempts per IP (a successful login is not counted). Per IP and not per email, so nobody can lock another user out by typing wrong passwords for their email | `{ "error": "Too many failed login attempts, please try again in 15 minutes" }` |
+| `POST /api/children/:childId/specialists` | 20 failed attempts per parent (a successful link is not counted), because every answer tells whether an email belongs to a specialist | `{ "error": "Too many failed attempts to link a specialist, please try again in 15 minutes" }` |
+| `POST /api/children/:childId/documents` | 20 uploads per user, successful or not, because each can store up to 10 MB | `{ "error": "Too many uploads, please try again in 15 minutes" }` |
+| `GET /api/children/:childId/summary/weekly` | 30 requests per user, because in `gemini` mode each one uses the provider's free quota | `{ "error": "Too many summary requests, please try again in 15 minutes" }` |
+
 ### Authentication API format
 
 All errors use the format `{ "error": "message" }`.
@@ -262,6 +275,7 @@ Request: `{ "email": "...", "password": "..." }`
 | 200 | `{ "token": "...", "user": { "id": 1, "name": "...", "role": "parent" } }` |
 | 400 | `{ "error": "Email and password are required" }` |
 | 401 | `{ "error": "Invalid email or password" }` |
+| 429 | After 10 failed attempts from the same IP in 15 minutes (see [Rate limits](#4-api--interfaces)) |
 
 **GET `/api/auth/me`**
 
@@ -290,7 +304,7 @@ All endpoints need `Authorization: Bearer <token>`. Access errors (401, 403, inv
 |---|---|
 | 200 | `{ "specialists": [{ "id": 5, "name": "Mehmet Demir", "specialistType": "teacher", "linkedAt": "2026-11-09T10:00:00Z" }] }` |
 
-Email addresses are not returned. Only the parent sees the list: a specialist does not need to know which other specialists (for example a psychologist or a doctor) work with the child. `linkedAt` is in ISO 8601 UTC.
+Email addresses are not returned. Only the parent sees the list, because only the parent links and unlinks specialists. This does not hide the other specialists from a specialist: the name of whoever assigned a task, added a calendar event, wrote an entry or uploaded a document is shown to the parent and every linked specialist, so that everyone can see who recorded what. What the list adds, and what only the parent sees, is the complete list of who is linked, each specialist's type (for example psychologist or doctor) and the date of the link. `linkedAt` is in ISO 8601 UTC.
 
 **POST `/api/children/:childId/specialists`** (the child's parent only)
 
@@ -302,6 +316,7 @@ Request: `{ "email": "...", "specialistType": "teacher" }`. `specialistType` is 
 | 400 | `{ "error": "Email is required" }` or `{ "error": "Specialist type must be one of: ..." }` |
 | 400 | `{ "error": "No registered specialist with this email" }`, the same for an unknown email and for the email of a parent or a child (FR-M2-02) |
 | 409 | `{ "error": "This specialist is already linked to the child" }` |
+| 429 | After 20 failed attempts of the same parent in 15 minutes (see [Rate limits](#4-api--interfaces)) |
 
 **DELETE `/api/children/:childId/specialists/:specialistId`** (the child's parent only; the confirmation step is in the UI)
 
@@ -310,6 +325,42 @@ Request: `{ "email": "...", "specialistType": "teacher" }`. `specialistType` is 
 | 204 | No body. The specialist loses access on their next request (FR-M2-08). |
 | 400 | `{ "error": "Invalid specialist id" }` |
 | 404 | `{ "error": "This specialist is not linked to the child" }` |
+
+### Documents API format
+
+All endpoints need `Authorization: Bearer <token>` and are open to the child's parent and linked specialists; a child gets 403 on every endpoint (FR-M6-05). Access errors (401, 403, invalid child id) follow the table in Section 2. `uploadedAt` is ISO 8601 UTC, `sizeBytes` is the size of the stored file and `mimeType` is `application/pdf`, `image/png` or `image/jpeg`. A document looks like this:
+
+`{ "id": 2, "name": "speech-evaluation.pdf", "mimeType": "application/pdf", "sizeBytes": 245760, "uploaderName": "Burak Öztürk", "uploadedAt": "2026-11-24T09:15:00Z" }`
+
+The uploader's id and email address and the name of the file on disk are not returned.
+
+**GET `/api/children/:childId/documents`**
+
+| Status | Response |
+|---|---|
+| 200 | `{ "documents": [ ... ] }`, the newest first; `"documents": []` when there are none |
+
+**POST `/api/children/:childId/documents`**
+
+Request: `multipart/form-data` with exactly one part, a file in the field `file`, and no other fields. The role, the upload limit and the access to the child are checked before the body is read, and the file is kept in memory until its type is checked, so a rejected file never reaches the disk. The name is cleaned as described in Section 3 (for example `photo.exe` uploaded as a PNG becomes `photo.exe.png`).
+
+| Status | Response |
+|---|---|
+| 201 | `{ "document": { ... } }` |
+| 400 | `{ "error": "Choose a file to upload" }` (no file), `{ "error": "Send exactly one file in the \"file\" field" }` (another field or a second part), or `{ "error": "The upload could not be read" }` (a broken multipart body) |
+| 400 (FR-M6-02) | `{ "error": "Only PDF, PNG and JPEG files can be uploaded" }`, decided by the first bytes of the file, not by its name or the type the browser sends |
+| 413 (FR-M6-06) | `{ "error": "The file must be at most 10 MB" }` |
+| 429 | After 20 uploads of the same user in 15 minutes (see [Rate limits](#4-api--interfaces)) |
+
+**GET `/api/children/:childId/documents/:documentId/download`**
+
+| Status | Response |
+|---|---|
+| 200 | The file itself, with `Content-Type` set to the stored type, `Content-Disposition: attachment` with the document's name, `X-Content-Type-Options: nosniff`, `Content-Security-Policy: default-src 'none'` and `Cache-Control: private, no-store` |
+| 400 | `{ "error": "Invalid document id" }` |
+| 404 | `{ "error": "Document not found" }`, for a document that does not exist and for another child's document alike, and also when the file is missing on disk |
+
+The download needs the token, so the documents page cannot use a plain link: it fetches the file with the token and opens or saves it from the browser's memory (see M6 in Section 2).
 
 ### Tasks API format
 
@@ -554,17 +605,21 @@ sequenceDiagram
 
 ## 6. User Interface
 
-The images are wireframes of the planned screens; the login and role home screens match the current application, except that the parent and specialist home screens now list each child with that child's modules (HLX-61).
+Screens marked "Screenshot" are taken from the application (desktop width, light theme, demo seed data: Selin, Deniz and Burak). Screens marked "Wireframe" were drawn before the screen was built and are replaced by screenshots as the screens are finished. The parent and specialist home screens now list each child with that child's modules (HLX-61); their screenshots are taken when every module has its page.
 
-| Screen | Image | Module |
-|---|---|---|
-| Login | ![Login](img/login.png) | M1 |
-| Parent home | ![Parent home](img/parent-home.png) | M1 |
-| Specialist home | ![Specialist home](img/specialist-home.png) | M1 |
-| Child home | ![Child home](img/child-home.png) | M1 |
-| Tasks (parent and specialist) | ![Tasks](img/tasks.png) | M4 |
-| My tasks (child) | ![My tasks](img/my-tasks.png) | M4 |
-| Weekly statistics | ![Weekly statistics](img/weekly-statistics.png) | M7 |
+The pages follow the browser's light or dark color scheme.
+
+| Screen | Image | Kind | Module |
+|---|---|---|---|
+| Login | ![Login](img/login.png) | Screenshot | M1 |
+| Parent home | ![Parent home](img/parent-home.png) | Wireframe | M1 |
+| Specialist home | ![Specialist home](img/specialist-home.png) | Wireframe | M1 |
+| Child home | ![Child home](img/child-home.png) | Screenshot | M1 |
+| Linked specialists (parent) | ![Linked specialists](img/linked-specialists.png) | Screenshot | M2 |
+| Documents (parent and specialist) | ![Documents](img/documents.png) | Screenshot | M6 |
+| Tasks (parent and specialist) | ![Tasks](img/tasks.png) | Wireframe | M4 |
+| My tasks (child) | ![My tasks](img/my-tasks.png) | Wireframe | M4 |
+| Weekly statistics | ![Weekly statistics](img/weekly-statistics.png) | Wireframe | M7 |
 
 ---
 
@@ -594,3 +649,4 @@ The images are wireframes of the planned screens; the login and role home screen
 | 2026-11-30 | The backend listens on 127.0.0.1 only | Yağız Yalçınöz |
 | 2026-12-01 | AI summary API: records used, order, source list, rate limit and 502 handling | Zeynep Dila Tetik |
 | 2026-12-01 | AI summary feedback: table rules, replacing a rating and `myRating` in the summary | Zeynep Dila Tetik |
+| 2026-12-01 | Documents API format, rate limits and 429 answers, how text lengths are counted, why only the parent sees the linked specialists, the seed's upload folder cleanup, and screenshots of the M1, M2 and M6 screens | Yağız Yalçınöz |
