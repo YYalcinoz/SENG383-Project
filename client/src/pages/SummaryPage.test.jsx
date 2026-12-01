@@ -277,6 +277,51 @@ test('while a rating is sent, both buttons are disabled and a second click sends
   expect(post.handler).toHaveBeenCalledTimes(1)
 })
 
+test('a rating that finishes after the user moved to another week shows nothing in the new week', async () => {
+  const user = userEvent.setup()
+  const post = gate(() => jsonResponse({ feedback: { weekStart: '2026-11-16', rating: 'helpful' } }))
+  await renderPage(`${PAGE}?week=2026-11-16`, {
+    routes: {
+      [`POST ${API}/feedback`]: post.handler,
+      [`GET ${weekUrl('2026-11-23')}`]: () => jsonResponse(summaryOf('2026-11-23', { text: 'Next week text.' })),
+    },
+  })
+  await findSummary()
+
+  await user.click(ratingButton('Helpful'))
+  await user.click(screen.getByRole('button', { name: 'Next week ›' }))
+  expect(await screen.findByText('Next week text.')).toBeTruthy()
+
+  await act(async () => post.release())
+
+  expect(post.handler).toHaveBeenCalledTimes(1)
+  expect(screen.queryByText('Thanks for your feedback')).toBeNull()
+  expect(screen.queryByRole('alert')).toBeNull()
+  // The new week was not rated, and its buttons can be used
+  expect(ratingButton('Helpful').getAttribute('aria-pressed')).toBe('false')
+  expect(ratingButton('Helpful').disabled).toBe(false)
+})
+
+test('a rating that fails after the user moved to another week shows no error there', async () => {
+  const user = userEvent.setup()
+  const post = gate(() => jsonResponse({ error: 'There is no summary for this week' }, 400))
+  await renderPage(`${PAGE}?week=2026-11-16`, {
+    routes: {
+      [`POST ${API}/feedback`]: post.handler,
+      [`GET ${weekUrl('2026-11-23')}`]: () => jsonResponse(summaryOf('2026-11-23', { text: 'Next week text.' })),
+    },
+  })
+  await findSummary()
+
+  await user.click(ratingButton('Helpful'))
+  await user.click(screen.getByRole('button', { name: 'Next week ›' }))
+  await screen.findByText('Next week text.')
+
+  await act(async () => post.release())
+
+  expect(screen.queryByRole('alert')).toBeNull()
+})
+
 // --- Choosing the week ---
 
 test('the week buttons change the week in the address and move the focus to the week heading', async () => {

@@ -43,6 +43,12 @@ export default function SummaryPage() {
   // gibi); "This week" bu haftaya gelince kapanır ve odak aksi halde sayfanın başına düşerdi
   const weekHeading = useRef(null)
   const focusWeekHeading = useRef(false)
+  // Şu an gösterilen haftanın adresi; puanlama cevabı geldiğinde kullanıcı hâlâ aynı
+  // haftada mı diye bakmak için (render sırasında değil, effect'te güncellenir)
+  const shownPath = useRef(path)
+  useEffect(() => {
+    shownPath.current = path
+  }, [path])
 
   useEffect(() => {
     if (!validId) return
@@ -84,9 +90,14 @@ export default function SummaryPage() {
 
   async function rate(rating) {
     if (feedback.busy) return // çift tıklama ikinci bir istek atmasın
+    // İstek sürerken başka bir haftaya geçilirse cevap o haftanın mesajı gibi gösterilmez:
+    // puan doğru haftaya kaydedilir, ama "Thanks" yeni haftanın altında yanıltıcı olurdu
+    const ratedPath = path
+    const stillShown = () => shownPath.current === ratedPath
     setFeedback({ busy: true, notice: '', error: '' })
     try {
       const data = await apiFetch(`${base}/feedback`, { method: 'POST', body: { weekStart, rating } })
+      if (!stillShown()) return
       if (data?.feedback?.rating !== rating) throw new Error('Unexpected response from the server')
       // Seçili buton güncellenir; sonuç başka bir haftaya aitse dokunulmaz
       setResult((prev) =>
@@ -96,6 +107,7 @@ export default function SummaryPage() {
       )
       setFeedback({ busy: false, notice: 'Thanks for your feedback', error: '' })
     } catch (err) {
+      if (!stillShown()) return
       // Eski seçim korunur; backend mesajı olduğu gibi gösterilir
       setFeedback({ busy: false, notice: '', error: err.message })
     }

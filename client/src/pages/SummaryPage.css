@@ -37,6 +37,8 @@
 }
 
 .summary {
+  /* Padding ve kenarlık genişliğin içinde: yoksa 100% + padding mobilde sayfayı yana taşırır */
+  box-sizing: border-box;
   display: grid;
   gap: 8px;
   padding: 12px 16px;
