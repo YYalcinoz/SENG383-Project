@@ -134,6 +134,8 @@ describe('GET /api/children/:childId/summary/weekly', () => {
           { type: 'entry', id: ids.reading, title: 'Reading aloud', date: '2026-11-18' },
           { type: 'task', id: ids.balance, title: 'Balance exercise', date: '2026-11-22' },
         ],
+        // Not rated yet
+        myRating: null,
       },
     });
   });
