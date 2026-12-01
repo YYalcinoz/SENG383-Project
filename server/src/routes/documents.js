@@ -8,6 +8,7 @@ const { authenticate, requireRole } = require('../middleware/auth');
 const { requireChildAccess } = require('../middleware/childAccess');
 const { uploadLimiter } = require('../middleware/rateLimit');
 const { uploadDir } = require('../config');
+const { STORED_NAME } = require('../utils/uploads');
 
 // FR-M6-06; must match the CHECK constraint on documents.size_bytes
 const MAX_SIZE = 10 * 1024 * 1024;
@@ -30,9 +31,8 @@ const FILE_TYPES = [
 const detectType = (buffer) =>
   FILE_TYPES.find((type) => buffer.subarray(0, type.signature.length).equals(type.signature));
 
-// stored_name is always made by crypto.randomUUID(); it is checked again before it is
-// used as a file name, so a changed database row can never point outside uploadDir.
-const STORED_NAME = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+// stored_name is always made by crypto.randomUUID(); it is checked again (STORED_NAME)
+// before it is used as a file name, so a changed database row can never point outside uploadDir.
 
 // Control characters, and the Unicode direction marks that can make "invoice[U+202E]fdp.exe"
 // look like "invoiceexe.pdf". Matching control characters is the point here.
