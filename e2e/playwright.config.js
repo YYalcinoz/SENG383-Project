@@ -26,8 +26,10 @@ export default defineConfig({
   // are free for tests that change data. Flow 2 adds one task to Zeynep (there is no API to
   // delete it), so no test may rely on Zeynep having no tasks. The documents test uploads one
   // file for Deniz (documents cannot be deleted), so no test may rely on Deniz having a fixed
-  // number of documents. There is deliberately no reset endpoint: a test-only
-  // route that wipes the database would be dangerous if it were ever enabled in production.
+  // number of documents. Flow 3 adds one specialist entry to Deniz (entries cannot be deleted
+  // either), so no test may rely on Deniz having a fixed number of entries. There is
+  // deliberately no reset endpoint: a test-only route that wipes the database would be
+  // dangerous if it were ever enabled in production.
   workers: 1,
   fullyParallel: false,
   // CI'da yanlışlıkla bırakılan test.only bütün testleri atlatmasın
