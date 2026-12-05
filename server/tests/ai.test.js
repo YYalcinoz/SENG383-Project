@@ -111,7 +111,10 @@ describe('configuration', () => {
 
   test.each([
     ['a wrong AI_MODE', { AI_MODE: 'gemni' }, 'AI_MODE must be "mock" or "gemini"'],
-    ['gemini without a key', { AI_MODE: 'gemini', GEMINI_MODEL: 'm' }, 'needs GEMINI_API_KEY'],
+    // GEMINI_API_KEY is set to empty on purpose: the server reads server/.env with dotenv,
+    // which never replaces a variable that is already set. Without this, a developer who
+    // has a real key in server/.env would get a running server and a failing test (HLX-110).
+    ['gemini without a key', { AI_MODE: 'gemini', GEMINI_MODEL: 'm', GEMINI_API_KEY: '' }, 'needs GEMINI_API_KEY'],
   ])('the server does not start with %s', (_name, env, message) => {
     const result = spawnSync(process.execPath, [path.join(__dirname, '../src/index.js')], {
       // NODE_ENV is not test here, so the setting is really checked; the database is
@@ -217,6 +220,16 @@ describe('prompts (FR-M8-02, FR-M8-03, FR-M8-04)', () => {
       expect(prompt).toContain('Do not use names');
     }
     expect(Object.keys(SYSTEM_INSTRUCTIONS)).toEqual(['parent', 'specialist']);
+  });
+
+  // Found with the real Gemini API (HLX-110): when the prompt only spoke of entry types,
+  // the model left out the tasks and called an area with done tasks "no records"
+  test('the specialist prompt asks for the tasks and the entries of each area, and the events', () => {
+    const specialist = SYSTEM_INSTRUCTIONS.specialist;
+
+    expect(specialist).toContain('In each area, include both the tasks (done or still to do) and the specialist entries');
+    expect(specialist).toContain('Mention the calendar events');
+    expect(specialist).toContain('no records only if it has neither tasks nor entries');
   });
 
   test('the records are sent as data between the delimiters, one JSON line each', () => {
