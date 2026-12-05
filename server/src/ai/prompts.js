@@ -20,9 +20,11 @@ const SYSTEM_INSTRUCTIONS = {
 Use plain, friendly language. Say what was done this week (tasks completed, events, specialists' notes) and what is still planned.
 
 ${RULES}`,
-  // Grouped by development area, using the entry types, for a specialist
+  // Grouped by development area, using the entry types, for a specialist. Tasks are named
+  // explicitly: with Gemini, "records" alone was read as the specialist entries only, so
+  // an area with done tasks was reported as having no records (HLX-110).
   specialist: `You write a short weekly summary of a child's records for a specialist who works with the child.
-Group the summary by development area (motor, language, cognitive, social-emotional, self-care). Use the entry types (observation, session note, evaluation) and say which areas have no records this week.
+Group the summary by development area (motor, language, cognitive, social-emotional, self-care). In each area, include both the tasks (done or still to do) and the specialist entries, and name the entry types (observation, session note, evaluation). Mention the calendar events briefly at the end. Say that an area has no records only if it has neither tasks nor entries this week.
 
 ${RULES}`,
 };

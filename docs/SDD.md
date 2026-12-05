@@ -101,7 +101,7 @@ In tests (`NODE_ENV=test`) the mode is always `mock`, whatever `.env` says, so t
 **Prompts (FR-M8-03, FR-M8-04).** There is one prompt for parents and one for specialists:
 
 - Parent: plain language; what was done this week and what is planned.
-- Specialist: grouped by development area, using the entry types (observation, session note, evaluation).
+- Specialist: grouped by development area; each area gives its tasks (done or still to do) and its specialist entries with their entry types (observation, session note, evaluation), and the calendar events are mentioned briefly. An area is called empty only if it has neither tasks nor entries. (The first wording spoke only of entry types, and with the real Gemini API the model then left out the tasks; found in HLX-110.)
 
 Both prompts contain the same rules: use only the given records, say when information is missing, and never make decisions, diagnoses or treatment suggestions.
 
@@ -672,3 +672,4 @@ The pages follow the browser's light or dark color scheme.
 | 2026-12-01 | AI summary feedback: table rules, replacing a rating and `myRating` in the summary | Zeynep Dila Tetik |
 | 2026-12-01 | Documents API format, rate limits and 429 answers, how text lengths are counted, why only the parent sees the linked specialists, the seed's upload folder cleanup, and screenshots of the M1, M2 and M6 screens | Yağız Yalçınöz |
 | 2026-12-01 | Final M3, M5 and M8 sections: requirements implemented, components, source links, rate limit, Flow 3 with feedback and errors, and screenshots of the M3, M5 and M8 screens; screens listed in module order | Zeynep Dila Tetik |
+| 2026-12-05 | Specialist prompt: tasks and entries per area and the events, after trying the Gemini mode with a real key | Zeynep Dila Tetik |
