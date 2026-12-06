@@ -1,8 +1,8 @@
 # Software Design Document (SDD)
 
 **Team name:** Team Helix  
-**Version:** ☒ First version (Week 6) ☐ Final (Week 10)  
-**Last updated:** 2026-11-22
+**Version:** ☐ First version (Week 6) ☒ Final (Week 10)  
+**Last updated:** 2026-12-06
 
 ---
 
@@ -679,3 +679,4 @@ The pages follow the browser's light or dark color scheme.
 | 2026-12-01 | Final M3, M5 and M8 sections: requirements implemented, components, source links, rate limit, Flow 3 with feedback and errors, and screenshots of the M3, M5 and M8 screens; screens listed in module order | Zeynep Dila Tetik |
 | 2026-12-05 | Specialist prompt: tasks and entries per area and the events, after trying the Gemini mode with a real key | Zeynep Dila Tetik |
 | 2026-12-06 | Final M4 and M7 sections: implemented requirements, components, Flow 2 with the 404 case, task table rules, and screenshots of the tasks, my tasks and weekly statistics screens | Kerem Alp Ustaoğlu |
+| 2026-12-06 | Final version (Week 10): version and date on the cover; spelling and consistency checked against the SRS and the code | Kerem Alp Ustaoğlu |
