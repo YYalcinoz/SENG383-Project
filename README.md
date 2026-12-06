@@ -6,7 +6,7 @@ SENG 383 Software Project III (Fall 2026) term project by **Team Helix**.
 
 A web-based decision support platform that brings parents, specialists and children together around a shared weekly schedule, task list and observation record. An AI component summarizes the week's records for each reader according to their role; it supports decisions and never makes them.
 
-> **Status: v0.1 (mid-term release).** Modules M1–M4 are ready: login and roles, linking specialists, the weekly schedule and tasks. Modules M5–M8 are not started yet. The frontend, backend and database are connected, and their tests run in CI on every pull request. Released versions are listed on the [Releases page](https://github.com/YYalcinoz/SENG383-Project/releases); see `docs/PMP.md` for the plan.
+> **Status: v0.2.** All eight modules (M1–M8) are ready. The frontend, backend and database are connected, and their unit, integration and end-to-end tests (including the three critical flows of the SRS) run in CI on every pull request. The final version (v1.0) is planned for 20 Dec 2026. Released versions are listed on the [Releases page](https://github.com/YYalcinoz/SENG383-Project/releases); see `docs/PMP.md` for the plan.
 
 ## Modules
 
@@ -18,10 +18,10 @@ A web-based decision support platform that brings parents, specialists and child
 | M4 – Tasks | Ready | Parents and linked specialists assign tasks and see their status. A child sees their own tasks and marks them as done. |
 | M5 – Specialist entries | Ready | Parents and linked specialists see a child's entries. Linked specialists add entries and edit their own, which are then marked as edited. A child does not see entries. |
 | M6 – Documents | Ready | Parents and linked specialists upload PDF, PNG and JPEG files (at most 10 MB) for a child, see who uploaded each one and when, and open or download them. A child does not see documents. |
-| M7 – Weekly statistics | Not started | |
+| M7 – Weekly statistics | Ready | Parents and linked specialists see how many of a child's tasks were done in a week, in total and for each development area (for example "3 / 4, 75%"), and move between weeks. A child does not see statistics. |
 | M8 – Role-based AI summary | Ready | Parents and linked specialists see an AI summary of a child's week, labelled "AI-generated", with links to the records it is based on, and rate it as helpful or incorrect. Parents and specialists get different summaries. A child does not see summaries. By default the summary comes from the mock mode (see `AI_MODE`). |
 
-The monthly view (FR-M3-06) and the "Overdue" label (FR-M4-09) are "Could" requirements and are not part of v0.1.
+Five "Could" requirements are not part of v0.2: the monthly view (FR-M3-06), the "Overdue" label (FR-M4-09), sharing an entry with chosen specialists (FR-M5-07), the edit history of an entry (FR-M5-08) and AI task suggestions (FR-M8-10). Every "Must" and "Should" requirement is implemented; see "Not implemented in v0.2" in `docs/SRS.md`.
 
 ## Team
 

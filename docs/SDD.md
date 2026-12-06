@@ -627,15 +627,15 @@ sequenceDiagram
 
 ## 6. User Interface
 
-Screens marked "Screenshot" are taken from the application (desktop width, light theme, demo seed data: Selin, Deniz and Burak). Screens marked "Wireframe" were drawn before the screen was built and are replaced by screenshots as the screens are finished. The parent and specialist home screens now list each child with that child's modules (HLX-61); their screenshots are taken when every module has its page.
+All screens are screenshots taken from the application (desktop width, light theme, demo seed data: Selin, Deniz and Burak). They replace the wireframes drawn before the screens were built; the "Kind" column shows that every wireframe has been replaced.
 
 The pages follow the browser's light or dark color scheme.
 
 | Screen | Image | Kind | Module |
 |---|---|---|---|
 | Login | ![Login](img/login.png) | Screenshot | M1 |
-| Parent home | ![Parent home](img/parent-home.png) | Wireframe | M1 |
-| Specialist home | ![Specialist home](img/specialist-home.png) | Wireframe | M1 |
+| Parent home | ![Parent home](img/parent-home.png) | Screenshot | M1 |
+| Specialist home | ![Specialist home](img/specialist-home.png) | Screenshot | M1 |
 | Child home | ![Child home](img/child-home.png) | Screenshot | M1 |
 | Linked specialists (parent) | ![Linked specialists](img/linked-specialists.png) | Screenshot | M2 |
 | Weekly schedule (parent and specialist; today is highlighted) | ![Weekly schedule](img/schedule.png) | Screenshot | M3 |
@@ -680,3 +680,4 @@ The pages follow the browser's light or dark color scheme.
 | 2026-12-05 | Specialist prompt: tasks and entries per area and the events, after trying the Gemini mode with a real key | Zeynep Dila Tetik |
 | 2026-12-06 | Final M4 and M7 sections: implemented requirements, components, Flow 2 with the 404 case, task table rules, and screenshots of the tasks, my tasks and weekly statistics screens | Kerem Alp Ustaoğlu |
 | 2026-12-06 | Final version (Week 10): version and date on the cover; spelling and consistency checked against the SRS and the code | Kerem Alp Ustaoğlu |
+| 2026-12-06 | Screenshots of the parent and specialist home screens, which now link to every module | Yağız Yalçınöz |
