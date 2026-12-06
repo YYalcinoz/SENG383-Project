@@ -39,10 +39,10 @@ flowchart LR
 | M1 – Login and roles | Backend: `routes/auth.js` (login, current user), `middleware/auth.js` (`authenticate`, `requireRole`), bcryptjs for password hashing, jsonwebtoken. Frontend: `LoginPage`, `AuthContext` (keeps the token and the current user), `ProtectedRoute` (role-based routing) | FR-M1-01 … FR-M1-08 |
 | M2 – Linking specialists | Backend: `routes/children.js` (children of the current user), `routes/specialists.js` (link, list, unlink), `middleware/childAccess.js` (`requireChildAccess`). Frontend: `ChildList` on the parent and specialist home pages (each child with links to that child's modules), `LinkedSpecialistsPage` (parent) | FR-M2-01 … FR-M2-08 |
 | M3 – Weekly schedule | Backend: `routes/schedule.js` (create, list one week), using `authenticate`, `requireRole` and `requireChildAccess`; input validation for title, date, time and event type; `getWeekRange` from `utils/week.js` for the week. Frontend: `SchedulePage` (parent and specialist: week navigation with the week in the address, a "This week" button and an "add event" form), `MySchedulePage` (child: this week and next week), and the shared `WeekDays` component (the seven days, with today highlighted) | FR-M3-01 … FR-M3-05 (FR-M3-06, the monthly view, is a Could requirement and was not implemented) |
-| M4 – Tasks | Backend: `routes/tasks.js` (create, list, mark done), using `authenticate`, `requireRole` and `requireChildAccess`; input validation for title, development area and due date. Frontend: `TasksPage` (parent and specialist: task list and "assign task" form), `MyTasksPage` (child: own tasks and "mark as done") | FR-M4-01 … FR-M4-09 |
+| M4 – Tasks | Backend: `routes/tasks.js` (create, list, mark done), using `authenticate`, `requireRole` and `requireChildAccess`; input validation for title, description, development area and due date; the assigner comes from the token and a new task always starts as `todo`; only the child can mark a task as done, and marking it again is not an error and keeps the first `doneAt`. Frontend: `TasksPage` (parent and specialist: all of the child's tasks ordered by due date, and an "assign task" form that shows missing fields before sending), `MyTasksPage` (child: own tasks and "Mark as done"), and `utils/tasks.js` (labels, ordering and a check of the answer shared by both pages) | FR-M4-01 … FR-M4-08 (FR-M4-09, the "Overdue" label, is a Could requirement and was not implemented) |
 | M5 – Specialist entries | Backend: `routes/entries.js` (create, list, edit), using `authenticate`, `requireRole` (blocks child) and `requireChildAccess`; validation for date, entry type, area, title and text; only the author may edit an entry, and each entry tells the user whether they wrote it (`isOwn`). Frontend: `EntriesPage` (parent and specialist: the list with an "Edited" label; for specialists an "add entry" form and "Edit" on their own entries) | FR-M5-01 … FR-M5-06 (FR-M5-07, sharing per entry, and FR-M5-08, the edit history, are Could requirements and were not implemented) |
 | M6 – Documents | Backend: `routes/documents.js` (upload, list, download), using `authenticate`, `requireRole` (blocks child) and `requireChildAccess`; multer receives one file of at most 10 MB, and the type is checked from the file's content; files stored in `server/uploads/` (`UPLOAD_DIR`). Frontend: `DocumentsPage`; the download needs the token, so the page fetches the file and opens it from the browser's memory (a `blob:` URL), always with the type stored for the document (PDF, PNG or JPEG) and never as HTML, so a file can never run scripts on the app's origin | FR-M6-01 … FR-M6-06 |
-| M7 – Weekly statistics | Backend: `routes/statistics.js` (weekly completion rate), `getWeekRange` from `utils/week.js` (shared with M8) to turn any date into its Monday–Sunday range, and one SQL query that counts tasks by status and `GROUP BY development_area`. Frontend: `StatisticsPage` (week selector, total rate, rate per area) | FR-M7-01 … FR-M7-06 |
+| M7 – Weekly statistics | Backend: `routes/statistics.js` (weekly completion rate), using `authenticate`, `requireRole` (blocks child) and `requireChildAccess`; `getWeekRange` from `utils/week.js` (shared with M8) to turn any date into its Monday–Sunday range, and one SQL query that counts tasks by status and `GROUP BY development_area`; the five development areas are always returned in the same order. Frontend: `StatisticsPage` (parent and specialist: the total and each development area as text such as "3 / 4, 75%" or "No tasks this week", with a bar that only decorates the text and is hidden from screen readers; the shown week is kept in the address as `?week=`, the first load sends no week so the current week is shown, and there are "Previous week", "This week" and "Next week" buttons) and `utils/statistics.js` (checks the answer of the API) | FR-M7-01 … FR-M7-06 |
 | M8 – Role-based AI summary | Backend: `routes/summary.js` (weekly summary and feedback), using `authenticate`, `requireRole` (blocks child) and `requireChildAccess`, and `summaryLimiter` for the summary; calls the Gemini API only through the AI module in `server/src/ai/` (see [AI module](#ai-module-m8)), with role-based prompts and a mock mode for tests; uses `getWeekRange` from `utils/week.js` (shared with M7); stores "Helpful" / "Incorrect info" feedback in `ai_feedback` and returns the user's own rating with the summary (`myRating`). Frontend: `SummaryPage` (week navigation, the summary with the "AI-generated" label, source links and feedback buttons) and `utils/summary.js` | FR-M8-01 … FR-M8-09 (FR-M8-10, AI task suggestions, is a Could requirement and was not implemented) |
 
 ### Access control
@@ -214,7 +214,7 @@ erDiagram
 - Uploaded files are stored on disk under a random name (`crypto.randomUUID()`), readable only by the server's user, so user-supplied file names are never used as paths. Only PDF, PNG and JPEG files are accepted, and the type is decided by the first bytes of the file, not by its name or by the type the browser sends; `mime_type` stores the type found. The name shown to users keeps only the last part of the uploaded name, without control characters or Unicode direction marks, and always ends with an extension that matches the type. A download is always sent as an attachment with the stored type, `X-Content-Type-Options: nosniff` and `Content-Security-Policy: default-src 'none'`, so a browser never runs an uploaded file as a page. Each user may upload 20 files per 15 minutes, so one account cannot fill the disk.
 - `npm run seed` deletes the database file and rebuilds it, so the uploaded files of the old database would have no rows any more; the seed therefore also deletes the files in the upload folder whose names have the format of a stored file (a UUID). Other files, folders and symbolic links in the folder are kept, and a link is never followed.
 - A task belongs to one child and was assigned by one user (the parent or a linked specialist). Every task starts with the status `todo`; only the child can change it to `done`.
-- `development_area` and `status` are text columns with a `CHECK` constraint, so only the allowed values can be stored.
+- `development_area` and `status` are text columns with a `CHECK` constraint, so only the allowed values can be stored. The title cannot be blank, `description` is empty text when none is given, and `due_date` must be a real date in the format `YYYY-MM-DD`, because M7 and M8 compare due dates as text (`due_date BETWEEN ...`).
 - The database also enforces that `done_at` is set exactly when `status` is `done`, and that it has the format of `CURRENT_TIMESTAMP` (`YYYY-MM-DD HH:MM:SS`, UTC). An existing database file keeps its old table; `npm run seed` rebuilds it with the current rules.
 - M7 has no table of its own: weekly statistics are calculated from `tasks` on every request, using `due_date` for the week and `status` for done tasks.
 - `CALENDAR_EVENTS` belong to a child and are created by the parent or a linked specialist. FR-M3-01 asks for one time, so `start_time` is required and `end_time` is optional; when it is given, it must be after `start_time`. Dates are stored as `YYYY-MM-DD` and times as `HH:MM`, and `CHECK` constraints reject any other format, because the weekly view and M8 compare dates as text (`event_date BETWEEN ...`), which only works when every date has the same format.
@@ -577,13 +577,18 @@ sequenceDiagram
     Child->>Frontend: Mark a task as done
     Frontend->>Backend: PATCH /api/children/:childId/tasks/:taskId/done
     Backend->>Backend: requireRole('child'), requireChildAccess
-    Backend->>Database: Set status done and done_at
-    Backend-->>Frontend: 200 with the task (FR-M4-05)
+    alt Task not found (missing, or a task of another child)
+        Backend-->>Frontend: 404 { error } (the same answer for both, so task ids are not revealed)
+    else Found
+        Backend->>Database: Set status done, done_at keeps the first time if the task was already done
+        Backend-->>Frontend: 200 with the task (FR-M4-05)
+    end
     Note over Backend: The same request from a parent or a specialist gets 403 (FR-M4-06)
     Specialist->>Frontend: Open the child's tasks
     Frontend->>Backend: GET /api/children/:childId/tasks
     Backend-->>Frontend: All of the child's tasks with status and assigner (FR-M4-07)
     Frontend-->>Specialist: The task is shown as done
+    Note over Backend: A task marked as done counts in the weekly completion rate of M7 (FR-M7-02)
 ```
 
 ### Flow 3: Weekly AI summary
@@ -635,11 +640,11 @@ The pages follow the browser's light or dark color scheme.
 | Linked specialists (parent) | ![Linked specialists](img/linked-specialists.png) | Screenshot | M2 |
 | Weekly schedule (parent and specialist; today is highlighted) | ![Weekly schedule](img/schedule.png) | Screenshot | M3 |
 | My schedule (child) | ![My schedule](img/my-schedule.png) | Screenshot | M3 |
-| Tasks (parent and specialist) | ![Tasks](img/tasks.png) | Wireframe | M4 |
-| My tasks (child) | ![My tasks](img/my-tasks.png) | Wireframe | M4 |
+| Tasks (parent and specialist) | ![Tasks](img/tasks.png) | Screenshot | M4 |
+| My tasks (child) | ![My tasks](img/my-tasks.png) | Screenshot | M4 |
 | Specialist entries (specialist, with "Edit" on their own entries) | ![Specialist entries](img/entries.png) | Screenshot | M5 |
 | Documents (parent and specialist) | ![Documents](img/documents.png) | Screenshot | M6 |
-| Weekly statistics | ![Weekly statistics](img/weekly-statistics.png) | Wireframe | M7 |
+| Weekly statistics | ![Weekly statistics](img/weekly-statistics.png) | Screenshot | M7 |
 | AI summary (parent; mock mode) | ![AI summary](img/summary.png) | Screenshot | M8 |
 
 ---
@@ -673,3 +678,4 @@ The pages follow the browser's light or dark color scheme.
 | 2026-12-01 | Documents API format, rate limits and 429 answers, how text lengths are counted, why only the parent sees the linked specialists, the seed's upload folder cleanup, and screenshots of the M1, M2 and M6 screens | Yağız Yalçınöz |
 | 2026-12-01 | Final M3, M5 and M8 sections: requirements implemented, components, source links, rate limit, Flow 3 with feedback and errors, and screenshots of the M3, M5 and M8 screens; screens listed in module order | Zeynep Dila Tetik |
 | 2026-12-05 | Specialist prompt: tasks and entries per area and the events, after trying the Gemini mode with a real key | Zeynep Dila Tetik |
+| 2026-12-06 | Final M4 and M7 sections: implemented requirements, components, Flow 2 with the 404 case, task table rules, and screenshots of the tasks, my tasks and weekly statistics screens | Kerem Alp Ustaoğlu |
