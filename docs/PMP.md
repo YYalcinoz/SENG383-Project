@@ -41,22 +41,22 @@ The Jira space uses the Scrum template with the board columns To Do → In Progr
 |---|---|---|---|
 | PMP-1 | Yağız Yalçınöz | 5 | Sprint 1 |
 | PMP-2 | Yağız Yalçınöz | 1 | Sprint 2 |
-| PMP-3 | Yağız Yalçınöz | 1 | Sprints 3–4 |
+| PMP-3 | Yağız Yalçınöz | 2 | Sprints 3–4 |
 | PMP-4 | Yağız Yalçınöz | 1 | Sprint 5 |
-| PMP-5 | Yağız Yalçınöz | 0 | Sprint 7 |
+| PMP-5 | Yağız Yalçınöz | 1 | Sprint 7 |
 | PMP-6 | Yağız Yalçınöz | 0 | Sprint 8 |
-| M1 | Yağız Yalçınöz | 24 | Sprint 2 (walking skeleton), Sprints 3–4 |
+| M1 | Yağız Yalçınöz | 26 | Sprint 2 (walking skeleton), Sprints 3–4 |
 | M2 | Yağız Yalçınöz | 6 | Sprints 3–5 |
 | M3 | Zeynep Dila Tetik | 6 | Sprints 3–5 |
-| M4 | Kerem Alp Ustaoğlu | 4 | Sprints 4–5 |
-| M5 | Zeynep Dila Tetik | 0 | Sprints 5–6 |
-| M6 | Yağız Yalçınöz | 0 | Sprints 5–6 |
-| M7 | Kerem Alp Ustaoğlu | 0 | Sprints 6–7 |
-| M8 | Zeynep Dila Tetik | 0 | Sprints 5–7 |
-| SRS | Kerem Alp Ustaoğlu | 6 | Sprint 2 (first version), Sprint 3 (remaining sections), Sprint 7 (final) |
-| DESIGN | Kerem Alp Ustaoğlu | 8 | Sprint 2 (first version), Sprint 3 (remaining sections), Sprint 7 (final) |
+| M4 | Kerem Alp Ustaoğlu | 5 | Sprints 4–5 |
+| M5 | Zeynep Dila Tetik | 2 | Sprints 5–6 |
+| M6 | Yağız Yalçınöz | 3 | Sprints 5–6 |
+| M7 | Kerem Alp Ustaoğlu | 2 | Sprints 6–7 |
+| M8 | Zeynep Dila Tetik | 6 | Sprints 5–7 |
+| SRS | Kerem Alp Ustaoğlu | 7 | Sprint 2 (first version), Sprint 3 (remaining sections), Sprint 7 (final) |
+| DESIGN | Kerem Alp Ustaoğlu | 12 | Sprint 2 (first version), Sprint 3 (remaining sections), Sprint 7 (final) |
 
-Walking skeleton tasks are tracked under M1, as the skeleton is the foundation of the first module. Each module owner is responsible for the module and creates its tasks at the start of the sprints in which it is planned; individual tasks may be assigned to other team members. The task counts above show the state at the end of Sprint 5 and will grow accordingly.
+Walking skeleton tasks are tracked under M1, as the skeleton is the foundation of the first module. Each module owner is responsible for the module and creates its tasks at the start of the sprints in which it is planned; individual tasks may be assigned to other team members. The task counts above show the state at the end of Sprint 7; tasks already created for Sprint 8 are not counted yet, and the counts will grow accordingly.
 
 ### Sprint Plan
 
@@ -71,8 +71,9 @@ We use one-week sprints (Monday–Sunday) that follow the weekly course schedule
 | Sprint 5 | Week 8 (16–22 Nov) | M2, M3, M4 complete; first end-to-end test in CI; PMP-4 | Release v0.1 |
 | Sprint 6 | Week 9 (23–29 Nov) | Mid-term demo; M5, M6 complete; M8 mock mode | Mid-term evaluation (Week 9) |
 | Sprint 7 | Week 10 (30 Nov–6 Dec) | M7, M8 complete; e2e tests for 3 critical flows; SRS and SDD final; PMP-5 | Release v0.2 |
-| Sprint 8 | Week 11 (7–13 Dec) | Bug fixes, an e2e test for each module, coverage ≥ 60%; PMP-6 | Release v1.0 |
-| Sprint 9 | Week 12 (14–20 Dec) | Final presentation and live demo; final report | Final evaluation (Week 12) |
+| Sprint 8 | Week 11 (7–13 Dec) | An e2e test for each module, fixes from the code review, UI polish; PMP-6 | All v1.0 features merged |
+| Sprint 9 | Week 12 (14–20 Dec) | Code comments in English, final checks of the documents, demo rehearsal | Release v1.0 (20 Dec) |
+| After Sprint 9 | Weeks 13–14 (21 Dec–3 Jan) | Final evaluation in the lab (21 Dec); final report and demo video | Submission (3 Jan) |
 
 ---
 
@@ -152,14 +153,45 @@ The course schedule names this review v0.2; in our plan v0.2 is released in Spri
 
 ## PMP-5. Progress Review: Final (v1.0)
 
-**Jira board screenshot:**  
+The course schedule names this review final (v1.0); in our plan v1.0 is released at the end of Sprint 9 (see the sprint plan), so this review covers Sprints 6 and 7 and the state at the v0.2 release.
+
+**Jira board screenshots:**  
+
+![Jira board at the end of Sprint 6](img/sprint6-board.png)
+
+*Board at the end of Sprint 6 (29 Nov 2026): all 9 tasks done.*
+
+![Jira board at the end of Sprint 7](img/sprint7-board.png)
+
+*Board at the end of Sprint 7 (6 Dec 2026): 15 of 17 tasks done; the release task (HLX-101) was in review and this PMP section was still open when the screenshot was taken.*
 
 | Epic | Planned for this point | Status (Done / In progress / Not started) |
 |---|---|---|
-| | | |
-| | | |
+| M1 | Release v0.2 | Done: the README and the SDD screenshots were updated for the release (HLX-101), and v0.2 was released on 6 Dec 2026 as a tagged GitHub Release |
+| M2 | Complete; Flow 1 end-to-end test | Done (see PMP-4) |
+| M3 | Complete | Done (see PMP-4); the monthly view (FR-M3-06, Could) is not implemented |
+| M4 | Complete; Flow 2 end-to-end test | Done: the Flow 2 end-to-end test (HLX-98) was added in Sprint 7; the overdue label (FR-M4-09, Could) is not implemented |
+| M5 | Complete | Done in Sprint 6: the entries API (HLX-90) and the entries page (HLX-91); sharing per entry and the edit history (FR-M5-07, FR-M5-08, Could) are not implemented |
+| M6 | Complete | Done in Sprint 6: the documents API (HLX-88) and the documents page (HLX-89); an end-to-end test for documents followed in Sprint 7 (HLX-92) |
+| M7 | Complete | Done: the statistics API in Sprint 6 (HLX-94) and the statistics page in Sprint 7 (HLX-102) |
+| M8 | Complete; Flow 3 end-to-end test | Done: the AI module with the mock and Gemini modes in Sprint 6 (HLX-95); the weekly summary API (HLX-106), feedback (HLX-107), the summary page (HLX-108), a test with the real Gemini API (HLX-110) and the Flow 3 end-to-end test (HLX-100) in Sprint 7; AI task suggestions (FR-M8-10, Could) are not implemented |
+| SRS | Final | Done: final version with a list of the requirements not implemented in v0.2 (HLX-105) |
+| DESIGN | Final | Done: each module owner finished the sections of their modules (HLX-96, HLX-109, HLX-103), and the document was marked final (HLX-104) |
+| PMP-5 | Progress review | Done (HLX-97) |
+
+All eight modules are complete. Every Must and Should requirement is implemented; the five Could requirements above are not, and are listed in the SRS.
+
+**Quality at this point:** 739 server tests, 490 client tests and 9 end-to-end tests (the three critical flows, documents and login) run in CI on every pull request. Branch coverage is 95.5% on the server and 93.8% on the client, above the 60% that NFR-05 requires for v1.0. Dependabot reports 11 alerts: ten in `tar`, which sqlite3 uses only while it is installed and has to be built from source, and one in a development-only dependency of Jest. None of them is reached by the running application. No version of sqlite3 accepts a fixed `tar` yet, so they are tracked in a Sprint 8 task (HLX-117). CodeQL reports no open alerts.
 
 **Changes to the plan (if any):**
+
+- **Tasks taken over in Sprint 6:** The statistics API (HLX-94) and the AI module (HLX-95) were not started by the last day of Sprint 6. To keep the sprint goal, the project manager took them over with a comment in Jira, and both were merged on 29 Nov, so Sprint 6 ended with all 9 tasks done.
+- **Late delivery in Sprint 7:** The statistics page (HLX-102) was planned as a draft pull request by Wednesday 2 Dec; it was opened and merged on 6 Dec, the last day of the sprint, together with the final SRS and SDD tasks (HLX-103, HLX-104, HLX-105). Everything was still done in time for v0.2, but a late task leaves no time to fix what a review finds. From Sprint 8 on, every task has a draft pull request by the middle of the sprint, a delay is reported by Wednesday, and tasks get a priority in Jira, so that lower-priority work is moved first.
+- **Code review of the whole code base:** At the end of Sprint 6 the whole code base was reviewed for quality and security. No serious problem was found; the 16 findings are Low or Medium. Sprint 7 fixed the ones that affect v0.2: the backend now listens only on 127.0.0.1 by default (HLX-99), the end-to-end tests use their own upload folder and the seed clears old uploads (HLX-92), and the SDD was corrected and completed (HLX-96). The rest are planned as small tasks in Sprint 8.
+- **Unplanned task for npm 12:** npm 12 skips install scripts that `package.json` does not allow, so sqlite3 was installed without its native part and the server did not start. The allowed scripts were added, with a test that checks them against the lockfile (HLX-93).
+- **Test with the real Gemini API:** The AI summary was tried with a real key (HLX-110). The specialist summary left out the tasks and called areas with done tasks "no records"; the prompt was fixed in the same task. The mock mode used in the tests could not have shown this. The model stays `gemini-3.6-flash`, the one the prompt was tested with, until the demo; newer models (3.7, 3.8) are tried the same way during the demo preparation in Sprint 9 before switching.
+- **Jira automation:** A pull request description that mentioned another task's key moved that task (HLX-104) to Done when the pull request was merged; it was moved back by hand. A pull request now names only its own key.
+- **Course schedule:** The course schedule sets v1.0 for Week 12 (20 Dec), the final evaluation in the lab for Monday 21 Dec, and the final report and demo video for 3 Jan. The sprint plan was updated: Sprint 8 finishes the features and tests, Sprint 9 only prepares the release and the demo, so that no risky change is made in the last week.
 
 ---
 
