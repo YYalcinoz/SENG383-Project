@@ -41,22 +41,22 @@ The Jira space uses the Scrum template with the board columns To Do → In Progr
 |---|---|---|---|
 | PMP-1 | Yağız Yalçınöz | 5 | Sprint 1 |
 | PMP-2 | Yağız Yalçınöz | 1 | Sprint 2 |
-| PMP-3 | Yağız Yalçınöz | 1 | Sprints 3–4 |
+| PMP-3 | Yağız Yalçınöz | 2 | Sprints 3–4 |
 | PMP-4 | Yağız Yalçınöz | 1 | Sprint 5 |
-| PMP-5 | Yağız Yalçınöz | 0 | Sprint 7 |
+| PMP-5 | Yağız Yalçınöz | 1 | Sprint 7 |
 | PMP-6 | Yağız Yalçınöz | 0 | Sprint 8 |
-| M1 | Yağız Yalçınöz | 24 | Sprint 2 (walking skeleton), Sprints 3–4 |
+| M1 | Yağız Yalçınöz | 26 | Sprint 2 (walking skeleton), Sprints 3–4 |
 | M2 | Yağız Yalçınöz | 6 | Sprints 3–5 |
 | M3 | Zeynep Dila Tetik | 6 | Sprints 3–5 |
-| M4 | Kerem Alp Ustaoğlu | 4 | Sprints 4–5 |
-| M5 | Zeynep Dila Tetik | 0 | Sprints 5–6 |
-| M6 | Yağız Yalçınöz | 0 | Sprints 5–6 |
-| M7 | Kerem Alp Ustaoğlu | 0 | Sprints 6–7 |
-| M8 | Zeynep Dila Tetik | 0 | Sprints 5–7 |
-| SRS | Kerem Alp Ustaoğlu | 6 | Sprint 2 (first version), Sprint 3 (remaining sections), Sprint 7 (final) |
-| DESIGN | Kerem Alp Ustaoğlu | 8 | Sprint 2 (first version), Sprint 3 (remaining sections), Sprint 7 (final) |
+| M4 | Kerem Alp Ustaoğlu | 5 | Sprints 4–5 |
+| M5 | Zeynep Dila Tetik | 2 | Sprints 5–6 |
+| M6 | Yağız Yalçınöz | 3 | Sprints 5–6 |
+| M7 | Kerem Alp Ustaoğlu | 2 | Sprints 6–7 |
+| M8 | Zeynep Dila Tetik | 6 | Sprints 5–7 |
+| SRS | Kerem Alp Ustaoğlu | 7 | Sprint 2 (first version), Sprint 3 (remaining sections), Sprint 7 (final) |
+| DESIGN | Kerem Alp Ustaoğlu | 12 | Sprint 2 (first version), Sprint 3 (remaining sections), Sprint 7 (final) |
 
-Walking skeleton tasks are tracked under M1, as the skeleton is the foundation of the first module. Each module owner is responsible for the module and creates its tasks at the start of the sprints in which it is planned; individual tasks may be assigned to other team members. The task counts above show the state at the end of Sprint 5 and will grow accordingly.
+Walking skeleton tasks are tracked under M1, as the skeleton is the foundation of the first module. Each module owner is responsible for the module and creates its tasks at the start of the sprints in which it is planned; individual tasks may be assigned to other team members. The task counts above show the state at the end of Sprint 7; tasks already created for Sprint 8 are not counted yet, and the counts will grow accordingly.
 
 ### Sprint Plan
 
