@@ -15,6 +15,7 @@ import SpecialistHome from './pages/SpecialistHome.jsx'
 import SummaryPage from './pages/SummaryPage.jsx'
 import TasksPage from './pages/TasksPage.jsx'
 import MyTasksPage from './pages/MyTasksPage.jsx'
+import StatisticsPage from './pages/StatisticsPage.jsx'
 
 // Yeni sayfa eklemek için: sayfa bileşenini src/pages altında yaz ve o rolün <Route> grubuna ekle,
 // ör. parent için <Route path="/parent/children/:childId/tasks" element={<TasksPage />} />.
@@ -43,6 +44,7 @@ export default function App() {
         <Route path="/parent/children/:childId/specialists" element={<LinkedSpecialistsPage />} />
         <Route path="/parent/children/:childId/schedule" element={<SchedulePage />} />
         <Route path="/parent/children/:childId/tasks" element={<TasksPage />} />
+        <Route path="/parent/children/:childId/statistics" element={<StatisticsPage />} />
         <Route path="/parent/children/:childId/entries" element={<EntriesPage />} />
         <Route path="/parent/children/:childId/documents" element={<DocumentsPage />} />
         <Route path="/parent/children/:childId/summary" element={<SummaryPage />} />
@@ -58,6 +60,7 @@ export default function App() {
         <Route path="/specialist" element={<SpecialistHome />} />
         <Route path="/specialist/children/:childId/schedule" element={<SchedulePage />} />
         <Route path="/specialist/children/:childId/tasks" element={<TasksPage />} />
+        <Route path="/specialist/children/:childId/statistics" element={<StatisticsPage />} />
         <Route path="/specialist/children/:childId/entries" element={<EntriesPage />} />
         <Route path="/specialist/children/:childId/documents" element={<DocumentsPage />} />
         <Route path="/specialist/children/:childId/summary" element={<SummaryPage />} />
