@@ -7,7 +7,7 @@ const MODULES = [
   { label: 'Schedule', slug: 'schedule' },
   { label: 'Entries', slug: 'entries' },
   { label: 'Documents', slug: 'documents' },
-  { label: 'Statistics' },
+  { label: 'Statistics', slug: 'statistics' },
   { label: 'AI summary', slug: 'summary' },
 ]
 

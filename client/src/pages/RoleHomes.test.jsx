@@ -148,3 +148,24 @@ test('a user name is shown as plain text and never interpreted as HTML', async (
   expect(container.querySelector('img')).toBeNull()
   expect(screen.getByRole('heading', { name: `Welcome, ${name}` })).toBeTruthy()
 })
+
+test.each([
+  ['parent', '/parent', {
+    Specialists: '/parent/children/2/specialists', Tasks: '/parent/children/2/tasks',
+    Schedule: '/parent/children/2/schedule', Entries: '/parent/children/2/entries',
+    Documents: '/parent/children/2/documents', Statistics: '/parent/children/2/statistics',
+    'AI summary': '/parent/children/2/summary',
+  }],
+  ['specialist', '/specialist', {
+    Tasks: '/specialist/children/2/tasks', Schedule: '/specialist/children/2/schedule',
+    Entries: '/specialist/children/2/entries', Documents: '/specialist/children/2/documents',
+    Statistics: '/specialist/children/2/statistics',
+    'AI summary': '/specialist/children/2/summary',
+  }],
+])('the %s home links each finished module to its own page', async (role, path, expected) => {
+  await renderAs(role, path, { children: [{ id: 2, name: 'Zeynep', specialistType: 'teacher' }] })
+  const nav = await screen.findByRole('navigation', { name: 'Zeynep modules' })
+  const links = within(nav).getAllByRole('link')
+  expect(Object.fromEntries(links.map((l) => [l.textContent, l.getAttribute('href')]))).toEqual(expected)
+})
+

@@ -1,0 +1,102 @@
+.statistics-page {
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+  padding: 0 16px 32px;
+}
+
+.statistics-page section {
+  width: 100%;
+  max-width: 640px;
+  text-align: left;
+}
+
+.statistics-page h3 {
+  margin: 0;
+  color: var(--text-h);
+}
+
+.statistics-page .week-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.statistics-page .week-nav h3:focus {
+  outline: none;
+}
+
+.statistics-page .week-nav-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.statistics-page button {
+  padding: 6px 12px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.statistics-page button:disabled {
+  cursor: not-allowed;
+}
+
+.stat-list {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  margin: 8px 0 0;
+  list-style: none;
+}
+
+.stat-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.stat-label {
+  color: var(--text-h);
+  font-weight: 600;
+}
+
+.stat-value {
+  text-align: right;
+}
+
+/* Süs: değer metinde de yazılıdır, çubuk aria-hidden'dır */
+.stat-bar {
+  grid-column: 1 / -1;
+  height: 8px;
+  overflow: hidden;
+  background: var(--border);
+  border-radius: 999px;
+}
+
+.stat-bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+@media (max-width: 480px) {
+  .stat-row {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-value {
+    text-align: left;
+  }
+}
+
+.statistics-page .form-error {
+  margin: 0;
+  color: var(--error);
+}
