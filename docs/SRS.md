@@ -1,8 +1,8 @@
 # Software Requirements Specification (SRS)
 
 **Team name:** Team Helix  
-**Version:** ☒ First version (Week 6) ☐ Final (Week 10)  
-**Last updated:** 2026-11-08
+**Version:** ☐ First version (Week 6) ☒ Final (Week 10)  
+**Last updated:** 2026-12-06
 
 ---
 
@@ -128,6 +128,18 @@ Example: if 4 tasks are due in the week and 3 are done, the completion rate is 7
 | FR-M8-09 | The system shall display an informative message and skip AI generation if there are no tasks, schedule events, or specialist entries recorded for the selected week. | Must |
 | FR-M8-10 | The system shall generate AI task suggestions based on the weekly records and let the parent or specialist approve or reject them. | Could |
 
+### Not implemented in v0.2
+
+The requirements below stay in the tables above, because requirement IDs are never deleted, but they are not implemented in v0.2. All of them are "Could" requirements; every "Must" and "Should" requirement is implemented.
+
+| ID | Module | Requirement | Priority |
+|---|---|---|---|
+| FR-M3-06 | M3 – Weekly schedule | Monthly view of the child's calendar events | Could |
+| FR-M4-09 | M4 – Tasks | "Overdue" label for a task that is not done and is past its due date | Could |
+| FR-M5-07 | M5 – Specialist entries | Per-entry sharing with chosen linked specialists | Could |
+| FR-M5-08 | M5 – Specialist entries | Full edit history of an entry | Could |
+| FR-M8-10 | M8 – Role-based AI summary | AI task suggestions that the parent or specialist approves or rejects | Could |
+
 ---
 
 ## 3. Non-Functional Requirements
@@ -191,3 +203,4 @@ flowchart LR
 | 2026-10-31 | M4 and M7 requirements added | Kerem Alp Ustaoğlu |
 | 2026-11-01 | M3, M5, and M8 requirements added | Zeynep Dila Tetik |
 | 2026-11-08 | Introduction, system accounts note, Flow 2 requirement links and use case diagram added | Kerem Alp Ustaoğlu |
+| 2026-12-06 | Final version (Week 10): version and date on the cover, and the list "Not implemented in v0.2" added to Section 2 | Kerem Alp Ustaoğlu |
