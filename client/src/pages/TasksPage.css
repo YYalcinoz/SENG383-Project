@@ -87,7 +87,7 @@
   padding: 8px 10px;
   font: inherit;
   color: var(--text-h);
-  background: var(--bg);
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 6px;
 }

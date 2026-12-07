@@ -10,7 +10,7 @@ export default function ChildHome() {
   const { user } = useAuth()
 
   return (
-    <main>
+    <main className="child-home">
       <h1>Child home</h1>
       <h2>Welcome, {user.name}</h2>
       <ModuleList modules={MODULES} />
