@@ -116,7 +116,21 @@ describe('authenticate checks the user id in the token', () => {
     expect(res.body).toEqual({ id: 7, role: 'parent' });
   });
 
-  test.each([['abc'], ['0'], ['-3'], ['2.5'], ['']])('returns 401 for the id %j', async (sub) => {
+  test.each([
+    ['abc'],
+    ['0'],
+    ['-3'],
+    ['2.5'],
+    [''],
+    // Number() would accept these as 10, 7, 7, 7 and 7
+    ['1e1'],
+    ['0x7'],
+    [' 7'],
+    ['7.0'],
+    ['07'],
+    // Too big to be an exact number in JavaScript
+    ['99999999999999999999'],
+  ])('returns 401 for the id %j', async (sub) => {
     const res = await who(sub);
     expect(res.status).toBe(401);
     expect(res.body).toEqual({ error: 'Invalid or expired token' });
