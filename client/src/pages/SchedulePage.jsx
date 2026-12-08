@@ -6,12 +6,9 @@ import { ROLE_HOME } from '../auth/roles.js'
 import Loading from '../components/Loading.jsx'
 import WeekDays from '../components/WeekDays.jsx'
 import { useChild, VALID_CHILD_ID } from '../hooks/useChild.js'
-import { byDateAndTime } from '../utils/events.js'
+import { byDateAndTime, EVENT_TYPES, isEvent, isScheduleResponse } from '../utils/events.js'
 import { addDays, formatDate, isValidDate, today, weekStartOf } from '../utils/week.js'
 import './SchedulePage.css'
-
-// Backend'deki EVENT_TYPES ile aynı olmalı (server/src/routes/schedule.js)
-const EVENT_TYPES = ['school', 'support', 'health', 'sports', 'other']
 
 const EMPTY_FORM = { title: '', eventDate: '', startTime: '', endTime: '', eventType: '' }
 
@@ -54,7 +51,7 @@ export default function SchedulePage() {
 
     apiFetch(path)
       .then((data) => {
-        if (!Array.isArray(data?.events) || !isValidDate(data?.weekStart)) {
+        if (!isScheduleResponse(data)) {
           throw new Error('Unexpected response from the server')
         }
         if (!ignore) {
@@ -113,7 +110,7 @@ export default function SchedulePage() {
     setFormError('')
     setBusy(true)
     try {
-      const { event: created } = await apiFetch(base, {
+      const data = await apiFetch(base, {
         method: 'POST',
         body: {
           title: form.title.trim(),
@@ -123,6 +120,9 @@ export default function SchedulePage() {
           eventType: form.eventType,
         },
       })
+      // Bozuk bir cevap form hatası olarak gösterilir; form ve liste değişmez
+      const created = data?.event
+      if (!isEvent(created)) throw new Error('Unexpected response from the server')
       setForm(EMPTY_FORM)
       setNotice(`${created.title} was added on ${formatDate(created.eventDate)} at ${created.startTime}.`)
 
