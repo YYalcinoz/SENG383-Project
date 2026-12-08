@@ -2,32 +2,95 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   padding: 12px 24px;
-  border-bottom: 1px solid var(--border);
   color: var(--text-h);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
 }
 
 .app-title {
-  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 650;
+  color: var(--primary);
+}
+
+/* A small mark in the main colour before the name; only decoration */
+.app-title::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--primary);
 }
 
 .app-user {
   display: flex;
   align-items: center;
   gap: 12px;
+  color: var(--text);
 }
 
 .app-user button {
-  padding: 6px 12px;
-  font: inherit;
-  cursor: pointer;
+  padding: 5px 12px;
 }
 
+/* The modules of a child (or of the child's own home page) as a row of links */
 .module-list {
-  display: inline-grid;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 8px;
   padding: 0;
   margin: 0;
   list-style: none;
-  text-align: left;
+}
+
+.module-list a,
+.module-list li:not(:has(a)) {
+  display: inline-block;
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  text-decoration: none;
+}
+
+.module-list a:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+/* A module without a page yet */
+.module-list li:not(:has(a)) {
+  color: var(--text);
+  opacity: 0.75;
+}
+
+/* The child's home page: bigger links, easy to tap for a child */
+.child-home .module-list {
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.child-home .module-list a {
+  padding: 14px 26px;
+  font-size: 1.15em;
+  color: var(--on-primary);
+  background: var(--primary);
+  border-color: var(--primary);
+  box-shadow: var(--shadow);
+}
+
+.child-home .module-list a:hover {
+  color: var(--on-primary);
+  background: var(--primary-hover);
+}
+
+@media (max-width: 480px) {
+  .app-header {
+    padding: 10px 16px;
+  }
 }
