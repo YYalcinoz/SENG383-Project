@@ -2,17 +2,29 @@
   display: grid;
   gap: 16px;
   justify-items: center;
-  margin-top: 32px;
+  margin-top: 24px;
+  padding: 0 16px 32px;
 }
 
+/* One card per child, with the child's modules */
 .child-card {
-  min-width: 280px;
-  padding: 16px 24px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 640px;
+  padding: 18px 22px;
+  text-align: left;
+  background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
 }
 
 .child-card h3 {
-  margin: 0 0 8px;
+  margin: 0 0 12px;
+  font-size: 1.15em;
   color: var(--text-h);
+}
+
+.child-card .module-list {
+  justify-content: flex-start;
 }

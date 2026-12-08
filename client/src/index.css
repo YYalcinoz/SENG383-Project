@@ -1,24 +1,62 @@
+/*
+ * Shared styles of the whole application (UI polish).
+ *
+ * Pages use these variables instead of their own colours, so every page has the same
+ * look and a colour is changed in one place. Every colour has a light and a dark value:
+ * the application follows the browser's colour scheme (there is no theme switch).
+ * Text colours meet WCAG AA (at least 4.5:1) on the backgrounds they are used on.
+ *
+ * Shared classes for the pages:
+ *   .card                          a white box with a border, for one item or one section
+ *   .area-tag[data-area="motor"]   the tag of a development area, in that area's colour
+ *   button.button-primary          the main action of a form (submit buttons get it too)
+ *   button.button-quiet            a secondary action without a border
+ */
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  /* Hata mesajları; koyu modda koyu kırmızı zor okunduğu için aşağıda daha açık ton */
-  --error: #c62828;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+  /* Page and text */
+  --bg: #faf8f5;
+  --surface: #ffffff;
+  --text: #4b5563;
+  --text-h: #1f2937;
+  --border: #e7e2da;
+  --error: #b42318;
 
+  /* Main colour (teal): links, buttons and highlights. It differs from every area colour
+     below, so a button never looks like the tag of a development area. */
+  --primary: #0f766e;
+  --primary-hover: #115e59;
+  --on-primary: #ffffff;
+  --primary-soft: #e3f3f0;
+
+  /* Older names, still used by some pages; they follow the main colour */
+  --accent: var(--primary);
+  --accent-bg: rgba(15, 118, 110, 0.08);
+  --accent-border: rgba(15, 118, 110, 0.45);
+
+  /* Development areas: the same colour on tasks, entries, statistics and the summary */
+  --area-motor: #b3401a;
+  --area-motor-bg: #fce8e0;
+  --area-language: #1d5fc4;
+  --area-language-bg: #e0eafb;
+  --area-cognitive: #6d3fd6;
+  --area-cognitive-bg: #ede6fe;
+  --area-social-emotional: #b8336a;
+  --area-social-emotional-bg: #fbe3ec;
+  --area-self-care: #7f5d07;
+  --area-self-care-bg: #f8edc9;
+
+  --focus-ring: 0 0 0 3px rgba(15, 118, 110, 0.35);
+  --shadow: 0 1px 2px rgba(31, 41, 55, 0.05), 0 1px 3px rgba(31, 41, 55, 0.07);
+  --radius: 12px;
+  --radius-small: 8px;
+
+  /* System fonts only: nothing is loaded from the internet, so the page looks the same
+     without a connection (for example in the lab during the demo) */
   --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
   --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
   --mono: ui-monospace, Consolas, monospace;
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
+  font: 17px/150% var(--sans);
   color-scheme: light dark;
   color: var(--text);
   background: var(--bg);
@@ -34,27 +72,40 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
+    --bg: #0f1716;
+    --surface: #17211f;
+    --text: #a3b0ad;
+    --text-h: #e8eeec;
+    --border: #26332f;
     --error: #ff8a80;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
 
-  #social .button-icon {
-    filter: invert(1) brightness(2);
+    --primary: #2dd4bf;
+    --primary-hover: #5eead4;
+    --on-primary: #06201d;
+    --primary-soft: rgba(45, 212, 191, 0.12);
+
+    --accent-bg: rgba(45, 212, 191, 0.1);
+    --accent-border: rgba(45, 212, 191, 0.5);
+
+    --area-motor: #f4a28c;
+    --area-motor-bg: #2a2420;
+    --area-language: #8db4f5;
+    --area-language-bg: #1e2530;
+    --area-cognitive: #c4b0fb;
+    --area-cognitive-bg: #25222f;
+    --area-social-emotional: #f29bbe;
+    --area-social-emotional-bg: #2b2128;
+    --area-self-care: #e5c35c;
+    --area-self-care-bg: #28261c;
+
+    --focus-ring: 0 0 0 3px rgba(45, 212, 191, 0.4);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.25);
   }
 }
 
 body {
   margin: 0;
+  background: var(--bg);
 }
 
 #root {
@@ -62,53 +113,189 @@ body {
   max-width: 100%;
   margin: 0 auto;
   text-align: center;
-  border-inline: 1px solid var(--border);
   min-height: 100svh;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
 }
 
+/* Headings */
 h1,
-h2 {
+h2,
+h3 {
   font-family: var(--heading);
-  font-weight: 500;
   color: var(--text-h);
 }
 
 h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
+  font-size: 36px;
+  font-weight: 650;
+  line-height: 120%;
+  letter-spacing: -0.5px;
+  margin: 32px 0 16px;
   @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
+    font-size: 28px;
+    margin: 24px 0 12px;
   }
 }
+
 h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 125%;
+  letter-spacing: -0.2px;
   margin: 0 0 8px;
   @media (max-width: 1024px) {
-    font-size: 20px;
+    font-size: 19px;
   }
 }
+
+h3 {
+  font-weight: 600;
+}
+
 p {
   margin: 0;
 }
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
-}
-
 code {
+  font-family: var(--mono);
   font-size: 15px;
   line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: var(--text-h);
+  background: var(--primary-soft);
+}
+
+/* Links */
+a {
+  color: var(--primary);
+  font-weight: 500;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--primary-hover);
+}
+
+/* Buttons. Pages may set their own padding; the colours come from here. */
+button {
+  padding: 7px 14px;
+  font: inherit;
+  font-weight: 500;
+  color: var(--text-h);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* The main action of a form */
+button[type='submit'],
+button.button-primary {
+  color: var(--on-primary);
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+button[type='submit']:hover:not(:disabled),
+button.button-primary:hover:not(:disabled) {
+  color: var(--on-primary);
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+
+button.button-quiet {
+  background: transparent;
+  border-color: transparent;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Form fields */
+input,
+select,
+textarea {
+  font: inherit;
+  color: var(--text-h);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+}
+
+/* The focus is always visible for keyboard users, in the main colour */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: var(--focus-ring);
+}
+
+a:focus-visible {
+  border-radius: 4px;
+}
+
+/* A white box for one item or one section */
+.card {
+  padding: 16px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/* The tag of a development area. The name is always written, so the colour is never the
+   only way to tell the areas apart. Use data-area with the value the API sends. */
+.area-tag {
+  display: inline-block;
+  padding: 1px 9px;
+  font-size: 0.8em;
+  font-weight: 500;
+  line-height: 160%;
+  white-space: nowrap;
+  color: var(--text-h);
+  background: var(--primary-soft);
+  border-radius: 999px;
+}
+
+.area-tag[data-area='motor'] {
+  color: var(--area-motor);
+  background: var(--area-motor-bg);
+}
+
+.area-tag[data-area='language'] {
+  color: var(--area-language);
+  background: var(--area-language-bg);
+}
+
+.area-tag[data-area='cognitive'] {
+  color: var(--area-cognitive);
+  background: var(--area-cognitive-bg);
+}
+
+.area-tag[data-area='social-emotional'] {
+  color: var(--area-social-emotional);
+  background: var(--area-social-emotional-bg);
+}
+
+.area-tag[data-area='self-care'] {
+  color: var(--area-self-care);
+  background: var(--area-self-care-bg);
 }
