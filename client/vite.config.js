@@ -13,6 +13,10 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
+    // Dates from the API are UTC and the pages show them in the local time zone, so a test
+    // that checks a shown date depends on the zone of the computer. All tests run in the
+    // zone of the project (Turkey, UTC+3 all year), so they give the same result everywhere.
+    env: { TZ: 'Europe/Istanbul' },
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{js,jsx}'],
