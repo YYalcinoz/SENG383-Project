@@ -33,7 +33,9 @@ describe('seed script', () => {
   });
 
   afterEach(() => {
-    fs.rmSync(dir, { recursive: true, force: true });
+    // On Windows an antivirus or the search indexer can keep the database file the seed just
+    // closed open for a moment, and removing it fails with EPERM; a few retries are enough
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   });
 
   test('replaces a database that has an older schema', async () => {
@@ -250,6 +252,9 @@ describe('seed script', () => {
 describe('seed script and the upload folder (M6)', () => {
   const UUID_A = '9a2df530-19d4-4e88-bd44-fdd447cceb49';
   const UUID_B = '0c1b8e2f-5d3a-4f6e-9b7c-1a2b3c4d5e6f';
+  // An upper-case UUID is not a stored name. It must not be UUID_A in upper case: on Windows
+  // and macOS file names ignore case, so both would be the same file.
+  const UPPER = 'F47AC10B-58CC-4372-A567-0E02B2C3D479';
   let dir, dbPath, uploadDir;
 
   beforeEach(() => {
@@ -259,7 +264,9 @@ describe('seed script and the upload folder (M6)', () => {
   });
 
   afterEach(() => {
-    fs.rmSync(dir, { recursive: true, force: true });
+    // On Windows an antivirus or the search indexer can keep the database file the seed just
+    // closed open for a moment, and removing it fails with EPERM; a few retries are enough
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   });
 
   test('removes the uploaded files of the old database and keeps everything else', () => {
@@ -268,13 +275,13 @@ describe('seed script and the upload folder (M6)', () => {
     fs.writeFileSync(path.join(uploadDir, UUID_B), 'old png');
     // Not an uploaded document: a file with another name, an upper-case UUID, and a folder
     fs.writeFileSync(path.join(uploadDir, 'notes.txt'), 'keep me');
-    fs.writeFileSync(path.join(uploadDir, UUID_A.toUpperCase()), 'keep me too');
+    fs.writeFileSync(path.join(uploadDir, UPPER), 'keep me too');
     fs.mkdirSync(path.join(uploadDir, '1b4e28ba-2fa1-41d2-883f-0016d3cca427'));
 
     const output = runSeed(dbPath, uploadDir);
 
     expect(fs.readdirSync(uploadDir).sort()).toEqual(
-      ['1b4e28ba-2fa1-41d2-883f-0016d3cca427', 'notes.txt', UUID_A.toUpperCase()].sort()
+      ['1b4e28ba-2fa1-41d2-883f-0016d3cca427', 'notes.txt', UPPER].sort()
     );
     expect(output).toContain('Removed 2 uploaded files of the old database');
     expect(output).toContain(`Kept 3 other entries in ${uploadDir}`);
