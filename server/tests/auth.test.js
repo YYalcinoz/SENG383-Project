@@ -69,6 +69,8 @@ describe('POST /api/auth/login', () => {
 
   test.each([
     ['missing email', { password: 'x' }],
+    ['an email of only spaces', { email: '   ', password: 'x' }],
+    ['an email of only a tab and a newline', { email: '\t\n', password: 'x' }],
     ['missing password', { email: 'parent@test.com' }],
     ['empty password', { email: 'parent@test.com', password: '' }],
     ['non-string password', { email: 'parent@test.com', password: { a: 1 } }],
@@ -77,6 +79,49 @@ describe('POST /api/auth/login', () => {
     const res = await login(body);
     expect(res.status).toBe(400);
     expect(res.body).toEqual({ error: 'Email and password are required' });
+  });
+
+  test('a password of only spaces is checked like any other password', async () => {
+    const res = await login({ email: 'parent@test.com', password: '   ' });
+    expect(res.status).toBe(401);
+  });
+
+  // The login always runs bcrypt once, also for an unknown email (against a dummy hash).
+  // Without it, the answer for an unknown email would come back faster, and the time would
+  // tell which emails are registered.
+  describe('runs bcrypt once whether or not the email exists', () => {
+    let compare;
+
+    beforeEach(() => {
+      compare = jest.spyOn(bcrypt, 'compare');
+    });
+
+    afterEach(() => {
+      compare.mockRestore();
+    });
+
+    test('for an unknown email', async () => {
+      const res = await login({ email: 'nobody@test.com', password: 'wrong' });
+
+      expect(res.status).toBe(401);
+      expect(compare).toHaveBeenCalledTimes(1);
+      expect(compare.mock.calls[0][0]).toBe('wrong');
+      expect(compare.mock.calls[0][1]).toMatch(/^\$2[aby]\$/);
+    });
+
+    test('for a known email with a wrong password', async () => {
+      const res = await login({ email: 'parent@test.com', password: 'wrong' });
+
+      expect(res.status).toBe(401);
+      expect(compare).toHaveBeenCalledTimes(1);
+    });
+
+    test('not for a request without an email or a password', async () => {
+      const res = await login({ email: '   ', password: 'wrong' });
+
+      expect(res.status).toBe(400);
+      expect(compare).not.toHaveBeenCalled();
+    });
   });
 
   test('returns 400 when there is no body', async () => {
