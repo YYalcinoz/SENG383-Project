@@ -67,6 +67,8 @@ beforeEach(async () => {
   await resetRateLimits();
   generateSummary.mockReset();
   generateSummary.mockResolvedValue('A summary.');
+  // A stored summary would be used without calling the AI (HLX-119; summaryCache.test.js)
+  await run('DELETE FROM ai_summaries');
 });
 
 afterAll((done) => {

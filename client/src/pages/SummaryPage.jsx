@@ -5,7 +5,7 @@ import { useAuth } from '../auth/useAuth.js'
 import { ROLE_HOME } from '../auth/roles.js'
 import Loading from '../components/Loading.jsx'
 import { useChild, VALID_CHILD_ID } from '../hooks/useChild.js'
-import { isSummaryResponse, RATINGS, sourceLabel, sourcePath } from '../utils/summary.js'
+import { formatGeneratedAt, isSummaryResponse, RATINGS, sourceLabel, sourcePath } from '../utils/summary.js'
 import { addDays, formatDate, isValidDate, today, weekStartOf } from '../utils/week.js'
 import './SummaryPage.css'
 
@@ -187,6 +187,8 @@ export default function SummaryPage() {
               </div>
               {/* Düz metin: React kaçırır, AI'ın cevabı asla HTML olarak yorumlanmaz */}
               <p className="summary-text">{summary.text}</p>
+              {/* HLX-119: özet saklanır ve kayıtlar değişmedikçe aynı kalır, bu yüzden ne zaman yazıldığı gösterilir */}
+              <p className="summary-generated">Written on {formatGeneratedAt(summary.generatedAt)}</p>
               <p className="summary-note">
                 Written by an AI from the records listed below. It can be wrong and is not a diagnosis; check the
                 records.

@@ -4,7 +4,7 @@ const { authenticate, requireRole } = require('../middleware/auth');
 const { requireChildAccess } = require('../middleware/childAccess');
 const { summaryLimiter } = require('../middleware/rateLimit');
 const { isValidDate, getWeekRange } = require('../utils/week');
-const { generateSummary, AiUnavailableError } = require('../ai');
+const { generateSummary, summaryHash, AiUnavailableError } = require('../ai');
 const { MAX_RECORDS } = require('../ai/prompts');
 
 // Mounted under /api/children/:childId/summary, so :childId comes from the parent path
@@ -98,17 +98,49 @@ router.get(
       week.start,
     ]);
 
+    // FR-M8-03: the role chooses the prompt. All records are passed; the AI module
+    // sends at most MAX_RECORDS of them and tells the AI how many were left out.
+    const input = { role: req.user.role, week, records: records.map(toAiRecord) };
+    const key = [req.child.id, week.start, req.user.role];
+
+    // HLX-119: the stored summary is used while the hash of the input is the same, so the
+    // AI is called again only when the records, the prompt or the model changed
+    const inputHash = summaryHash(input);
+    const stored = await get(
+      `SELECT text, input_hash AS inputHash, strftime('%Y-%m-%dT%H:%M:%SZ', created_at) AS generatedAt
+        FROM ai_summaries WHERE child_id = ? AND week_start = ? AND role = ?`,
+      key
+    );
+
     let text;
-    try {
-      // FR-M8-03: the role chooses the prompt. All records are passed; the AI module
-      // sends at most MAX_RECORDS of them and tells the AI how many were left out.
-      text = await generateSummary({ role: req.user.role, week, records: records.map(toAiRecord) });
-    } catch (err) {
-      // The provider failed, timed out or answered nothing. Answered here, so the
-      // error (and its cause from the provider) never reaches the global error
-      // handler, which would log all of it; the AI module has already logged its kind.
-      if (err instanceof AiUnavailableError) return res.status(502).json({ error: err.message });
-      throw err;
+    let generatedAt;
+    const cached = Boolean(stored) && stored.inputHash === inputHash;
+    if (cached) {
+      ({ text, generatedAt } = stored);
+    } else {
+      try {
+        text = await generateSummary(input);
+      } catch (err) {
+        // The provider failed, timed out or answered nothing. Answered here, so the
+        // error (and its cause from the provider) never reaches the global error
+        // handler, which would log all of it; the AI module has already logged its kind.
+        // Nothing is stored, so the next request tries the AI again.
+        if (err instanceof AiUnavailableError) return res.status(502).json({ error: err.message });
+        throw err;
+      }
+
+      // One row for each child, week and role: a new summary replaces the old one
+      await run(
+        `INSERT INTO ai_summaries (child_id, week_start, role, input_hash, text) VALUES (?, ?, ?, ?, ?)
+          ON CONFLICT (child_id, week_start, role)
+          DO UPDATE SET input_hash = excluded.input_hash, text = excluded.text, created_at = CURRENT_TIMESTAMP`,
+        [...key, inputHash, text]
+      );
+      ({ generatedAt } = await get(
+        `SELECT strftime('%Y-%m-%dT%H:%M:%SZ', created_at) AS generatedAt
+          FROM ai_summaries WHERE child_id = ? AND week_start = ? AND role = ?`,
+        key
+      ));
     }
 
     res.json({
@@ -117,6 +149,9 @@ router.get(
         weekEnd: week.end,
         text,
         aiGenerated: true,
+        // Whether the stored summary was used, and when it was written (ISO 8601 UTC)
+        cached,
+        generatedAt,
         // FR-M8-05: built from the records that were sent, never from the AI's answer,
         // so the AI cannot add a source of its own. Only the records the AI module
         // actually sent are listed.
@@ -130,7 +165,8 @@ router.get(
 // FR-M8-06, FR-M8-08: the parent or a linked specialist rates the summary of one week as
 // helpful or incorrect. The summary text is not sent or stored (SDD): it would come from
 // the client, so the server could not check it. Rating the same week again replaces the
-// earlier rating.
+// earlier rating. The rating belongs to the week, not to one text: when the summary is
+// written again because the records changed (HLX-119), the rating stays.
 router.post('/feedback', authenticate, requireRole('parent', 'specialist'), requireChildAccess, async (req, res) => {
   const { weekStart, rating } = req.body || {};
 

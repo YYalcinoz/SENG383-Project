@@ -128,6 +128,22 @@ db.serialize(() => {
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE(child_id, user_id, week_start)
   )`);
+
+  // HLX-119: the last AI summary of one week of one child for each role (the parent and the
+  // specialist summaries use different prompts). input_hash is the SHA-256 of what was sent
+  // to the AI (summaryHash in src/ai); when the records, the prompt or the model change, the
+  // hash changes and a new summary replaces this one. Every linked specialist shares the
+  // specialist summary, as they see the same records.
+  db.run(`CREATE TABLE IF NOT EXISTS ai_summaries (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    child_id INTEGER NOT NULL REFERENCES users(id),
+    week_start TEXT NOT NULL CHECK(date(week_start) IS week_start AND strftime('%w', week_start) = '1'),
+    role TEXT NOT NULL CHECK(role IN ('parent', 'specialist')),
+    input_hash TEXT NOT NULL CHECK(length(input_hash) = 64 AND input_hash NOT GLOB '*[^0-9a-f]*'),
+    text TEXT NOT NULL CHECK(length(trim(text, char(32, 9, 10, 13))) > 0),
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(child_id, week_start, role)
+  )`);
 });
 
 module.exports = db;

@@ -15,7 +15,7 @@ const { readAiConfig } = require('../src/ai/config');
 const { buildPrompt, SYSTEM_INSTRUCTIONS, MAX_RECORDS } = require('../src/ai/prompts');
 const { mockSummary } = require('../src/ai/mock');
 const { TIMEOUT_MS } = require('../src/ai/gemini');
-const { generateSummary, assertAiConfig, AiUnavailableError } = require('../src/ai');
+const { generateSummary, summaryHash, assertAiConfig, AiUnavailableError } = require('../src/ai');
 
 const WEEK = { start: '2026-11-23', end: '2026-11-29' };
 const GEMINI = { mode: 'gemini', apiKey: 'test-key-123', model: 'gemini-test' };
@@ -426,5 +426,45 @@ describe('gemini mode', () => {
 
     await generateSummary(input, { config: { ...GEMINI, apiKey: 'other-key' } });
     expect(created).toEqual(['test-key-123', 'other-key']);
+  });
+});
+
+describe('summaryHash (HLX-119)', () => {
+  const MOCK = { mode: 'mock' };
+  const input = (changes = {}) => ({ role: 'parent', week: WEEK, records: RECORDS, ...changes });
+  const hash = (changes, config = MOCK) => summaryHash(input(changes), { config });
+
+  test('is 64 hex characters, and the same input gives the same hash', () => {
+    expect(hash()).toMatch(/^[0-9a-f]{64}$/);
+    expect(hash()).toBe(hash());
+    // A copy of the records is the same input
+    expect(hash({ records: RECORDS.map((record) => ({ ...record })) })).toBe(hash());
+  });
+
+  test.each([
+    ['another role', { role: 'specialist' }],
+    ['another week', { week: { start: '2026-11-30', end: '2026-12-06' } }],
+    ['a record less', { records: RECORDS.slice(1) }],
+    ['a task marked done', { records: RECORDS.map((r) => (r.title === 'Tie shoes' ? { ...r, status: 'done' } : r)) }],
+    ['an edited text', { records: RECORDS.map((r) => (r.type === 'entry' ? { ...r, text: 'Changed.' } : r)) }],
+  ])('changes with %s', (_name, changes) => {
+    expect(hash(changes)).not.toBe(hash());
+  });
+
+  test('changes with the mode and the model, so a mock summary is never used for gemini', () => {
+    const hashes = [hash({}, MOCK), hash({}, GEMINI), hash({}, { ...GEMINI, model: 'gemini-other' })];
+    expect(new Set(hashes).size).toBe(3);
+    // The API key is not part of it: a new key gives the same summaries
+    expect(hash({}, { ...GEMINI, apiKey: 'other-key' })).toBe(hash({}, GEMINI));
+  });
+
+  test('a record after the first MAX_RECORDS still changes it, as the prompt gives the number of records', () => {
+    const many = Array.from({ length: MAX_RECORDS + 1 }, (_, i) => event(`Event ${i}`));
+    const more = [...many, event('One more')];
+    expect(hash({ records: more })).not.toBe(hash({ records: many }));
+  });
+
+  test('checks the input like generateSummary', () => {
+    expect(() => hash({ records: [] })).toThrow(TypeError);
   });
 });
