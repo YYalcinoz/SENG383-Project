@@ -4,12 +4,9 @@ import { Link, useParams } from 'react-router-dom'
 import { apiFetch } from '../api.js'
 import Loading from '../components/Loading.jsx'
 import { useChild, VALID_CHILD_ID } from '../hooks/useChild.js'
+import { byName } from '../utils/names.js'
+import { isSpecialist, SPECIALIST_TYPES } from '../utils/specialists.js'
 import './LinkedSpecialistsPage.css'
-
-// Backend'deki SPECIALIST_TYPES ile aynı olmalı (server/src/routes/specialists.js)
-const SPECIALIST_TYPES = ['teacher', 'psychologist', 'doctor', 'special education teacher', 'coach']
-
-const byName = (a, b) => a.name.localeCompare(b.name)
 
 const formatDate = (iso) =>
   new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
@@ -47,7 +44,9 @@ export default function LinkedSpecialistsPage() {
 
     apiFetch(base)
       .then((data) => {
-        if (!Array.isArray(data?.specialists)) throw new Error('Unexpected response from the server')
+        if (!Array.isArray(data?.specialists) || !data.specialists.every(isSpecialist)) {
+          throw new Error('Unexpected response from the server')
+        }
         if (!ignore) setResult({ base, status: 'ready', specialists: [...data.specialists].sort(byName) })
       })
       .catch((err) => {
@@ -71,11 +70,17 @@ export default function LinkedSpecialistsPage() {
     setFormError('')
     setBusy('link')
     try {
-      const { specialist } = await apiFetch(base, {
+      const data = await apiFetch(base, {
         method: 'POST',
         body: { email: email.trim(), specialistType },
       })
-      setResult((prev) => ({ ...prev, specialists: [...prev.specialists, specialist].sort(byName) }))
+      const specialist = data?.specialist
+      if (!isSpecialist(specialist)) throw new Error('Unexpected response from the server')
+      // Only if the list on the screen is still this child's: the parent may have opened
+      // another child's page while the request was running
+      setResult((prev) =>
+        prev?.base === base ? { ...prev, specialists: [...prev.specialists, specialist].sort(byName) } : prev,
+      )
       setEmail('')
       setSpecialistType('')
       setNotice(`${specialist.name} is now linked as ${specialist.specialistType}.`)
@@ -123,7 +128,9 @@ export default function LinkedSpecialistsPage() {
   }
 
   function removeFromList(id) {
-    setResult((prev) => ({ ...prev, specialists: prev.specialists.filter((s) => s.id !== id) }))
+    setResult((prev) =>
+      prev?.base === base ? { ...prev, specialists: prev.specialists.filter((s) => s.id !== id) } : prev,
+    )
   }
 
   const load = result?.base === base ? result : { status: 'loading' }
@@ -176,7 +183,7 @@ export default function LinkedSpecialistsPage() {
               <li key={s.id}>
                 <span>
                   <strong>{s.name}</strong> ({s.specialistType})
-                  {s.linkedAt && <small> · linked {formatDate(s.linkedAt)}</small>}
+                  <small> · linked {formatDate(s.linkedAt)}</small>
                 </span>
                 {confirmingId === s.id ? (
                   <span className="confirm" role="group" aria-label={`Confirm unlinking ${s.name}`}>
