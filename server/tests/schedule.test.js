@@ -368,3 +368,28 @@ describe('GET /api/children/:childId/schedule', () => {
     expect(res.status).toBe(401);
   });
 });
+
+// requireRole runs before requireChildAccess, so a role that may not see the schedule gets
+// the role error even with the id of the child's parent. Without requireRole the request
+// would reach requireChildAccess and get "You do not have access to this child" instead.
+describe('a role that is not allowed', () => {
+  const asRole = (role) => ({
+    Authorization: `Bearer ${jwt.sign({ sub: String(users.Ayse.id), role }, jwtSecret, {
+      algorithm: 'HS256',
+      expiresIn: '2h',
+    })}`,
+  });
+
+  test.each([
+    ['GET', () => request(app).get(url('Zeynep')).set(asRole('admin'))],
+    ['POST', () => request(app).post(url('Zeynep')).set(asRole('admin')).send(VALID_EVENT)],
+  ])('gets 403 from requireRole on %s', async (_method, send) => {
+    const before = await countEvents();
+
+    const res = await send();
+
+    expect(res.status).toBe(403);
+    expect(res.body).toEqual({ error: 'You do not have permission to do this' });
+    expect(await countEvents()).toBe(before);
+  });
+});
