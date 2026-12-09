@@ -269,6 +269,22 @@ describe('GET /api/children/:childId/tasks', () => {
   test('returns 401 without a token', async () => {
     expect((await request(app).get(tasksUrl('Zeynep'))).status).toBe(401);
   });
+
+  // The role of a user comes from the token. A role that is not one of the three known
+  // roles is refused by requireRole (permission message), before the child is looked up
+  test.each(['admin', 'guest', '', undefined])('refuses a token with the role %p', async (role) => {
+    const token = jwt.sign({ sub: String(users.Ayse.id), role }, jwtSecret, { algorithm: 'HS256', expiresIn: '2h' });
+    const response = await request(app).get(tasksUrl('Zeynep')).set({ Authorization: `Bearer ${token}` });
+    expect(response.status).toBe(403);
+    expect(response.body).toEqual({ error: 'You do not have permission to do this' });
+  });
+
+  test('checks the role before the child: an unknown role asking for a child that does not exist gets the permission message', async () => {
+    const token = jwt.sign({ sub: String(users.Ayse.id), role: 'admin' }, jwtSecret, { algorithm: 'HS256', expiresIn: '2h' });
+    const response = await request(app).get('/api/children/999999/tasks').set({ Authorization: `Bearer ${token}` });
+    expect(response.status).toBe(403);
+    expect(response.body.error).toBe('You do not have permission to do this');
+  });
 });
 
 describe('PATCH /api/children/:childId/tasks/:taskId/done', () => {
