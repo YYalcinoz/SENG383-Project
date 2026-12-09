@@ -54,8 +54,11 @@ test.each([
   expect(isSummaryResponse(data)).toBe(false)
 })
 
-// Testler Europe/Istanbul saatinde çalışır (vite.config.js); diğer saat dilimlerinde de tarih
-// aynı kalsın diye gün ortasında bir saat seçildi
+// Testler her zaman Europe/Istanbul saatinde (UTC+3) çalışır (vite.config.js, HLX-115)
 test('formatGeneratedAt shows the date and the time of the summary in the local time zone', () => {
-  expect(formatGeneratedAt('2026-12-08T09:55:00Z')).toMatch(/^8 Dec 2026 at \d{2}:55$/)
+  expect(formatGeneratedAt('2026-12-08T09:55:00Z')).toBe('8 Dec 2026 at 12:55')
+})
+
+test('formatGeneratedAt shows the local date when the local time is already the next day', () => {
+  expect(formatGeneratedAt('2026-12-08T22:30:00Z')).toBe('9 Dec 2026 at 01:30')
 })

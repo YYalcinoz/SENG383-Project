@@ -126,7 +126,7 @@ test('the parent sees the summary with the AI-generated label, the note and link
   )
   expect(within(summary).getByText(/It can be wrong and is not a diagnosis/)).toBeTruthy()
   // HLX-119: when the stored summary was written, in the local time zone
-  expect(within(summary).getByText(/^Written on 8 Dec 2026 at \d{2}:55$/)).toBeTruthy()
+  expect(within(summary).getByText('Written on 8 Dec 2026 at 12:55')).toBeTruthy()
   expect(sourceLinks()).toEqual([
     ['Read 10 pages', '/parent/children/2/tasks'],
     // An event opens the schedule at its own week

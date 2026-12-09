@@ -454,6 +454,8 @@ describe('summaryHash (HLX-119)', () => {
   test('changes with the mode and the model, so a mock summary is never used for gemini', () => {
     const hashes = [hash({}, MOCK), hash({}, GEMINI), hash({}, { ...GEMINI, model: 'gemini-other' })];
     expect(new Set(hashes).size).toBe(3);
+    // The mode counts on its own: the same model name in mock and gemini gives two hashes
+    expect(hash({}, { mode: 'mock', model: GEMINI.model })).not.toBe(hash({}, GEMINI));
     // The API key is not part of it: a new key gives the same summaries
     expect(hash({}, { ...GEMINI, apiKey: 'other-key' })).toBe(hash({}, GEMINI));
   });
