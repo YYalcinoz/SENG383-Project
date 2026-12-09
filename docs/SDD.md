@@ -279,7 +279,7 @@ Request: `{ "email": "...", "password": "..." }`
 | Status | Response |
 |---|---|
 | 200 | `{ "token": "...", "user": { "id": 1, "name": "...", "role": "parent" } }` |
-| 400 | `{ "error": "Email and password are required" }` |
+| 400 | `{ "error": "Email and password are required" }`, also for an email of only spaces (the password is not trimmed) |
 | 401 | `{ "error": "Invalid email or password" }` |
 | 429 | After 10 failed attempts from the same IP in 15 minutes (see [Rate limits](#rate-limits)) |
 
@@ -681,4 +681,5 @@ The pages follow the browser's light or dark color scheme.
 | 2026-12-06 | Final M4 and M7 sections: implemented requirements, components, Flow 2 with the 404 case, task table rules, and screenshots of the tasks, my tasks and weekly statistics screens | Kerem Alp Ustaoğlu |
 | 2026-12-06 | Final version (Week 10): version and date on the cover; spelling and consistency checked against the SRS and the code | Kerem Alp Ustaoğlu |
 | 2026-12-06 | Screenshots of the parent and specialist home screens, which now link to every module | Yağız Yalçınöz |
+| 2026-12-08 | Login: an email of only spaces is answered with 400 | Yağız Yalçınöz |
 | 2026-12-08 | M3: the schedule GET route checks the role like every other route, and the schedule pages check every event in the API response | Zeynep Dila Tetik |

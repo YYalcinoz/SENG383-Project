@@ -15,7 +15,9 @@ const DUMMY_HASH = bcrypt.hashSync('dummy-password', 10);
 router.post('/login', loginLimiter, async (req, res) => {
   const { email, password } = req.body || {};
 
-  if (typeof email !== 'string' || typeof password !== 'string' || !email || !password) {
+  // An email of only spaces is missing too. The password is not trimmed: it may start or
+  // end with a space on purpose.
+  if (typeof email !== 'string' || typeof password !== 'string' || !email.trim() || !password) {
     return res.status(400).json({ error: 'Email and password are required' });
   }
 
