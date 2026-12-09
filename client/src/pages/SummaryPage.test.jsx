@@ -24,6 +24,8 @@ const summaryOf = (weekStart, extra = {}) => ({
     weekEnd: '',
     text: 'Zeynep finished one of two tasks this week.\nShe went to a swimming class.',
     aiGenerated: true,
+    cached: false,
+    generatedAt: '2026-12-08T09:55:00Z',
     sources: SOURCES,
     myRating: null,
     ...extra,
@@ -123,6 +125,8 @@ test('the parent sees the summary with the AI-generated label, the note and link
     'Zeynep finished one of two tasks this week.\nShe went to a swimming class.',
   )
   expect(within(summary).getByText(/It can be wrong and is not a diagnosis/)).toBeTruthy()
+  // HLX-119: when the stored summary was written, in the local time zone
+  expect(within(summary).getByText('Written on 8 Dec 2026 at 12:55')).toBeTruthy()
   expect(sourceLinks()).toEqual([
     ['Read 10 pages', '/parent/children/2/tasks'],
     // An event opens the schedule at its own week
@@ -426,6 +430,7 @@ test.each([
 
 test.each([
   ['a summary without the AI-generated flag', summaryOf('2026-11-16', { aiGenerated: false })],
+  ['a summary without the time it was written', summaryOf('2026-11-16', { generatedAt: undefined })],
   ['a source of an unknown type', summaryOf('2026-11-16', { sources: [{ type: 'file', id: 1, title: 'x', date: '2026-11-17' }] })],
   ['an unknown rating', summaryOf('2026-11-16', { myRating: 'great' })],
   ['no summary and no message', { summary: null }],

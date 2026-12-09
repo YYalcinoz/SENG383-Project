@@ -1,6 +1,7 @@
 // The AI module (M8). Every AI call goes through generateSummary; routes never call the
 // SDK directly. See SDD, "AI module (M8)".
 
+const crypto = require('crypto');
 const { readAiConfig } = require('./config');
 const { buildPrompt } = require('./prompts');
 const { mockSummary } = require('./mock');
@@ -62,4 +63,16 @@ async function generateSummary(input, { config = readAiConfig(), createClient, t
   }
 }
 
-module.exports = { generateSummary, assertAiConfig, AiUnavailableError };
+// HLX-119: a SHA-256 hash (64 hex characters) of everything that decides the summary: the
+// prompt that would be sent (the role, the week and the records, cut at MAX_RECORDS), and
+// the mode and the model. The route stores it with the summary and calls the AI again only
+// when it changes. Because the prompt itself is hashed, a change of the prompt text also
+// makes new summaries; because the mode and the model are hashed, a mock summary is never
+// shown after switching to gemini, and a new model writes its own summaries.
+function summaryHash(input, { config = readAiConfig() } = {}) {
+  checkInput(input);
+  const data = JSON.stringify({ mode: config.mode, model: config.model ?? null, prompt: buildPrompt(input) });
+  return crypto.createHash('sha256').update(data).digest('hex');
+}
+
+module.exports = { generateSummary, summaryHash, assertAiConfig, AiUnavailableError };

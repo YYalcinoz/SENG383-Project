@@ -76,7 +76,8 @@
   color: var(--text-h);
 }
 
-.summary-note {
+.summary-note,
+.summary-generated {
   margin: 0;
   font-size: 0.85em;
 }

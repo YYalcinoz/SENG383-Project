@@ -110,6 +110,8 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetRateLimits();
+  // Every test starts without stored summaries (HLX-119); the cache has its own tests
+  await run('DELETE FROM ai_summaries');
 });
 
 afterAll((done) => {
@@ -127,6 +129,9 @@ describe('GET /api/children/:childId/summary/weekly', () => {
         weekEnd: '2026-11-22',
         text: PARENT_TEXT,
         aiGenerated: true,
+        // Written now by the AI, not taken from the stored summaries (HLX-119)
+        cached: false,
+        generatedAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/),
         // By date; on the same day events, then tasks, then entries
         sources: [
           { type: 'task', id: ids.read, title: 'Read 10 pages', date: '2026-11-16' },
