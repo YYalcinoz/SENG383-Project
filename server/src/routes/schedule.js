@@ -52,9 +52,10 @@ function validateNewEvent(body) {
 }
 
 // FR-M3-03, FR-M3-04: the parent, every linked specialist and the child see the
-// child's events for one week (Monday–Sunday). requireChildAccess already limits
-// who may ask about this child, so no extra role check is needed here.
-router.get('/', authenticate, requireChildAccess, async (req, res) => {
+// child's events for one week (Monday–Sunday). requireRole lists the roles that may see
+// the schedule, the same chain as every other route; requireChildAccess then checks that
+// the user may see this child.
+router.get('/', authenticate, requireRole('parent', 'specialist', 'child'), requireChildAccess, async (req, res) => {
   const { weekStart } = req.query;
   // An array (?weekStart=a&weekStart=b) is not a valid date either
   if (weekStart !== undefined && !isValidDate(weekStart)) {

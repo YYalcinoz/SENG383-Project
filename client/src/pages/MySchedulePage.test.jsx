@@ -202,6 +202,8 @@ test.each([
   ['weekStart is missing', { events: [] }],
   ['weekStart is not a date', { weekStart: 'monday', events: [] }],
   ['events is not a list', { weekStart: '2026-11-16', events: null }],
+  ['an event has a broken start time', { weekStart: '2026-11-16', events: [{ ...SWIM, startTime: '4pm' }] }],
+  ['an event is not in the week', { weekStart: '2026-11-16', events: [SWIM, DENTIST] }],
 ])('shows an error instead of crashing when %s in the response', async (_name, body) => {
   await renderPage({ routes: { [`GET ${API}`]: () => jsonResponse(body) } })
 
@@ -213,6 +215,7 @@ test.each([
   ['weekStart is missing', { events: [] }],
   ['weekStart is not a date', { weekStart: 'monday', events: [] }],
   ['events is not a list', { weekStart: '2026-11-23', events: null }],
+  ['an event has no creator name', { weekStart: '2026-11-23', events: [{ ...DENTIST, creatorName: null }] }],
 ])('shows an error instead of crashing when %s in the response for next week', async (_name, body) => {
   await renderPage({ routes: { [`GET ${NEXT}`]: () => jsonResponse(body) } })
 

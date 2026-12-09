@@ -27,6 +27,9 @@ const SPEECH = event(1, 'Speech therapy', '2026-11-16', '10:00', null, 'support'
 const SWIM = event(2, 'Swimming class', '2026-11-18', '16:00', '17:00', 'sports')
 const TRIP = event(3, 'School trip', '2026-11-18', '09:00', '15:00', 'school')
 const DENTIST = event(4, 'Dentist', '2026-11-27', '11:00', null, 'health')
+// What the backend returns for the event fillForm adds. It has its own id: with the id of an
+// event already in the week, React would warn about two children with the same key.
+const ADDED = event(5, 'Swim', '2026-11-18', '16:00', null, 'sports')
 
 // Bir haftanın cevabı; etkinlikler bilerek karışık sırayla verilir
 const week = (weekStart, events = []) => () =>
@@ -248,7 +251,7 @@ test('adds an event in the shown week: sends the trimmed title and adds it to it
 
 test('sends the end time when it is given', async () => {
   const user = userEvent.setup()
-  const post = vi.fn(async () => jsonResponse({ event: SWIM }, 201))
+  const post = vi.fn(async () => jsonResponse({ event: { ...ADDED, endTime: '17:00' } }, 201))
   await renderPage(PAGE, { routes: { [`POST ${API}`]: post } })
   await findWeek('16 Nov 2026 – 22 Nov 2026')
 
@@ -322,9 +325,28 @@ test('a backend error is shown as returned and the form keeps its values', async
   expect(eventsOf('Wed 18 Nov')).toEqual(['School trip', 'Swimming class'])
 })
 
+test.each([
+  ['no event', {}],
+  ['an event with a broken date', { event: { ...ADDED, eventDate: 'tomorrow' } }],
+  ['an event without an id', { event: { ...ADDED, id: undefined } }],
+])('a response with %s is shown as an error, and the form and the week stay the same', async (_name, body) => {
+  const user = userEvent.setup()
+  await renderPage(PAGE, { routes: { [`POST ${API}`]: async () => jsonResponse(body, 201) } })
+  await findWeek('16 Nov 2026 – 22 Nov 2026')
+
+  await fillForm(user)
+  await user.click(addButton())
+
+  expect((await screen.findByRole('alert')).textContent).toBe('Unexpected response from the server')
+  expect(screen.queryByText(/was added on/)).toBeNull()
+  expect(screen.getByLabelText('Title').value).toBe('Swim')
+  expect(eventsOf('Wed 18 Nov')).toEqual(['School trip', 'Swimming class'])
+  expect(addButton().disabled).toBe(false)
+})
+
 test('while adding, the button is disabled and a second click sends nothing', async () => {
   const user = userEvent.setup()
-  const post = gate(() => jsonResponse({ event: SWIM }, 201))
+  const post = gate(() => jsonResponse({ event: ADDED }, 201))
   await renderPage(PAGE, { routes: { [`POST ${API}`]: post.handler } })
   await findWeek('16 Nov 2026 – 22 Nov 2026')
 
@@ -355,6 +377,10 @@ test.each([
   ['weekStart is missing', { events: [] }],
   ['weekStart is not a date', { weekStart: 'next monday', events: [] }],
   ['events is not a list', { weekStart: '2026-11-16', events: 'none' }],
+  ['weekStart is not a Monday', { weekStart: '2026-11-18', events: [] }],
+  ['an event has a broken start time', { weekStart: '2026-11-16', events: [SPEECH, { ...SWIM, startTime: '4pm' }] }],
+  ['an event has an unknown type', { weekStart: '2026-11-16', events: [{ ...SWIM, eventType: 'party' }] }],
+  ['an event is not in the week', { weekStart: '2026-11-16', events: [SPEECH, DENTIST] }],
 ])('shows an error instead of crashing when %s in the response', async (_name, body) => {
   await renderPage(PAGE, { routes: { [`GET ${API}`]: () => jsonResponse(body) } })
 
