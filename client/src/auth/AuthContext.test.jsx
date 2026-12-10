@@ -1,6 +1,7 @@
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import { getToken, setToken } from '../api.js'
+import { draftKey } from '../utils/drafts.js'
 import { AuthProvider } from './AuthContext.jsx'
 import { useAuth } from './useAuth.js'
 
@@ -14,6 +15,7 @@ afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
   localStorage.clear()
+  sessionStorage.clear()
 })
 
 test('without a token it does not call /me and is anonymous', () => {
@@ -107,4 +109,51 @@ test('useAuth throws when used outside AuthProvider', () => {
   vi.spyOn(console, 'error').mockImplementation(() => {})
 
   expect(() => renderHook(() => useAuth())).toThrow('useAuth must be used inside AuthProvider')
+})
+
+// --- Unsaved entries (utils/drafts.js) ---
+
+const DRAFT = JSON.stringify({
+  entryDate: '2026-11-19',
+  entryType: 'observation',
+  developmentArea: 'motor',
+  title: 'Ball games',
+  observationText: 'Caught a large ball.',
+})
+
+test('logout removes every unsaved entry from this tab', async () => {
+  setToken('good')
+  sessionStorage.setItem(draftKey(1, '2'), DRAFT)
+  sessionStorage.setItem(draftKey(1, '2', 7), DRAFT)
+  vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse({ user: parent }))
+  const { result } = renderAuth()
+  await waitFor(() => expect(result.current.status).toBe('authenticated'))
+
+  act(() => result.current.logout())
+
+  expect(sessionStorage.length).toBe(0)
+})
+
+test("a login keeps the user's own drafts and removes those of anyone else", async () => {
+  sessionStorage.setItem(draftKey(1, '2'), DRAFT)
+  sessionStorage.setItem(draftKey(5, '2'), DRAFT)
+  vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse({ token: 'new-token', user: parent }))
+  const { result } = renderAuth()
+
+  await act(async () => {
+    await result.current.login('ayse@example.com', 'password123')
+  })
+
+  expect(Object.keys(sessionStorage)).toEqual([draftKey(1, '2')])
+})
+
+test('an expired session keeps the drafts, so they can come back after the next login', async () => {
+  setToken('expired')
+  sessionStorage.setItem(draftKey(1, '2'), DRAFT)
+  vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse({ error: 'Invalid or expired token' }, 401))
+  const { result } = renderAuth()
+
+  await waitFor(() => expect(result.current.status).toBe('anonymous'))
+
+  expect(sessionStorage.getItem(draftKey(1, '2'))).toBe(DRAFT)
 })

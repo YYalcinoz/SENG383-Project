@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { apiFetch, clearToken, getToken, setToken, setUnauthorizedHandler } from '../api.js'
+import { clearDrafts } from '../utils/drafts.js'
 import { AuthContext } from './context.js'
 
 // status: 'loading' (token var, /me cevabı bekleniyor) | 'authenticated' | 'anonymous'
@@ -46,6 +47,9 @@ export function AuthProvider({ children }) {
       expectUnauthorized: true,
     })
     setToken(data.token)
+    // Unsaved entries of another user who used this tab are removed; this user's own drafts
+    // stay, since the login may follow an expired session
+    clearDrafts(data.user.id)
     setUser(data.user)
     setStatus('authenticated')
     return data.user
@@ -53,6 +57,8 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(() => {
     clearToken()
+    // Logging out on purpose: nothing the user wrote stays in this tab
+    clearDrafts()
     setUser(null)
     setStatus('anonymous')
   }, [])
