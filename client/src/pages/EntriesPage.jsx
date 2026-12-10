@@ -170,8 +170,15 @@ function EntryForm({ idPrefix, label, initial = EMPTY_FORM, storageKey, submitLa
 // a linked specialist adds entries and edits their own. Access is enforced by the backend
 // (requireRole and requireChildAccess, and only the author may edit); this page only
 // hides what a user cannot do anyway. The child has no route to this page.
+//
+// Each child gets a new copy of the page (key), as on LinkedSpecialistsPage: the forms then
+// never carry what was typed for one child, or its draft, to another child's page.
 export default function EntriesPage() {
   const { childId } = useParams()
+  return <ChildEntries key={childId} childId={childId} />
+}
+
+function ChildEntries({ childId }) {
   const { user } = useAuth()
   const validId = VALID_CHILD_ID.test(childId)
   const childState = useChild(childId)

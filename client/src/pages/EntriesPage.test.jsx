@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, useLocation } from 'react-router-dom'
+import { useEffect } from 'react'
+import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom'
 import { afterEach, expect, test, vi } from 'vitest'
 import App from '../App.jsx'
 import { setToken } from '../api.js'
@@ -575,6 +576,50 @@ test("a draft for an entry that is not the user's own does not open, and is remo
 
   expect(screen.queryByRole('form', { name: 'Edit Reading aloud' })).toBeNull()
   expect(sessionStorage.getItem(key)).toBeNull()
+})
+
+test("what was typed for one child never becomes a draft of another child (Back / Forward between two children)", async () => {
+  const user = userEvent.setup()
+  setToken('good')
+  const router = {}
+  function NavigateProbe() {
+    const navigate = useNavigate()
+    useEffect(() => {
+      router.navigate = navigate
+    }, [navigate])
+    return null
+  }
+  mockApi({
+    role: 'specialist',
+    children: [
+      { ...ZEYNEP, specialistType: 'teacher' },
+      { id: 3, name: 'Deniz Kaya', specialistType: 'teacher' },
+    ],
+    routes: { 'GET /api/children/3/entries': () => jsonResponse({ entries: [] }) },
+  })
+  render(
+    <MemoryRouter initialEntries={[SPECIALIST_PAGE]}>
+      <AuthProvider>
+        <NavigateProbe />
+        <App />
+      </AuthProvider>
+    </MemoryRouter>,
+  )
+  await screen.findByRole('list', { name: 'Entries' })
+
+  await user.type(within(addForm()).getByLabelText('Text'), 'About Zeynep only.')
+  // The route stays the same, only the child id changes, as with the browser's Back / Forward.
+  // Today useChild also shows "loading" for a new child, which removes the forms; the key on
+  // the page keeps this safe even if useChild later keeps the previous child while loading.
+  act(() => router.navigate('/specialist/children/3/entries'))
+  await screen.findByRole('heading', { name: 'Deniz Kaya' })
+  await screen.findByText('No entries yet.')
+
+  expect(within(addForm()).getByLabelText('Text').value).toBe('')
+  expect(within(addForm()).queryByText(/Your unsaved text was kept/)).toBeNull()
+  expect(sessionStorage.getItem(draftKey(1, '3'))).toBeNull()
+  // Zeynep's draft is still hers
+  expect(storedDraft(NEW_DRAFT).observationText).toBe('About Zeynep only.')
 })
 
 test('an invalid child id shows "Child not found" and sends no entries request', async () => {
