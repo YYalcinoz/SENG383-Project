@@ -22,6 +22,21 @@ async function logIn(page, email) {
 // The card of one child on a home page (the article is labelled by the child's heading)
 const childCard = (page, name) => page.getByRole('article', { name })
 
+// Calls the API with the token the app stored at login, like the app itself would (as in
+// specialist-link.spec.js), and returns the status code
+async function apiStatus(page, path, { method = 'GET', body } = {}) {
+  return page.evaluate(
+    async ({ url, method, body }) => {
+      const token = localStorage.getItem('helix.token')
+      const headers = { Authorization: `Bearer ${token}` }
+      if (body) headers['Content-Type'] = 'application/json'
+      const res = await fetch(url, { method, headers, body: body ? JSON.stringify(body) : undefined })
+      return res.status
+    },
+    { url: path, method, body },
+  )
+}
+
 // --- Dates, worked out like the pages do (client/src/utils/week.js) ---
 
 const pad = (n) => String(n).padStart(2, '0')
@@ -207,11 +222,24 @@ test('a specialist who is not linked to the child cannot open her schedule (FR-M
     await expect(unlinked).toHaveURL(/\/specialist$/)
     await unlinked.goto(scheduleUrl)
 
-    // The child is not in Elif's list and the API refuses her, so the page shows an error
-    // and neither the week nor the form
-    await expect(unlinked.getByRole('alert')).toHaveText(/Child not found|You do not have access to this child/)
+    // Zeynep is not in Elif's list of children, so the page shows an error and neither the
+    // week nor the form
+    await expect(unlinked.getByRole('alert')).toHaveText('Child not found')
     await expect(unlinked.getByRole('heading', { name: 'Zeynep Yılmaz' })).toHaveCount(0)
     await expect(unlinked.getByRole('button', { name: 'Add event' })).toHaveCount(0)
+
+    // That error comes from the page, which never asks the backend about a child that is not
+    // in the list, so the backend is checked on its own: it must refuse Elif both reading the
+    // schedule and adding an event
+    const api = scheduleUrl.replace(/^\/specialist/, '/api')
+    expect(await apiStatus(unlinked, api)).toBe(403)
+    const event = { title: `Not allowed (${Date.now()})`, eventDate: today(), startTime: '10:00', eventType: 'other' }
+    expect(await apiStatus(unlinked, api, { method: 'POST', body: event })).toBe(403)
+    // And nothing was added: Mehmet does not see the event
+    expect(await apiStatus(linked, api)).toBe(200)
+    await linked.goto(scheduleUrl)
+    await expect(linked.getByRole('heading', { name: 'Zeynep Yılmaz' })).toBeVisible()
+    await expect(linked.getByText(event.title)).toHaveCount(0)
   } finally {
     await linkedContext.close()
     await unlinkedContext.close()
