@@ -34,7 +34,11 @@ export default defineConfig({
   // one of them links Elif to Zeynep for a moment and unlinks her again (an afterEach does it
   // even when a step fails). The tasks tests (tasks.spec.js) add tasks to Ali (Fatma assigns
   // them) and a child cannot delete them, so no test may rely on Ali having no tasks or a
-  // fixed number of tasks. There is
+  // fixed number of tasks. The statistics tests (statistics.spec.js) read Deniz's tasks and rely on
+  // the numbers of the seed (this week 3 of 5 done, next week 0 of 3), so no test may change
+  // Deniz's tasks: assign one, mark one done or move one to another week. The one statistics
+  // test that changes data uses Ali, and it reads Ali's numbers first, because other tests also
+  // add tasks to Ali. There is
   // deliberately no reset endpoint: a test-only route that wipes the database would be
   // dangerous if it were ever enabled in production.
   workers: 1,
