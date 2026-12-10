@@ -14,8 +14,16 @@ const formatDate = (iso) =>
 // FR-M2-01 … FR-M2-05: the parent links a specialist by email and type, sees the linked
 // specialists and unlinks one after a confirmation step. Access is enforced by the backend
 // (only the child's own parent); this page only shows what the API returns.
+//
+// Each child gets a new copy of the page (key): when the parent opens another child's page,
+// React would otherwise keep this one, so the form, the messages and the answer of a request
+// that was still running would appear on the other child's page.
 export default function LinkedSpecialistsPage() {
   const { childId } = useParams()
+  return <ChildSpecialists key={childId} childId={childId} />
+}
+
+function ChildSpecialists({ childId }) {
   const validId = VALID_CHILD_ID.test(childId)
   const childState = useChild(childId)
 
@@ -76,11 +84,7 @@ export default function LinkedSpecialistsPage() {
       })
       const specialist = data?.specialist
       if (!isSpecialist(specialist)) throw new Error('Unexpected response from the server')
-      // Only if the list on the screen is still this child's: the parent may have opened
-      // another child's page while the request was running
-      setResult((prev) =>
-        prev?.base === base ? { ...prev, specialists: [...prev.specialists, specialist].sort(byName) } : prev,
-      )
+      setResult((prev) => ({ ...prev, specialists: [...prev.specialists, specialist].sort(byName) }))
       setEmail('')
       setSpecialistType('')
       setNotice(`${specialist.name} is now linked as ${specialist.specialistType}.`)
@@ -128,9 +132,7 @@ export default function LinkedSpecialistsPage() {
   }
 
   function removeFromList(id) {
-    setResult((prev) =>
-      prev?.base === base ? { ...prev, specialists: prev.specialists.filter((s) => s.id !== id) } : prev,
-    )
+    setResult((prev) => ({ ...prev, specialists: prev.specialists.filter((s) => s.id !== id) }))
   }
 
   const load = result?.base === base ? result : { status: 'loading' }

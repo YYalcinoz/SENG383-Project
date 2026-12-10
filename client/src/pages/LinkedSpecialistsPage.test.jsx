@@ -428,6 +428,44 @@ test('a link that finishes after the parent opened another child is not added to
   await act(async () => respond(jsonResponse({ specialist: ELIF }, 201)))
 
   expect(listItems()).toEqual(['Can Kaya'])
+  // Nor is its message shown on Deniz's page
+  expect(screen.getByRole('status').textContent).toBe('')
+  expect(screen.queryByRole('alert')).toBeNull()
+})
+
+test("a failed link that finishes after the parent opened another child shows no error on that child's page", async () => {
+  const user = userEvent.setup()
+  let respond
+  const goTo = renderTwoChildren({
+    [`GET ${API}`]: () => jsonResponse({ specialists: [MEHMET] }),
+    [`POST ${API}`]: () => new Promise((resolve) => (respond = resolve)),
+    'GET /api/children/3/specialists': () => jsonResponse({ specialists: [CAN] }),
+  })
+  await screen.findByText('Mehmet Demir')
+
+  await fillAndLink(user, 'nobody@example.com', 'coach')
+  goTo('/parent/children/3/specialists')
+  await screen.findByText('Can Kaya')
+  await act(async () => respond(jsonResponse({ error: 'No registered specialist with this email' }, 404)))
+
+  expect(screen.queryByRole('alert')).toBeNull()
+  // The form of the new page is ready to use
+  expect(screen.getByRole('button', { name: 'Link specialist' }).disabled).toBe(false)
+})
+
+test("what the parent typed for one child is not carried to another child's page", async () => {
+  const user = userEvent.setup()
+  const goTo = renderTwoChildren({
+    [`GET ${API}`]: () => jsonResponse({ specialists: [MEHMET] }),
+    'GET /api/children/3/specialists': () => jsonResponse({ specialists: [CAN] }),
+  })
+  await screen.findByText('Mehmet Demir')
+
+  await user.type(screen.getByLabelText('Specialist email'), 'elif@example.com')
+  goTo('/parent/children/3/specialists')
+  await screen.findByText('Can Kaya')
+
+  expect(screen.getByLabelText('Specialist email').value).toBe('')
 })
 
 test('an unlink that finishes after the parent opened another child does not change that child\'s list', async () => {
@@ -448,6 +486,8 @@ test('an unlink that finishes after the parent opened another child does not cha
   await act(async () => respond(new Response(null, { status: 204 })))
 
   expect(listItems()).toEqual(['Can Kaya', 'Mehmet Demir'])
+  // "Mehmet Demir is no longer linked." would be wrong here: he is still linked to Deniz
+  expect(screen.getByRole('status').textContent).toBe('')
 })
 
 // --- Keyboard focus after the confirmation closes ---
