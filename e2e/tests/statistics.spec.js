@@ -63,7 +63,7 @@ function today() {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
 }
 
-test("M7: Selin sees Deniz's weekly statistics with the numbers of the seed (FR-M7-01, FR-M7-02, FR-M7-03, FR-M7-04)", async ({ page }) => {
+test("M7: Selin sees Deniz's weekly statistics with the numbers of the seed (FR-M7-01, FR-M7-02, FR-M7-03, FR-M7-05)", async ({ page }) => {
   await logIn(page, SELIN)
   await expect(page).toHaveURL(/\/parent$/)
   await openStatistics(page, 'Deniz Kaya')
@@ -110,7 +110,7 @@ test("M7: Burak, linked to Deniz, sees the same numbers (FR-M7-01)", async ({ pa
   await expect(area(page, 'Language')).toHaveText('1 / 1, 100%')
 })
 
-test('M7: Previous week, Next week and This week change the week in the address and the numbers (FR-M7-04, FR-M7-05)', async ({ page }) => {
+test('M7: Previous week, Next week and This week change the week in the address and the numbers (FR-M7-01, FR-M7-04)', async ({ page }) => {
   await logIn(page, SELIN)
   await openStatistics(page, 'Deniz Kaya')
   await expect(total(page)).toHaveText('3 / 5, 60%')
@@ -148,7 +148,7 @@ test('M7: Previous week, Next week and This week change the week in the address 
   })
 })
 
-test('M7: a child cannot open the statistics page, and no statistics are requested (FR-M7-01)', async ({ page }) => {
+test('M7: a child cannot open the statistics page, and no statistics are requested (FR-M7-06)', async ({ page }) => {
   // Only requests to the API count: the page address and the source files also contain "statistics"
   const statisticsRequests = []
   page.on('request', (request) => {
