@@ -29,8 +29,12 @@ async function apiStatus(page, path, { method = 'GET', body } = {}) {
     async ({ url, method, body }) => {
       const token = localStorage.getItem('helix.token')
       const headers = { Authorization: `Bearer ${token}` }
-      if (body) headers['Content-Type'] = 'application/json'
-      const res = await fetch(url, { method, headers, body: body ? JSON.stringify(body) : undefined })
+      const options = { method, headers }
+      if (body) {
+        headers['Content-Type'] = 'application/json'
+        options.body = JSON.stringify(body)
+      }
+      const res = await fetch(url, options)
       return res.status
     },
     { url: path, method, body },
