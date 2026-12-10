@@ -45,9 +45,11 @@ function validateNewTask(body) {
 }
 
 // FR-M4-04, FR-M4-07: the parent and every linked specialist see all of the child's
-// tasks, and the child sees their own. requireChildAccess already limits who may ask
-// about this child, so no extra role check is needed here.
-router.get('/', authenticate, requireChildAccess, async (req, res) => {
+// tasks, and the child sees their own. requireChildAccess limits who may ask about this
+// child; requireRole lists the three roles that may use the route at all, so a role that
+// is added later is refused here until someone decides to allow it (same order as every
+// other route: authenticate, requireRole, requireChildAccess).
+router.get('/', authenticate, requireRole('parent', 'specialist', 'child'), requireChildAccess, async (req, res) => {
   const tasks = await all(`${SELECT_SQL} WHERE t.child_id = ? ORDER BY t.due_date, t.id`, [req.child.id]);
   res.json({ tasks });
 });

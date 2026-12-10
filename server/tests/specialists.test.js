@@ -66,6 +66,22 @@ describe('GET /api/children', () => {
     });
   });
 
+  // Defence in depth: the API only links children, but a link to another kind of user (only
+  // possible by changing the database directly) must not put that user in the list
+  test('a specialist gets only children, even if a link points to another kind of user', async () => {
+    const { lastID } = await run(
+      'INSERT INTO specialist_links (child_id, specialist_id, specialist_type) VALUES (?, ?, ?)',
+      [users.Fatma.id, users.Mehmet.id, 'coach']
+    );
+    try {
+      const res = await request(app).get('/api/children').set(as('Mehmet'));
+      expect(res.status).toBe(200);
+      expect(res.body.children.map((child) => child.id)).toEqual([users.Zeynep.id]);
+    } finally {
+      await run('DELETE FROM specialist_links WHERE id = ?', [lastID]);
+    }
+  });
+
   test('a specialist with no links gets an empty list', async () => {
     const res = await request(app).get('/api/children').set(as('Can'));
     expect(res.body).toEqual({ children: [] });

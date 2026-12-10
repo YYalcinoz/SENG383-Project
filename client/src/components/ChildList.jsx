@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { apiFetch } from '../api.js'
 import Loading from './Loading.jsx'
 import ModuleList from './ModuleList.jsx'
+import { byName } from '../utils/names.js'
+import { isChild } from '../utils/specialists.js'
 import './ChildList.css'
 
 // Kullanıcının çocuklarını (GET /api/children) listeler ve her çocuğun altında o çocuğun
@@ -21,8 +23,11 @@ export default function ChildList({ title, basePath, modules, emptyMessage }) {
     apiFetch('/api/children')
       .then((data) => {
         // Beklenmeyen bir cevap sayfayı çökertmesin, hata olarak gösterilsin
-        if (!Array.isArray(data?.children)) throw new Error('Unexpected response from the server')
-        if (!ignore) setState({ status: 'ready', children: data.children })
+        if (!Array.isArray(data?.children) || !data.children.every(isChild)) {
+          throw new Error('Unexpected response from the server')
+        }
+        // In Turkish alphabetical order; SQLite's ORDER BY puts Ç, Ö, Ş, Ü, İ after Z
+        if (!ignore) setState({ status: 'ready', children: [...data.children].sort(byName) })
       })
       .catch((err) => {
         if (!ignore) setState({ status: 'error', message: err.message })
