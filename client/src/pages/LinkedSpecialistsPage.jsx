@@ -4,12 +4,9 @@ import { Link, useParams } from 'react-router-dom'
 import { apiFetch } from '../api.js'
 import Loading from '../components/Loading.jsx'
 import { useChild, VALID_CHILD_ID } from '../hooks/useChild.js'
+import { byName } from '../utils/names.js'
+import { isSpecialist, SPECIALIST_TYPES } from '../utils/specialists.js'
 import './LinkedSpecialistsPage.css'
-
-// Backend'deki SPECIALIST_TYPES ile aynı olmalı (server/src/routes/specialists.js)
-const SPECIALIST_TYPES = ['teacher', 'psychologist', 'doctor', 'special education teacher', 'coach']
-
-const byName = (a, b) => a.name.localeCompare(b.name)
 
 const formatDate = (iso) =>
   new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
@@ -17,8 +14,16 @@ const formatDate = (iso) =>
 // FR-M2-01 … FR-M2-05: the parent links a specialist by email and type, sees the linked
 // specialists and unlinks one after a confirmation step. Access is enforced by the backend
 // (only the child's own parent); this page only shows what the API returns.
+//
+// Each child gets a new copy of the page (key): when the parent opens another child's page,
+// React would otherwise keep this one, so the form, the messages and the answer of a request
+// that was still running would appear on the other child's page.
 export default function LinkedSpecialistsPage() {
   const { childId } = useParams()
+  return <ChildSpecialists key={childId} childId={childId} />
+}
+
+function ChildSpecialists({ childId }) {
   const validId = VALID_CHILD_ID.test(childId)
   const childState = useChild(childId)
 
@@ -47,7 +52,9 @@ export default function LinkedSpecialistsPage() {
 
     apiFetch(base)
       .then((data) => {
-        if (!Array.isArray(data?.specialists)) throw new Error('Unexpected response from the server')
+        if (!Array.isArray(data?.specialists) || !data.specialists.every(isSpecialist)) {
+          throw new Error('Unexpected response from the server')
+        }
         if (!ignore) setResult({ base, status: 'ready', specialists: [...data.specialists].sort(byName) })
       })
       .catch((err) => {
@@ -71,10 +78,12 @@ export default function LinkedSpecialistsPage() {
     setFormError('')
     setBusy('link')
     try {
-      const { specialist } = await apiFetch(base, {
+      const data = await apiFetch(base, {
         method: 'POST',
         body: { email: email.trim(), specialistType },
       })
+      const specialist = data?.specialist
+      if (!isSpecialist(specialist)) throw new Error('Unexpected response from the server')
       setResult((prev) => ({ ...prev, specialists: [...prev.specialists, specialist].sort(byName) }))
       setEmail('')
       setSpecialistType('')
@@ -176,7 +185,7 @@ export default function LinkedSpecialistsPage() {
               <li key={s.id}>
                 <span>
                   <strong>{s.name}</strong> ({s.specialistType})
-                  {s.linkedAt && <small> · linked {formatDate(s.linkedAt)}</small>}
+                  <small> · linked {formatDate(s.linkedAt)}</small>
                 </span>
                 {confirmingId === s.id ? (
                   <span className="confirm" role="group" aria-label={`Confirm unlinking ${s.name}`}>

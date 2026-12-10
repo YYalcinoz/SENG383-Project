@@ -54,9 +54,36 @@ test('asks only GET /api/children, once', async () => {
   expect(fetchSpy.mock.calls[0][1].method).toBe('GET')
 })
 
+test('children are shown in Turkish alphabetical order, whatever order the server sends', async () => {
+  // SQLite's ORDER BY name sends Ç, Ö and İ after Z and a lower-case name last
+  const names = ['Ali', 'Zeynep', 'Çağla', 'Ömer', 'İpek', 'Irmak', 'ece']
+  vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+    jsonResponse({ children: names.map((name, i) => ({ id: i + 1, name })) }),
+  )
+
+  renderList({ modules: [] })
+
+  await screen.findByRole('heading', { name: 'Ali' })
+  expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
+    'Ali',
+    'Çağla',
+    'ece',
+    'Irmak',
+    'İpek',
+    'Ömer',
+    'Zeynep',
+  ])
+})
+
 test.each([
   ['an object without children', {}],
   ['children that is not a list', { children: 'Ali' }],
+  ['a child without an id', { children: [{ name: 'Ali' }] }],
+  ['a child id that is not a positive whole number', { children: [{ id: '7', name: 'Ali' }] }],
+  ['a child id of 0', { children: [{ id: 0, name: 'Ali' }] }],
+  ['a name that is not text', { children: [{ id: 7, name: null }] }],
+  ['an unknown specialist type', { children: [{ id: 7, name: 'Ali', specialistType: '<b>coach</b>' }] }],
+  ['a child that is not an object', { children: [null] }],
 ])('shows an error instead of crashing when the server sends %s', async (_, body) => {
   vi.spyOn(globalThis, 'fetch').mockResolvedValue(jsonResponse(body))
 
