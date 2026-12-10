@@ -32,7 +32,9 @@ export default defineConfig({
   // may rely on Zeynep having a fixed number of events. The entries tests add entries with
   // unique titles to Zeynep, so no test may rely on Zeynep having a fixed number of entries;
   // one of them links Elif to Zeynep for a moment and unlinks her again (an afterEach does it
-  // even when a step fails). There is
+  // even when a step fails). The tasks tests (tasks.spec.js) add tasks to Ali (Fatma assigns
+  // them) and a child cannot delete them, so no test may rely on Ali having no tasks or a
+  // fixed number of tasks. There is
   // deliberately no reset endpoint: a test-only route that wipes the database would be
   // dangerous if it were ever enabled in production.
   workers: 1,
