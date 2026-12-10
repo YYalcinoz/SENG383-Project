@@ -27,7 +27,9 @@ export default defineConfig({
   // delete it), so no test may rely on Zeynep having no tasks. The documents test uploads one
   // file for Deniz (documents cannot be deleted), so no test may rely on Deniz having a fixed
   // number of documents. Flow 3 adds one specialist entry to Deniz (entries cannot be deleted
-  // either), so no test may rely on Deniz having a fixed number of entries. There is
+  // either), so no test may rely on Deniz having a fixed number of entries. The tasks tests
+  // (tasks.spec.js) add tasks to Ali (Fatma assigns them) and a child cannot delete them, so no
+  // test may rely on Ali having no tasks or a fixed number of tasks. There is
   // deliberately no reset endpoint: a test-only route that wipes the database would be
   // dangerous if it were ever enabled in production.
   workers: 1,
