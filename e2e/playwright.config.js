@@ -27,10 +27,12 @@ export default defineConfig({
   // delete it), so no test may rely on Zeynep having no tasks. The documents test uploads one
   // file for Deniz (documents cannot be deleted), so no test may rely on Deniz having a fixed
   // number of documents. Flow 3 adds one specialist entry to Deniz (entries cannot be deleted
-  // either), so no test may rely on Deniz having a fixed number of entries. The entries tests
-  // add entries with unique titles to Zeynep, so no test may rely on Zeynep having a fixed
-  // number of entries; one of them links Elif to Zeynep for a moment and unlinks her again (an
-  // afterEach does it even when a step fails). There is
+  // either), so no test may rely on Deniz having a fixed number of entries. The schedule tests
+  // add calendar events with unique titles to Zeynep (events cannot be deleted), so no test
+  // may rely on Zeynep having a fixed number of events. The entries tests add entries with
+  // unique titles to Zeynep, so no test may rely on Zeynep having a fixed number of entries;
+  // one of them links Elif to Zeynep for a moment and unlinks her again (an afterEach does it
+  // even when a step fails). There is
   // deliberately no reset endpoint: a test-only route that wipes the database would be
   // dangerous if it were ever enabled in production.
   workers: 1,

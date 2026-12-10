@@ -122,16 +122,16 @@ test('a 401 while loading the children logs the user out', async () => {
   expect(getToken()).toBeNull()
 })
 
-test('child names and specialist types are shown as plain text and never interpreted as HTML', async () => {
+// A specialist type outside the five known types is rejected (ChildList.test.jsx), so only the
+// name can carry HTML
+test('child names are shown as plain text and never interpreted as HTML', async () => {
   const name = '<img src=x onerror=alert(1)>'
-  const type = '<script>alert(2)</script>'
   const { container } = await renderAs('specialist', '/specialist', {
-    children: [{ id: 2, name, specialistType: type }],
+    children: [{ id: 2, name, specialistType: 'coach' }],
   })
 
-  expect(await screen.findByRole('heading', { level: 3, name: `${name} (${type})` })).toBeTruthy()
+  expect(await screen.findByRole('heading', { level: 3, name: `${name} (coach)` })).toBeTruthy()
   expect(container.querySelector('img')).toBeNull()
-  expect(container.querySelector('script')).toBeNull()
 })
 
 test('the header shows the user name and a Log out button', async () => {

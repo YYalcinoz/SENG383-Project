@@ -76,6 +76,36 @@ test('shows the child and the linked specialists by name, with type and link dat
   expect(mehmet.textContent).toContain('linked 10 Nov 2026')
 })
 
+test('the specialists are shown in Turkish alphabetical order, whatever order the server sends', async () => {
+  const at = '2026-11-10T09:00:00Z'
+  await renderPage(PAGE, {
+    list: () =>
+      jsonResponse({
+        specialists: [
+          { id: 11, name: 'Şule Ak', specialistType: 'doctor', linkedAt: at },
+          { id: 12, name: 'Selin Er', specialistType: 'coach', linkedAt: at },
+          { id: 13, name: 'Çetin Öz', specialistType: 'teacher', linkedAt: at },
+          { id: 14, name: 'Can Kaya', specialistType: 'coach', linkedAt: at },
+        ],
+      }),
+  })
+
+  await screen.findByText('Can Kaya')
+  expect(listItems()).toEqual(['Can Kaya', 'Çetin Öz', 'Selin Er', 'Şule Ak'])
+})
+
+test.each([
+  ['a specialist without an id', { specialists: [{ ...MEHMET, id: undefined }] }],
+  ['an unknown specialist type', { specialists: [MEHMET, { ...CAN, specialistType: 'nurse' }] }],
+  ['a specialist without the link date', { specialists: [{ ...MEHMET, linkedAt: undefined }] }],
+  ['a specialist that is not an object', { specialists: [null] }],
+])('shows an error and no form when the list has %s', async (_name, body) => {
+  await renderPage(PAGE, { list: () => jsonResponse(body) })
+
+  expect((await screen.findByRole('alert')).textContent).toBe('Unexpected response from the server')
+  expect(screen.queryByLabelText('Specialist email')).toBeNull()
+})
+
 test('says so when no specialist is linked', async () => {
   await renderPage(PAGE, { list: () => jsonResponse({ specialists: [] }) })
 
@@ -224,6 +254,21 @@ test.each([
   expect(listItems()).toEqual(['Can Kaya', 'Mehmet Demir'])
 })
 
+test.each([
+  ['no specialist', {}],
+  ['a specialist with an unknown type', { specialist: { ...ELIF, specialistType: 'nurse' } }],
+  ['a specialist without an id', { specialist: { ...ELIF, id: undefined } }],
+])('an answer with %s is shown as an error and the list is unchanged', async (_name, body) => {
+  const user = userEvent.setup()
+  await renderPage(PAGE, { post: () => jsonResponse(body, 201) })
+
+  await fillAndLink(user, 'elif@example.com', 'psychologist')
+
+  expect((await screen.findByRole('alert')).textContent).toBe('Unexpected response from the server')
+  expect(listItems()).toEqual(['Can Kaya', 'Mehmet Demir'])
+  expect(screen.getByRole('status').textContent).toBe('')
+})
+
 test('while linking the button is disabled and a second click sends nothing', async () => {
   const user = userEvent.setup()
   let respond
@@ -333,6 +378,116 @@ test('switching to another child never shows the previous child\'s specialists',
 
   expect((await screen.findByRole('status')).textContent).toBe('Loading…')
   expect(screen.queryByText('Mehmet Demir')).toBeNull()
+})
+
+// Renders the page for Zeynep (child 2), with Deniz (child 3) as a second child, and returns a
+// function that opens another address, as when the parent goes to Deniz's page
+function renderTwoChildren(routes) {
+  setToken('good')
+  const router = {}
+  function NavigateProbe() {
+    const navigate = useNavigate()
+    useEffect(() => {
+      router.navigate = navigate
+    }, [navigate])
+    return null
+  }
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, options = {}) => {
+    const key = `${options.method ?? 'GET'} ${url}`
+    if (key === 'GET /api/auth/me') return jsonResponse({ user: { id: 1, name: 'Ayşe Yılmaz', role: 'parent' } })
+    if (key === 'GET /api/children') {
+      return jsonResponse({ children: [{ id: 2, name: 'Zeynep Yılmaz' }, { id: 3, name: 'Deniz Yılmaz' }] })
+    }
+    const handler = routes[key]
+    return handler ? handler(options) : jsonResponse({ error: `Unexpected request: ${url}` }, 599)
+  })
+  render(
+    <MemoryRouter initialEntries={[PAGE]}>
+      <AuthProvider>
+        <NavigateProbe />
+        <App />
+      </AuthProvider>
+    </MemoryRouter>,
+  )
+  return (path) => act(() => router.navigate(path))
+}
+
+test('a link that finishes after the parent opened another child is not added to that child\'s list', async () => {
+  const user = userEvent.setup()
+  let respond
+  const goTo = renderTwoChildren({
+    [`GET ${API}`]: () => jsonResponse({ specialists: [MEHMET] }),
+    [`POST ${API}`]: () => new Promise((resolve) => (respond = resolve)),
+    'GET /api/children/3/specialists': () => jsonResponse({ specialists: [CAN] }),
+  })
+  await screen.findByText('Mehmet Demir')
+
+  await fillAndLink(user, 'elif@example.com', 'psychologist')
+  goTo('/parent/children/3/specialists')
+  await screen.findByText('Can Kaya')
+  await act(async () => respond(jsonResponse({ specialist: ELIF }, 201)))
+
+  expect(listItems()).toEqual(['Can Kaya'])
+  // Nor is its message shown on Deniz's page
+  expect(screen.getByRole('status').textContent).toBe('')
+  expect(screen.queryByRole('alert')).toBeNull()
+})
+
+test("a failed link that finishes after the parent opened another child shows no error on that child's page", async () => {
+  const user = userEvent.setup()
+  let respond
+  const goTo = renderTwoChildren({
+    [`GET ${API}`]: () => jsonResponse({ specialists: [MEHMET] }),
+    [`POST ${API}`]: () => new Promise((resolve) => (respond = resolve)),
+    'GET /api/children/3/specialists': () => jsonResponse({ specialists: [CAN] }),
+  })
+  await screen.findByText('Mehmet Demir')
+
+  await fillAndLink(user, 'nobody@example.com', 'coach')
+  goTo('/parent/children/3/specialists')
+  await screen.findByText('Can Kaya')
+  await act(async () => respond(jsonResponse({ error: 'No registered specialist with this email' }, 404)))
+
+  expect(screen.queryByRole('alert')).toBeNull()
+  // The form of the new page is ready to use
+  expect(screen.getByRole('button', { name: 'Link specialist' }).disabled).toBe(false)
+})
+
+test("what the parent typed for one child is not carried to another child's page", async () => {
+  const user = userEvent.setup()
+  const goTo = renderTwoChildren({
+    [`GET ${API}`]: () => jsonResponse({ specialists: [MEHMET] }),
+    'GET /api/children/3/specialists': () => jsonResponse({ specialists: [CAN] }),
+  })
+  await screen.findByText('Mehmet Demir')
+
+  await user.type(screen.getByLabelText('Specialist email'), 'elif@example.com')
+  goTo('/parent/children/3/specialists')
+  await screen.findByText('Can Kaya')
+
+  expect(screen.getByLabelText('Specialist email').value).toBe('')
+})
+
+test('an unlink that finishes after the parent opened another child does not change that child\'s list', async () => {
+  const user = userEvent.setup()
+  let respond
+  // Mehmet is linked to both children; only his link to Zeynep is removed
+  const goTo = renderTwoChildren({
+    [`GET ${API}`]: () => jsonResponse({ specialists: [MEHMET] }),
+    [`DELETE ${API}/5`]: () => new Promise((resolve) => (respond = resolve)),
+    'GET /api/children/3/specialists': () => jsonResponse({ specialists: [MEHMET, CAN] }),
+  })
+  await screen.findByText('Mehmet Demir')
+
+  await user.click(screen.getByRole('button', { name: 'Unlink Mehmet Demir' }))
+  await user.click(screen.getByRole('button', { name: 'Yes, unlink' }))
+  goTo('/parent/children/3/specialists')
+  await screen.findByText('Can Kaya')
+  await act(async () => respond(new Response(null, { status: 204 })))
+
+  expect(listItems()).toEqual(['Can Kaya', 'Mehmet Demir'])
+  // "Mehmet Demir is no longer linked." would be wrong here: he is still linked to Deniz
+  expect(screen.getByRole('status').textContent).toBe('')
 })
 
 // --- Keyboard focus after the confirmation closes ---
