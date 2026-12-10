@@ -5,6 +5,7 @@ import { useAuth } from '../auth/useAuth.js'
 import { ROLE_HOME } from '../auth/roles.js'
 import Loading from '../components/Loading.jsx'
 import { useChild, VALID_CHILD_ID } from '../hooks/useChild.js'
+import { draftKey, editDraftId, readDraft, removeDraft, saveDraft } from '../utils/drafts.js'
 import { byEntryDate, ENTRY_TYPES, entryTypeLabel, isEntry } from '../utils/entries.js'
 import { areaLabel, DEVELOPMENT_AREAS } from '../utils/tasks.js'
 import { formatDate, today } from '../utils/week.js'
@@ -23,6 +24,8 @@ function missingField(form) {
   return null
 }
 
+const sameForm = (a, b) => Object.keys(EMPTY_FORM).every((field) => a[field] === b[field])
+
 const toBody = (form) => ({
   entryDate: form.entryDate,
   entryType: form.entryType,
@@ -34,8 +37,13 @@ const toBody = (form) => ({
 // Ekleme ve düzenleme için aynı form. idPrefix, sayfada iki form birden açıkken label'ların
 // doğru alana bağlanması için. onSave başarısız olursa fırlattığı hata formda gösterilir ve
 // yazılanlar kaybolmaz. onCancel verilirse (düzenleme) Cancel butonu çıkar ve ilk alana odaklanılır.
-function EntryForm({ idPrefix, label, initial = EMPTY_FORM, submitLabel, busyLabel, onSave, onCancel }) {
-  const [form, setForm] = useState(initial)
+// storageKey: where the unsaved form is kept (utils/drafts.js), so it comes back after the login
+// that follows an expired session.
+function EntryForm({ idPrefix, label, initial = EMPTY_FORM, storageKey, submitLabel, busyLabel, onSave, onCancel }) {
+  // The form as it was opened; a draft is only kept while the form differs from it
+  const [start] = useState(initial)
+  const [restored] = useState(() => readDraft(storageKey))
+  const [form, setForm] = useState(restored ?? initial)
   const [error, setError] = useState('')
   // İstek sürerken buton kapalı, ikinci istek atılmaz
   const [busy, setBusy] = useState(false)
@@ -45,6 +53,11 @@ function EntryForm({ idPrefix, label, initial = EMPTY_FORM, submitLabel, busyLab
   useEffect(() => {
     if (editing) firstField.current?.focus()
   }, [editing])
+
+  useEffect(() => {
+    if (sameForm(form, start)) removeDraft(storageKey)
+    else saveDraft(storageKey, form)
+  }, [form, start, storageKey])
 
   const setField = (name) => (event) => setForm((prev) => ({ ...prev, [name]: event.target.value }))
   const id = (name) => `${idPrefix}-${name}`
@@ -60,6 +73,7 @@ function EntryForm({ idPrefix, label, initial = EMPTY_FORM, submitLabel, busyLab
     setBusy(true)
     try {
       await onSave(toBody(form))
+      removeDraft(storageKey)
       // Ekleme formu bir sonraki giriş için boşalır; düzenleme formu zaten kapanır
       if (!editing) setForm(EMPTY_FORM)
     } catch (err) {
@@ -122,6 +136,9 @@ function EntryForm({ idPrefix, label, initial = EMPTY_FORM, submitLabel, busyLab
           onChange={setField('observationText')}
         />
       </div>
+      {restored && !sameForm(form, start) && (
+        <p className="draft-note">Your unsaved text was kept. Check it and save it again.</p>
+      )}
       {error && (
         <p role="alert" className="form-error">
           {error}
@@ -132,7 +149,15 @@ function EntryForm({ idPrefix, label, initial = EMPTY_FORM, submitLabel, busyLab
           {busy ? busyLabel : submitLabel}
         </button>
         {editing && (
-          <button type="button" onClick={onCancel} disabled={busy}>
+          <button
+            type="button"
+            onClick={() => {
+              // Cancel means the changes are not wanted, so they are not kept either
+              removeDraft(storageKey)
+              onCancel()
+            }}
+            disabled={busy}
+          >
             Cancel
           </button>
         )}
@@ -152,6 +177,7 @@ export default function EntriesPage() {
   const childState = useChild(childId)
   const home = ROLE_HOME[user.role]
   const isSpecialist = user.role === 'specialist'
+  const userId = user.id
 
   const path = `/api/children/${encodeURIComponent(childId)}/entries`
 
@@ -183,7 +209,14 @@ export default function EntriesPage() {
         if (!Array.isArray(data?.entries) || !data.entries.every(isEntry)) {
           throw new Error('Unexpected response from the server')
         }
-        if (!ignore) setResult({ path, status: 'ready', entries: [...data.entries].sort(byEntryDate) })
+        if (ignore) return
+        setResult({ path, status: 'ready', entries: [...data.entries].sort(byEntryDate) })
+        // An edit that was not saved before the session expired opens again, if the entry is
+        // still this user's own; otherwise its draft is of no use
+        const draftId = editDraftId(userId, childId)
+        if (draftId === null) return
+        if (data.entries.some((e) => e.id === draftId && e.isOwn)) setEditingId(draftId)
+        else removeDraft(draftKey(userId, childId, draftId))
       })
       .catch((err) => {
         if (!ignore) setResult({ path, status: 'error', message: err.message })
@@ -192,7 +225,7 @@ export default function EntriesPage() {
     return () => {
       ignore = true
     }
-  }, [path, validId])
+  }, [path, validId, userId, childId])
 
   const load = result?.path === path ? result : { status: 'loading' }
 
@@ -286,6 +319,7 @@ export default function EntriesPage() {
                         title: entry.title,
                         observationText: entry.observationText,
                       }}
+                      storageKey={draftKey(userId, childId, entry.id)}
                       submitLabel="Save"
                       busyLabel="Saving…"
                       onSave={(body) => saveEntry(entry.id, body)}
@@ -337,6 +371,7 @@ export default function EntriesPage() {
           <EntryForm
             idPrefix="new-entry"
             label="Add an entry"
+            storageKey={draftKey(userId, childId)}
             submitLabel="Add entry"
             busyLabel="Adding…"
             onSave={addEntry}
