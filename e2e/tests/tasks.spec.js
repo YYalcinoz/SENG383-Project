@@ -45,7 +45,7 @@ async function openAliTasksAsParent(page) {
   await expect(page.getByRole('heading', { name: 'Ali Şahin' })).toBeVisible()
 }
 
-test('M4: the assign form shows what is missing and sends nothing (FR-M4-01)', async ({ page }) => {
+test('M4: the assign form shows what is missing and sends nothing (FR-M4-02)', async ({ page }) => {
   // Every POST to a tasks route is counted; the form must not send one in this test
   const posts = []
   page.on('request', (request) => {
@@ -106,9 +106,24 @@ test('M4: the parent assigns a task, Ali marks it as done, and marking it again 
       await expect(item).toContainText('assigned by Fatma Şahin')
     })
 
-    await test.step('the form is empty again and the task has no description', async () => {
+    await test.step('the form is empty again after the task is assigned', async () => {
       await expect(parent.getByLabel('Title')).toHaveValue('')
       await expect(parent.getByLabel('Due date')).toHaveValue('')
+    })
+
+    await test.step('FR-M4-06: Fatma cannot mark the task as done, the API answers 403 and the task stays to do', async () => {
+      const { headers } = await session(parent)
+      const aliId = /\/children\/(\d+)\/tasks/.exec(parent.url())[1]
+      const tasksUrl = `/api/children/${aliId}/tasks`
+      const listed = async () => (await (await parent.request.get(tasksUrl, { headers })).json()).tasks.find((t) => t.title === title)
+
+      const task = await listed()
+      expect(task.status).toBe('todo')
+      const response = await parent.request.patch(`${tasksUrl}/${task.id}/done`, { headers })
+      expect(response.status()).toBe(403)
+      const after = await listed()
+      expect(after.status).toBe('todo')
+      expect(after.doneAt).toBeFalsy()
     })
 
     await test.step('Ali marks the task as done on his own page', async () => {
@@ -122,7 +137,7 @@ test('M4: the parent assigns a task, Ali marks it as done, and marking it again 
       await expect(item).toContainText('Done')
     })
 
-    await test.step('FR-M4-06: marking it done a second time (the screen has no button for it) is not an error and keeps the first time', async () => {
+    await test.step('FR-M4-05: marking it done a second time (the screen has no button for it) is not an error and keeps the first time', async () => {
       const { headers, userId } = await session(child)
       const tasksUrl = `/api/children/${userId}/tasks`
       const listed = async () => (await (await child.request.get(tasksUrl, { headers })).json()).tasks.find((t) => t.title === title)
@@ -149,7 +164,7 @@ test('M4: the parent assigns a task, Ali marks it as done, and marking it again 
   }
 })
 
-test('M4: a child cannot assign tasks, neither on the screen nor through the API (FR-M4-06)', async ({ page }) => {
+test('M4: a child cannot assign tasks, neither on the screen nor through the API (FR-M4-08)', async ({ page }) => {
   await logIn(page, CHILD)
   await expect(page).toHaveURL(/\/child$/)
   await page.getByRole('link', { name: 'My tasks' }).click()
