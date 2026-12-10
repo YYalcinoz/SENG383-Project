@@ -4,13 +4,13 @@ import { apiFetch } from '../api.js'
 import { useAuth } from '../auth/useAuth.js'
 import Loading from '../components/Loading.jsx'
 import WeekDays from '../components/WeekDays.jsx'
-import { byDateAndTime } from '../utils/events.js'
-import { addDays, formatDate, isValidDate, today } from '../utils/week.js'
+import { byDateAndTime, isScheduleResponse } from '../utils/events.js'
+import { addDays, formatDate, today } from '../utils/week.js'
 import './SchedulePage.css'
 
 // Cevap beklenen biçimde değilse sayfa çökmesin, hata olarak gösterilsin
 function checkWeek(data) {
-  if (!Array.isArray(data?.events) || !isValidDate(data?.weekStart)) {
+  if (!isScheduleResponse(data)) {
     throw new Error('Unexpected response from the server')
   }
   return { weekStart: data.weekStart, events: [...data.events].sort(byDateAndTime) }

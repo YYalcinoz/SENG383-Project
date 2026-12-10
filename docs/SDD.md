@@ -38,12 +38,12 @@ flowchart LR
 |---|---|---|
 | M1 – Login and roles | Backend: `routes/auth.js` (login, current user), `middleware/auth.js` (`authenticate`, `requireRole`), bcryptjs for password hashing, jsonwebtoken. Frontend: `LoginPage`, `AuthContext` (keeps the token and the current user), `ProtectedRoute` (role-based routing) | FR-M1-01 … FR-M1-08 |
 | M2 – Linking specialists | Backend: `routes/children.js` (children of the current user), `routes/specialists.js` (link, list, unlink), `middleware/childAccess.js` (`requireChildAccess`). Frontend: `ChildList` on the parent and specialist home pages (each child with links to that child's modules), `LinkedSpecialistsPage` (parent), `utils/names.js` (Turkish alphabetical order, shared by both lists) and `utils/specialists.js` (the specialist types and a check of the answer) | FR-M2-01 … FR-M2-08 |
-| M3 – Weekly schedule | Backend: `routes/schedule.js` (create, list one week), using `authenticate`, `requireRole` and `requireChildAccess`; input validation for title, date, time and event type; `getWeekRange` from `utils/week.js` for the week. Frontend: `SchedulePage` (parent and specialist: week navigation with the week in the address, a "This week" button and an "add event" form), `MySchedulePage` (child: this week and next week), and the shared `WeekDays` component (the seven days, with today highlighted) | FR-M3-01 … FR-M3-05 (FR-M3-06, the monthly view, is a Could requirement and was not implemented) |
+| M3 – Weekly schedule | Backend: `routes/schedule.js` (create, list one week), using `authenticate`, `requireRole` and `requireChildAccess`; input validation for title, date, time and event type; `getWeekRange` from `utils/week.js` for the week. Frontend: `SchedulePage` (parent and specialist: week navigation with the week in the address, a "This week" button and an "add event" form), `MySchedulePage` (child: this week and next week), the shared `WeekDays` component (the seven days, with today highlighted), and `utils/events.js` (event types, ordering and a check of the answer shared by both pages) | FR-M3-01 … FR-M3-05 (FR-M3-06, the monthly view, is a Could requirement and was not implemented) |
 | M4 – Tasks | Backend: `routes/tasks.js` (create, list, mark done), using `authenticate`, `requireRole` and `requireChildAccess`; input validation for title, description, development area and due date; the assigner comes from the token and a new task always starts as `todo`; only the child can mark a task as done, and marking it again is not an error and keeps the first `doneAt`. Frontend: `TasksPage` (parent and specialist: all of the child's tasks ordered by due date, and an "assign task" form that shows missing fields before sending), `MyTasksPage` (child: own tasks and "Mark as done"), and `utils/tasks.js` (labels, ordering and a check of the answer shared by both pages) | FR-M4-01 … FR-M4-08 (FR-M4-09, the "Overdue" label, is a Could requirement and was not implemented) |
 | M5 – Specialist entries | Backend: `routes/entries.js` (create, list, edit), using `authenticate`, `requireRole` (blocks child) and `requireChildAccess`; validation for date, entry type, area, title and text; only the author may edit an entry, and each entry tells the user whether they wrote it (`isOwn`). Frontend: `EntriesPage` (parent and specialist: the list with an "Edited" label; for specialists an "add entry" form and "Edit" on their own entries) | FR-M5-01 … FR-M5-06 (FR-M5-07, sharing per entry, and FR-M5-08, the edit history, are Could requirements and were not implemented) |
 | M6 – Documents | Backend: `routes/documents.js` (upload, list, download), using `authenticate`, `requireRole` (blocks child) and `requireChildAccess`; multer receives one file of at most 10 MB, and the type is checked from the file's content; files stored in `server/uploads/` (`UPLOAD_DIR`). Frontend: `DocumentsPage`; the download needs the token, so the page fetches the file and opens it from the browser's memory (a `blob:` URL), always with the type stored for the document (PDF, PNG or JPEG) and never as HTML, so a file can never run scripts on the app's origin | FR-M6-01 … FR-M6-06 |
 | M7 – Weekly statistics | Backend: `routes/statistics.js` (weekly completion rate), using `authenticate`, `requireRole` (blocks child) and `requireChildAccess`; `getWeekRange` from `utils/week.js` (shared with M8) to turn any date into its Monday–Sunday range, and one SQL query that counts tasks by status and `GROUP BY development_area`; the five development areas are always returned in the same order. Frontend: `StatisticsPage` (parent and specialist: the total and each development area as text such as "3 / 4, 75%" or "No tasks this week", with a bar that only decorates the text and is hidden from screen readers; the shown week is kept in the address as `?week=`, the first load sends no week so the current week is shown, and there are "Previous week", "This week" and "Next week" buttons) and `utils/statistics.js` (checks the answer of the API) | FR-M7-01 … FR-M7-06 |
-| M8 – Role-based AI summary | Backend: `routes/summary.js` (weekly summary and feedback), using `authenticate`, `requireRole` (blocks child) and `requireChildAccess`, and `summaryLimiter` for the summary; calls the Gemini API only through the AI module in `server/src/ai/` (see [AI module](#ai-module-m8)), with role-based prompts and a mock mode for tests; uses `getWeekRange` from `utils/week.js` (shared with M7); stores "Helpful" / "Incorrect info" feedback in `ai_feedback` and returns the user's own rating with the summary (`myRating`). Frontend: `SummaryPage` (week navigation, the summary with the "AI-generated" label, source links and feedback buttons) and `utils/summary.js` | FR-M8-01 … FR-M8-09 (FR-M8-10, AI task suggestions, is a Could requirement and was not implemented) |
+| M8 – Role-based AI summary | Backend: `routes/summary.js` (weekly summary and feedback), using `authenticate`, `requireRole` (blocks child) and `requireChildAccess`, and `summaryLimiter` for the summary; calls the Gemini API only through the AI module in `server/src/ai/` (see [AI module](#ai-module-m8)), with role-based prompts and a mock mode for tests; uses `getWeekRange` from `utils/week.js` (shared with M7); stores the last summary of each week and role in `ai_summaries` and calls the AI again only when its input changes; stores "Helpful" / "Incorrect info" feedback in `ai_feedback` and returns the user's own rating with the summary (`myRating`). Frontend: `SummaryPage` (week navigation, the summary with the "AI-generated" label and the time it was written, source links and feedback buttons) and `utils/summary.js` | FR-M8-01 … FR-M8-09 (FR-M8-10, AI task suggestions, is a Could requirement and was not implemented) |
 
 ### Access control
 
@@ -79,7 +79,7 @@ The JWT is signed with `JWT_SECRET` from `.env` (optional, see `server/.env.exam
 
 | File | Role |
 |---|---|
-| `ai/index.js` | `generateSummary({ role, week, records })`: checks the input, chooses the mode, builds the prompt, calls the provider and returns the text; `assertAiConfig()`; `AiUnavailableError` |
+| `ai/index.js` | `generateSummary({ role, week, records })`: checks the input, chooses the mode, builds the prompt, calls the provider and returns the text; `summaryHash({ role, week, records })`: the hash of the input for the stored summaries; `assertAiConfig()`; `AiUnavailableError` |
 | `ai/config.js` | Reads and checks `AI_MODE`, `GEMINI_API_KEY` and `GEMINI_MODEL` |
 | `ai/prompts.js` | The parent prompt and the specialist prompt, and how the records are written into the prompt |
 | `ai/mock.js` | The mock summary |
@@ -114,6 +114,8 @@ Both prompts contain the same rules: use only the given records, say when inform
 **Source links (FR-M8-05).** The list of sources is built by the backend from the records it sent, not from the AI's answer, so a source invented by the model can never be shown. The frontend shows the summary with the "AI-generated" label and a link to each source record. The pages have no address for a single record, so a link opens the page that lists it: a task opens the child's Tasks page, a specialist entry the Entries page, and a calendar event the Schedule page at the event's own week (`?week=`). Under the summary the page says that it was written by an AI from the listed records, that it can be wrong and that it is not a diagnosis, so the user checks the records (FR-M8-04).
 
 **No records (FR-M8-09).** If the week has no tasks, calendar events or specialist entries, the backend does not call the AI and returns no summary, with a message.
+
+**Stored summaries (HLX-119).** The last summary of each child, week and role is stored in `ai_summaries`, with a SHA-256 hash of its input (`summaryHash`). The hash covers the prompt that would be sent (the role, the week and the records, cut at 200) and the mode and the model. When the summary of a week is asked for, the route computes the hash: if it equals the stored one, the stored text is returned and the AI is not called; otherwise the AI is called and the new text replaces the stored one. So the AI is called again exactly when a record of the week is added, changed or deleted, when the prompt text changes, or when the mode or the model changes (a mock summary is never shown after switching to `gemini`). Opening the same week again is fast, uses no quota and shows the same text. The parent and the specialist summaries are stored apart, because they use different prompts; every linked specialist sees the same records, so they share the specialist summary. A failed call stores nothing; if the records changed and the AI fails, the old text is not shown (it could describe records that are not there any more), the endpoint returns 502 and the old row stays until a new summary is written. A rating belongs to the week, not to one text, so it stays when the summary is written again.
 
 **Rate limit.** `summaryLimiter` (30 summaries per user in 15 minutes, after the access checks) keeps one user from using up the provider's free quota for everyone; see [Rate limits](#rate-limits).
 
@@ -207,6 +209,16 @@ erDiagram
         string rating "helpful or incorrect"
         datetime created_at
     }
+    USERS ||--o{ AI_SUMMARIES : "child"
+    AI_SUMMARIES {
+        int id PK
+        int child_id FK "child the summary is about"
+        date week_start "Monday of the summarized week"
+        string role "parent or specialist (the prompt used)"
+        string input_hash "SHA-256 of the prompt, the mode and the model"
+        string text "the AI's answer"
+        datetime created_at "when the summary was written"
+    }
 ```
 
 - A child is a user with the role `child`; `parent_id` links the child to their parent. A parent can have more than one child, and each child has one parent.
@@ -220,8 +232,8 @@ erDiagram
 - `CALENDAR_EVENTS` belong to a child and are created by the parent or a linked specialist. FR-M3-01 asks for one time, so `start_time` is required and `end_time` is optional; when it is given, it must be after `start_time`. Dates are stored as `YYYY-MM-DD` and times as `HH:MM`, and `CHECK` constraints reject any other format, because the weekly view and M8 compare dates as text (`event_date BETWEEN ...`), which only works when every date has the same format.
 - `SPECIALIST_ENTRIES` store observations made by linked specialists. `entry_date` is the date of the observation, entered by the specialist (FR-M5-01); it can differ from `created_at`, which is when the entry was saved. When the author changes an entry, `is_edited` becomes true and `updated_at` is set; the database enforces that the two always change together (`updated_at` is set exactly when `is_edited` is true). `entry_type` and `development_area` are text columns with a `CHECK` constraint; the development areas are the same as for tasks.
 - A week runs from Monday to Sunday. To decide which records belong to a week, tasks use `due_date`, calendar events use `event_date` and specialist entries use `entry_date`, so M7 and M8 use the same definition of a week. Both use one helper, `getWeekRange(date)` in `server/src/utils/week.js`, which returns the Monday and Sunday of the week that contains the given date.
-- M8 summaries are not stored; they are generated on demand from the tasks, calendar events and specialist entries of the selected week. Only feedback is stored, in `AI_FEEDBACK` (FR-M8-06).
-- In `AI_FEEDBACK`, `child_id` is the child the summary is about and `user_id` is the parent or linked specialist who rated it; the child never sees summaries (FR-M8-08), so a child cannot give feedback. `(child_id, user_id, week_start)` is unique, so each user gives one rating per child and week; rating again replaces the earlier rating. `rating` is a text column with a `CHECK` constraint (`helpful` or `incorrect`). The summary text itself is not stored: it would come from the client, so the server could not check that it is the real summary, and it would keep a copy of the child's data outside the source records.
+- M8 summaries are generated from the tasks, calendar events and specialist entries of the selected week. The last summary of each child, week and role is stored in `AI_SUMMARIES` and used again while its input is the same (see [AI module](#ai-module-m8)); `(child_id, week_start, role)` is unique, so a new summary replaces the old one. `week_start` must be a Monday, `role` is `parent` or `specialist`, `input_hash` is 64 lower-case hex characters and `text` cannot be blank. Feedback is stored in `AI_FEEDBACK` (FR-M8-06).
+- In `AI_FEEDBACK`, `child_id` is the child the summary is about and `user_id` is the parent or linked specialist who rated it; the child never sees summaries (FR-M8-08), so a child cannot give feedback. `(child_id, user_id, week_start)` is unique, so each user gives one rating per child and week; rating again replaces the earlier rating. `rating` is a text column with a `CHECK` constraint (`helpful` or `incorrect`). The rating does not carry the summary text: it would come from the client, so the server could not check that it is the real summary. The text the server wrote itself is in `AI_SUMMARIES`.
 
 ---
 
@@ -429,7 +441,7 @@ Header: `Authorization: Bearer <token>`
 
 | Status | Response |
 |---|---|
-| 200 | `{ "summary": { "weekStart": "2026-11-02", "weekEnd": "2026-11-08", "text": "...", "aiGenerated": true, "sources": [{ "type": "task", "id": 12, "title": "Read for 20 minutes", "date": "2026-11-04" }], "myRating": null } }` |
+| 200 | `{ "summary": { "weekStart": "2026-11-02", "weekEnd": "2026-11-08", "text": "...", "aiGenerated": true, "cached": false, "generatedAt": "2026-11-09T07:30:00Z", "sources": [{ "type": "task", "id": 12, "title": "Read for 20 minutes", "date": "2026-11-04" }], "myRating": null } }` |
 | 200 (no records in the week, FR-M8-09) | `{ "summary": null, "message": "There are no records for this week" }` |
 | 429 | `{ "error": "Too many summary requests, please try again in 15 minutes" }`, after 30 summary requests of the same user in 15 minutes (see [Rate limits](#rate-limits)) |
 | 400 (invalid date) | `{ "error": "weekStart must be a date in YYYY-MM-DD format" }` |
@@ -437,7 +449,7 @@ Header: `Authorization: Bearer <token>`
 | 403 | The user is a child, a parent of another child, or a specialist who is not linked to the child |
 | 502 | `{ "error": "The AI summary is not available right now" }` |
 
-`sources[].type` is `task`, `event` or `entry`. `myRating` is the rating the user who asks gave this week's summary earlier (`helpful` or `incorrect`), or `null`; it is never another user's rating. A week without records returns 200, not an error, because it is a normal state that the page shows as a message.
+`sources[].type` is `task`, `event` or `entry`. `cached` is `true` when the stored summary was returned without calling the AI, and `generatedAt` is when the summary was written (ISO 8601 UTC). `myRating` is the rating the user who asks gave this week's summary earlier (`helpful` or `incorrect`), or `null`; it is never another user's rating. A week without records returns 200, not an error, because it is a normal state that the page shows as a message.
 
 The week's records are the child's tasks (by `due_date`), calendar events (by `event_date`) and specialist entries (by `entry_date`); the parent and every linked specialist may see all three, so all of them are used (FR-M8-02). They are sorted by date, and on the same date events come first, then tasks, then entries. The AI module receives them without ids: a task with its title, development area, status and description (when it has one), an event with its title, and an entry with its title, development area, entry type and text. `sources` lists the same records in the same order, with their ids, and only the first 200, because the AI module sends at most 200 records to the AI. The access checks come before the rate limit, so a rejected request is not counted. A provider failure is answered in the route (502), so the provider's error never reaches the global error handler.
 
@@ -607,18 +619,21 @@ sequenceDiagram
         Backend-->>Frontend: No summary, with a message (the AI is not called)
         Frontend-->>Parent: Show "There are no records for this week"
     else Records found
-        Backend->>AI Service: Role-based prompt and records without ids or names (mock in tests)
-        alt The AI answers
-            AI Service-->>Backend: Generated text
-            Backend-->>Frontend: Summary text, sources built by the backend, the user's earlier rating
+        Backend->>Database: Look up the stored summary of the week for the user's role
+        opt Nothing stored, or the input hash differs (records, prompt or model changed)
+            Backend->>AI Service: Role-based prompt and records without ids or names (mock in tests)
+            AI Service-->>Backend: Generated text, or an error
+            Backend->>Database: Store or replace the summary (only when the AI answered)
+        end
+        alt A summary is available
+            Backend-->>Frontend: Summary text and when it was written, sources built by the backend, the user's earlier rating
             Frontend-->>Parent: Show summary labelled "AI-generated" with source links
             Parent->>Frontend: Choose "Helpful" or "Incorrect info"
             Frontend->>Backend: POST /api/children/:childId/summary/feedback
             Backend->>Database: Store or replace the user's rating for the week
             Backend-->>Frontend: The stored rating
             Frontend-->>Parent: Show the chosen button and "Thanks for your feedback"
-        else Error, timeout or empty answer
-            AI Service-->>Backend: Error
+        else The AI failed (error, timeout or empty answer)
             Backend-->>Frontend: 502 with a fixed message (only the kind of error is logged)
             Frontend-->>Parent: Show the message and "Try again"
         end
@@ -684,4 +699,6 @@ The pages follow the browser's light or dark color scheme.
 | 2026-12-06 | Final version (Week 10): version and date on the cover; spelling and consistency checked against the SRS and the code | Kerem Alp Ustaoğlu |
 | 2026-12-06 | Screenshots of the parent and specialist home screens, which now link to every module | Yağız Yalçınöz |
 | 2026-12-08 | Login: an email of only spaces is answered with 400 | Yağız Yalçınöz |
+| 2026-12-08 | M3: the schedule GET route checks the role like every other route, and the schedule pages check every event in the API response | Zeynep Dila Tetik |
+| 2026-12-08 | M8: the last summary of each week and role is stored (`ai_summaries`) and used again while its input is the same; `cached` and `generatedAt` in the summary; the page shows when the summary was written | Zeynep Dila Tetik |
 | 2026-12-09 | M2: the children and linked specialists are shown in Turkish alphabetical order, and both pages check the answer of the API | Yağız Yalçınöz |

@@ -1,4 +1,4 @@
-import { isValidDate } from './week.js'
+import { formatDate, isValidDate, today } from './week.js'
 
 // AI özeti sayfasının yardımcıları (M8).
 
@@ -16,6 +16,16 @@ const SOURCE_TYPES = {
   event: { label: 'Calendar event', path: (date) => `schedule?week=${date}` },
   entry: { label: 'Specialist entry', path: () => 'entries' },
 }
+
+// generatedAt ISO 8601 UTC olarak gelir; kullanıcının kendi saat diliminde gösterilir:
+// '8 Dec 2026 at 20:55' (HLX-119)
+export function formatGeneratedAt(generatedAt) {
+  const date = new Date(generatedAt)
+  const time = date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+  return `${formatDate(today(date))} at ${time}`
+}
+
+const isTimestamp = (value) => typeof value === 'string' && !Number.isNaN(Date.parse(value))
 
 export const sourceLabel = (type) => SOURCE_TYPES[type]?.label ?? type
 
@@ -45,6 +55,7 @@ export function isSummaryResponse(data) {
     isValidDate(summary.weekStart) &&
     typeof summary.text === 'string' &&
     summary.aiGenerated === true &&
+    isTimestamp(summary.generatedAt) &&
     Array.isArray(summary.sources) &&
     summary.sources.every(isSource) &&
     (summary.myRating === null || isRating(summary.myRating))
