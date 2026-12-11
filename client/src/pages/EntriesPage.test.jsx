@@ -1,11 +1,13 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, useLocation } from 'react-router-dom'
+import { useEffect } from 'react'
+import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom'
 import { afterEach, expect, test, vi } from 'vitest'
 import App from '../App.jsx'
 import { setToken } from '../api.js'
 import { AuthProvider } from '../auth/AuthContext.jsx'
 import { jsonResponse } from '../testUtils.js'
+import { draftKey } from '../utils/drafts.js'
 
 const PAGE = '/parent/children/2/entries'
 const SPECIALIST_PAGE = '/specialist/children/2/entries'
@@ -132,6 +134,7 @@ afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
   localStorage.clear()
+  sessionStorage.clear()
 })
 
 // --- The list (FR-M5-03, FR-M5-05) ---
@@ -417,6 +420,207 @@ test('while one entry is edited, the other Edit buttons are disabled', async () 
 })
 
 // --- Errors and access (FR-M5-06) ---
+
+// --- Unsaved entries after an expired session ---
+// mockApi's /me answers with user id 1, so the specialist's drafts are under user 1, child 2
+
+const NEW_DRAFT = draftKey(1, '2')
+const DRAFT = {
+  entryDate: '2026-11-19',
+  entryType: 'observation',
+  developmentArea: 'motor',
+  title: 'Ball games',
+  observationText: 'Caught a large ball.',
+}
+const storedDraft = (key) => JSON.parse(sessionStorage.getItem(key))
+
+test('an entry sent after the session expired is filled in again after the new login, and saved', async () => {
+  const user = userEvent.setup()
+  const created = own(entry(10, 'Ball games', '2026-11-19', 'observation', 'motor', 'Test User'))
+  let posts = 0
+  await renderAsSpecialist({
+    routes: {
+      // The first try finds the token expired; the second one, after the login, works
+      [`POST ${API}`]: async () =>
+        ++posts === 1 ? jsonResponse({ error: 'Invalid or expired token' }, 401) : jsonResponse({ entry: created }, 201),
+      'POST /api/auth/login': async () =>
+        jsonResponse({ token: 'new-token', user: { id: 1, name: 'Test User', role: 'specialist' } }),
+    },
+  })
+
+  await fillForm(user, addForm())
+  await user.click(within(addForm()).getByRole('button', { name: 'Add entry' }))
+
+  // The app goes to the login page, and the page with the form is gone
+  await screen.findByRole('button', { name: 'Log in' })
+  expect(currentAddress()).toBe('/login')
+  expect(storedDraft(NEW_DRAFT)).toEqual(DRAFT)
+
+  await user.type(screen.getByLabelText('Email'), 'test@example.com')
+  await user.type(screen.getByLabelText('Password'), 'password123')
+  await user.click(screen.getByRole('button', { name: 'Log in' }))
+
+  // Back on the same page, with everything that was typed
+  await screen.findByRole('list', { name: 'Entries' })
+  expect(currentAddress()).toBe(SPECIALIST_PAGE)
+  const form = addForm()
+  expect(within(form).getByLabelText('Date').value).toBe('2026-11-19')
+  expect(within(form).getByLabelText('Entry type').value).toBe('observation')
+  expect(within(form).getByLabelText('Development area').value).toBe('motor')
+  expect(within(form).getByLabelText('Title').value).toBe('Ball games')
+  expect(within(form).getByLabelText('Text').value).toBe('Caught a large ball.')
+  expect(within(form).getByText('Your unsaved text was kept. Check it and save it again.')).toBeTruthy()
+
+  await user.click(within(form).getByRole('button', { name: 'Add entry' }))
+
+  expect(await screen.findByText('Entry added: Ball games')).toBeTruthy()
+  expect(sessionStorage.getItem(NEW_DRAFT)).toBeNull()
+  expect(within(addForm()).queryByText(/Your unsaved text was kept/)).toBeNull()
+})
+
+test("another user's draft is never shown", async () => {
+  sessionStorage.setItem(draftKey(99, '2'), JSON.stringify(DRAFT))
+
+  await renderAsSpecialist()
+
+  expect(within(addForm()).getByLabelText('Title').value).toBe('')
+  expect(within(addForm()).queryByText(/Your unsaved text was kept/)).toBeNull()
+})
+
+test("a draft of another child is not shown on this child's page", async () => {
+  sessionStorage.setItem(draftKey(1, '3'), JSON.stringify(DRAFT))
+
+  await renderAsSpecialist()
+
+  expect(within(addForm()).getByLabelText('Title').value).toBe('')
+})
+
+test('a form that is emptied again keeps no draft', async () => {
+  const user = userEvent.setup()
+  await renderAsSpecialist()
+
+  await user.type(within(addForm()).getByLabelText('Title'), 'Ball')
+  expect(storedDraft(NEW_DRAFT).title).toBe('Ball')
+
+  await user.clear(within(addForm()).getByLabelText('Title'))
+  expect(sessionStorage.getItem(NEW_DRAFT)).toBeNull()
+})
+
+test('a page that is opened again fills the form from the draft', async () => {
+  const user = userEvent.setup()
+  const { view } = await renderAsSpecialist()
+  await user.type(within(addForm()).getByLabelText('Text'), 'Half a sentence')
+  view.unmount()
+  vi.restoreAllMocks()
+
+  await renderAsSpecialist()
+
+  expect(within(addForm()).getByLabelText('Text').value).toBe('Half a sentence')
+})
+
+test('an edit that was not saved opens again with what was typed, and Cancel drops it', async () => {
+  const user = userEvent.setup()
+  const editDraft = draftKey(1, '2', FEELINGS.id)
+  const { view } = await renderAsSpecialist()
+
+  await user.click(editButton('Naming feelings'))
+  await user.type(within(editForm('Naming feelings')).getByLabelText('Text'), ' And proud.')
+  expect(storedDraft(editDraft).observationText).toBe('Naming feelings text. And proud.')
+
+  // As after an expired session and a new login: the page is opened again
+  view.unmount()
+  vi.restoreAllMocks()
+  await renderAsSpecialist()
+
+  const form = await screen.findByRole('form', { name: 'Edit Naming feelings' })
+  expect(within(form).getByLabelText('Text').value).toBe('Naming feelings text. And proud.')
+  expect(within(form).getByText('Your unsaved text was kept. Check it and save it again.')).toBeTruthy()
+
+  await user.click(within(form).getByRole('button', { name: 'Cancel' }))
+
+  expect(screen.queryByRole('form', { name: 'Edit Naming feelings' })).toBeNull()
+  expect(sessionStorage.getItem(editDraft)).toBeNull()
+})
+
+test('a saved edit removes its draft', async () => {
+  const user = userEvent.setup()
+  const editDraft = draftKey(1, '2', FEELINGS.id)
+  const saved = { ...own(FEELINGS), observationText: 'Naming feelings text. And proud.', isEdited: true }
+  await renderAsSpecialist({
+    routes: { [`PATCH ${API}/${FEELINGS.id}`]: async () => jsonResponse({ entry: saved }) },
+  })
+
+  await user.click(editButton('Naming feelings'))
+  await user.type(within(editForm('Naming feelings')).getByLabelText('Text'), ' And proud.')
+  await user.click(within(editForm('Naming feelings')).getByRole('button', { name: 'Save' }))
+
+  expect(await screen.findByText('Entry saved: Naming feelings')).toBeTruthy()
+  expect(sessionStorage.getItem(editDraft)).toBeNull()
+})
+
+test('opening Edit without changing anything keeps no draft', async () => {
+  const user = userEvent.setup()
+  await renderAsSpecialist()
+
+  await user.click(editButton('Naming feelings'))
+
+  expect(sessionStorage.length).toBe(0)
+})
+
+test("a draft for an entry that is not the user's own does not open, and is removed", async () => {
+  // Reading aloud is Mehmet's entry; Burak cannot edit it
+  const key = draftKey(1, '2', READING.id)
+  sessionStorage.setItem(key, JSON.stringify(DRAFT))
+
+  await renderAsSpecialist()
+
+  expect(screen.queryByRole('form', { name: 'Edit Reading aloud' })).toBeNull()
+  expect(sessionStorage.getItem(key)).toBeNull()
+})
+
+test("what was typed for one child never becomes a draft of another child (Back / Forward between two children)", async () => {
+  const user = userEvent.setup()
+  setToken('good')
+  const router = {}
+  function NavigateProbe() {
+    const navigate = useNavigate()
+    useEffect(() => {
+      router.navigate = navigate
+    }, [navigate])
+    return null
+  }
+  mockApi({
+    role: 'specialist',
+    children: [
+      { ...ZEYNEP, specialistType: 'teacher' },
+      { id: 3, name: 'Deniz Kaya', specialistType: 'teacher' },
+    ],
+    routes: { 'GET /api/children/3/entries': () => jsonResponse({ entries: [] }) },
+  })
+  render(
+    <MemoryRouter initialEntries={[SPECIALIST_PAGE]}>
+      <AuthProvider>
+        <NavigateProbe />
+        <App />
+      </AuthProvider>
+    </MemoryRouter>,
+  )
+  await screen.findByRole('list', { name: 'Entries' })
+
+  await user.type(within(addForm()).getByLabelText('Text'), 'About Zeynep only.')
+  // The route stays the same, only the child id changes, as with the browser's Back / Forward.
+  // Today useChild also shows "loading" for a new child, which removes the forms; the key on
+  // the page keeps this safe even if useChild later keeps the previous child while loading.
+  act(() => router.navigate('/specialist/children/3/entries'))
+  await screen.findByRole('heading', { name: 'Deniz Kaya' })
+  await screen.findByText('No entries yet.')
+
+  expect(within(addForm()).getByLabelText('Text').value).toBe('')
+  expect(within(addForm()).queryByText(/Your unsaved text was kept/)).toBeNull()
+  expect(sessionStorage.getItem(draftKey(1, '3'))).toBeNull()
+  // Zeynep's draft is still hers
+  expect(storedDraft(NEW_DRAFT).observationText).toBe('About Zeynep only.')
+})
 
 test('an invalid child id shows "Child not found" and sends no entries request', async () => {
   const { fetchSpy } = renderAt('/parent/children/abc/entries')

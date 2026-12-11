@@ -135,3 +135,12 @@
   margin: 0;
   color: var(--error);
 }
+
+/* Shown when the form was filled again from a draft (utils/drafts.js) */
+.entries-page .draft-note {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-small);
+  background: var(--primary-soft);
+  color: var(--text-h);
+}
