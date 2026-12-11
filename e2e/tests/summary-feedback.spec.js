@@ -89,11 +89,16 @@ test('a parent rates the summary of a week, the rating stays, and it is only her
       await expect(incorrect(parent)).toHaveAttribute('aria-pressed', 'false')
     })
 
-    await test.step('after a reload the rating is still there, and the same stored summary is shown (HLX-119)', async () => {
+    await test.step('after a reload the rating is still there, and the stored summary is used again (HLX-119)', async () => {
+      // The mock text is always the same and "Written on" is shown to the minute, so only the
+      // API's "cached" tells that the AI was not called again
+      const answer = parent.waitForResponse((res) => res.url().includes('/summary/weekly'))
       await parent.reload()
+      expect((await (await answer).json()).summary.cached).toBe(true)
+
       await expect(summaryText(parent)).toBeVisible()
       await expect(helpful(parent)).toHaveAttribute('aria-pressed', 'true')
-      // The records did not change, so the AI is not called again: same text, same time
+      // And the page shows the stored summary: the same text and the same time
       expect(await summaryText(parent).textContent()).toBe(text)
       await expect(writtenOn(parent)).toHaveText(written)
     })
