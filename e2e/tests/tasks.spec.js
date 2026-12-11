@@ -43,6 +43,9 @@ async function openAliTasksAsParent(page) {
   await childCard(page, 'Ali Şahin').getByRole('link', { name: 'Tasks' }).click()
   await expect(page).toHaveURL(/\/parent\/children\/\d+\/tasks$/)
   await expect(page.getByRole('heading', { name: 'Ali Şahin' })).toBeVisible()
+  // The tasks are loaded after the child: wait until the list (or the empty message) is shown,
+  // so a test that counts the tasks never counts them while they are still loading
+  await expect(page.getByRole('list', { name: 'Tasks' }).or(page.getByText('No tasks have been assigned yet.'))).toBeVisible()
 }
 
 test('M4: the assign form shows what is missing and sends nothing (FR-M4-02)', async ({ page }) => {
