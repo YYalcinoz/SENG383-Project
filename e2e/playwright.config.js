@@ -38,7 +38,9 @@ export default defineConfig({
   // the numbers of the seed (this week 3 of 5 done, next week 0 of 3), so no test may change
   // Deniz's tasks: assign one, mark one done or move one to another week. The one statistics
   // test that changes data uses Ali, and it reads Ali's numbers first, because other tests also
-  // add tasks to Ali. There is
+  // add tasks to Ali. The summary feedback test rates the summary of Deniz's next week as
+  // Selin (a rating cannot be deleted), so no test may rely on Selin having no rating for that
+  // week. There is
   // deliberately no reset endpoint: a test-only route that wipes the database would be
   // dangerous if it were ever enabled in production.
   workers: 1,
