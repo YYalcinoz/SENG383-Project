@@ -35,21 +35,17 @@
   gap: 8px;
 }
 
-.statistics-page button {
-  padding: 6px 12px;
-  font: inherit;
-  cursor: pointer;
-}
-
-.statistics-page button:disabled {
-  cursor: not-allowed;
+/* The heading used to sit right under the box of "All areas"; it gets room above it and a
+   little below, so it belongs to the list under it. */
+.statistics-page .stat-heading {
+  margin: 28px 0 12px;
 }
 
 .stat-list {
   display: grid;
   gap: 8px;
   padding: 0;
-  margin: 8px 0 0;
+  margin: 0;
   list-style: none;
 }
 
@@ -57,9 +53,6 @@
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 4px 12px;
-  padding: 10px 14px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
 }
 
 .stat-label {
@@ -83,7 +76,28 @@
 .stat-bar span {
   display: block;
   height: 100%;
-  background: var(--accent);
+  background: var(--primary);
+}
+
+/* The bar of an area has the colour of that area, like its tag on the tasks page */
+.stat-row[data-area='motor'] .stat-bar span {
+  background: var(--area-motor);
+}
+
+.stat-row[data-area='language'] .stat-bar span {
+  background: var(--area-language);
+}
+
+.stat-row[data-area='cognitive'] .stat-bar span {
+  background: var(--area-cognitive);
+}
+
+.stat-row[data-area='social-emotional'] .stat-bar span {
+  background: var(--area-social-emotional);
+}
+
+.stat-row[data-area='self-care'] .stat-bar span {
+  background: var(--area-self-care);
 }
 
 @media (max-width: 480px) {

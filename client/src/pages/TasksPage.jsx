@@ -137,15 +137,19 @@ export default function TasksPage() {
         ) : (
           <ul className="task-list" aria-label="Tasks">
             {load.tasks.map((task) => (
-              <li key={task.id} className="task-item">
+              <li key={task.id} className="task-item card">
                 <div className="task-heading">
                   <strong className="task-title">{task.title}</strong>
-                  <span className="task-status">{statusLabel(task.status)}</span>
+                  <span className="task-status" data-status={task.status}>
+                    {statusLabel(task.status)}
+                  </span>
                 </div>
                 {task.description && <p className="task-description">{task.description}</p>}
                 <p className="task-meta">
-                  {areaLabel(task.developmentArea)} · due {formatDate(task.dueDate)} · assigned by{' '}
-                  {task.assignerName}
+                  <span className="area-tag" data-area={task.developmentArea}>
+                    {areaLabel(task.developmentArea)}
+                  </span>{' '}
+                  · due {formatDate(task.dueDate)} · assigned by {task.assignerName}
                 </p>
               </li>
             ))}
@@ -156,7 +160,7 @@ export default function TasksPage() {
       <section aria-labelledby="assign-title">
         <h3 id="assign-title">Assign a task</h3>
         {/* noValidate: kontrolü tarayıcı yerine biz yapıyoruz, mesaj hep aynı yerde çıksın */}
-        <form className="task-form" onSubmit={handleAssign} noValidate>
+        <form className="task-form card" onSubmit={handleAssign} noValidate>
           <div className="form-field">
             <label htmlFor="task-title">Title</label>
             <input id="task-title" type="text" maxLength={200} value={form.title} onChange={setField('title')} />
@@ -192,7 +196,7 @@ export default function TasksPage() {
               {formError}
             </p>
           )}
-          <button type="submit" disabled={busy}>
+          <button type="submit" className="button-primary" disabled={busy}>
             {busy ? 'Assigning…' : 'Assign task'}
           </button>
         </form>
