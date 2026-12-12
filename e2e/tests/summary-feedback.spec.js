@@ -57,8 +57,12 @@ async function openNextWeek(page, email, cardName) {
   await logIn(page, email)
   await childCard(page, cardName).getByRole('link', { name: 'AI summary' }).click()
   await expect(summaryText(page)).toBeVisible()
+  // The summary of this week stays on the screen until the one of the next week has arrived, so
+  // wait for the answer of the next week before anybody reads the text
+  const nextWeek = page.waitForResponse((res) => res.url().includes('/summary/weekly'))
   await page.getByRole('button', { name: 'Next week ›' }).click()
   await expect(page).toHaveURL(/\/summary\?week=\d{4}-\d{2}-\d{2}$/)
+  await nextWeek
   await expect(summaryText(page)).toBeVisible()
 }
 
