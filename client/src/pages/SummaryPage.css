@@ -7,6 +7,8 @@
 
 .summary-page section,
 .summary-page article {
+  /* Padding ve kenarlık genişliğin içinde: kartlar (.card) mobilde sayfayı yana taşırmaz */
+  box-sizing: border-box;
   width: 100%;
   max-width: 640px;
   text-align: left;
@@ -36,15 +38,14 @@
   gap: 8px;
 }
 
+/* AI'ın yazdığı metin ana renkli bir kutuda: kayıtların kartlarından ayrı görünür */
 .summary {
-  /* Padding ve kenarlık genişliğin içinde: yoksa 100% + padding mobilde sayfayı yana taşırır */
-  box-sizing: border-box;
   display: grid;
   gap: 8px;
-  padding: 12px 16px;
+  padding: 16px 20px;
   border: 1px solid var(--accent-border);
-  border-radius: 8px;
-  background: var(--accent-bg);
+  border-radius: var(--radius);
+  background: var(--primary-soft);
 }
 
 .summary-heading {
@@ -58,12 +59,14 @@
   margin: 0;
 }
 
-/* Etiketin yazı rengi normal başlık rengi: mor vurgu rengi açık mor zeminde 4.5:1'in altında kalır */
+/* Etiketin yazı rengi başlık rengi; WeekDays'deki "Today" ve girişlerdeki "Edited" ile aynı biçim */
 .ai-label {
-  padding: 0 8px;
+  padding: 1px 9px;
   font-size: 0.8em;
   font-weight: 600;
+  line-height: 160%;
   color: var(--text-h);
+  background: var(--surface);
   border: 1px solid var(--accent-border);
   border-radius: 999px;
 }
@@ -101,21 +104,15 @@
   gap: 8px;
 }
 
-/* Seçili puan kalın kenarlık ve yazı kalınlığıyla da belli olur, sadece renkle değil */
-.feedback-button.selected {
+/* Seçili puan kalın kenarlık ve yazı kalınlığıyla da belli olur, sadece renkle değil.
+   Kenarlık 2px olunca buton büyümesin diye padding 1px azalır. */
+.feedback-button.selected,
+.feedback-button.selected:hover:not(:disabled) {
+  padding: 6px 13px;
   font-weight: 600;
-  border: 2px solid var(--accent-border);
-  background: var(--accent-bg);
-}
-
-.summary-page button {
-  padding: 6px 12px;
-  font: inherit;
-  cursor: pointer;
-}
-
-.summary-page button:disabled {
-  cursor: not-allowed;
+  color: var(--text-h);
+  border: 2px solid var(--primary);
+  background: var(--primary-soft);
 }
 
 .summary-page .notice:empty {
