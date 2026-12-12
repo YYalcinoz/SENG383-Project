@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, useLocation } from 'react-router-dom'
+import { useEffect } from 'react'
+import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom'
 import { afterEach, expect, test, vi } from 'vitest'
 import App from '../App.jsx'
 import { getToken, setToken } from '../api.js'
@@ -584,4 +585,82 @@ test('adding an event to another week does not move the focus to the week headin
 
   const heading = await findWeek('30 Nov 2026 – 6 Dec 2026')
   expect(document.activeElement).not.toBe(heading)
+})
+
+// --- Another child with Back or Forward (UI polish, HLX-123) ---
+// A parent with two children goes from one child's schedule to the other's with the browser's
+// Back or Forward button: the route stays the same, only the child id changes.
+
+const DENIZ = { id: 3, name: 'Deniz Yılmaz' }
+const PIANO = event(6, 'Piano lesson', '2026-11-17', '17:00', null, 'other')
+const router = {}
+function NavigateProbe() {
+  const navigate = useNavigate()
+  useEffect(() => {
+    router.navigate = navigate
+  }, [navigate])
+  return null
+}
+
+async function renderTwoChildren(routes = {}) {
+  setToken('good')
+  mockApi({
+    children: [ZEYNEP, DENIZ],
+    routes: { 'GET /api/children/3/schedule': week('2026-11-16', [PIANO]), ...routes },
+  })
+  render(
+    <MemoryRouter initialEntries={[PAGE]}>
+      <AuthProvider>
+        <NavigateProbe />
+        <App />
+      </AuthProvider>
+    </MemoryRouter>,
+  )
+  await screen.findByRole('heading', { name: 'Zeynep Yılmaz' })
+  await findWeek('16 Nov 2026 – 22 Nov 2026')
+  return async (path) => {
+    act(() => router.navigate(path))
+    await screen.findByRole('heading', { name: 'Deniz Yılmaz' })
+    await screen.findByText('Piano lesson')
+  }
+}
+
+test("what was typed for one child is not carried to another child's schedule", async () => {
+  const user = userEvent.setup()
+  const goTo = await renderTwoChildren()
+
+  await user.type(screen.getByLabelText('Title'), 'Swim')
+  await goTo('/parent/children/3/schedule')
+
+  expect(screen.getByLabelText('Title').value).toBe('')
+})
+
+test("the message of an added event is not shown on another child's schedule", async () => {
+  const user = userEvent.setup()
+  const goTo = await renderTwoChildren({ [`POST ${API}`]: async () => jsonResponse({ event: ADDED }, 201) })
+
+  await fillForm(user)
+  await user.click(addButton())
+  expect((await screen.findByRole('status')).textContent).toMatch(/^Swim was added on/)
+
+  await goTo('/parent/children/3/schedule')
+
+  expect(screen.getByRole('status').textContent).toBe('')
+})
+
+test("an event that is added after the parent opened another child changes nothing on that child's page", async () => {
+  const user = userEvent.setup()
+  let respond
+  const goTo = await renderTwoChildren({ [`POST ${API}`]: () => new Promise((resolve) => (respond = resolve)) })
+
+  await fillForm(user)
+  await user.click(addButton())
+  await goTo('/parent/children/3/schedule')
+  await act(async () => respond(jsonResponse({ event: ADDED }, 201)))
+
+  expect(eventsOf('Tue 17 Nov')).toEqual(['Piano lesson'])
+  expect(eventsOf('Wed 18 Nov')).toEqual([])
+  expect(screen.getByRole('status').textContent).toBe('')
+  expect(screen.queryByRole('alert')).toBeNull()
+  expect(addButton().disabled).toBe(false)
 })

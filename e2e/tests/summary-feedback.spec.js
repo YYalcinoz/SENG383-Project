@@ -57,8 +57,13 @@ async function openNextWeek(page, email, cardName) {
   await logIn(page, email)
   await childCard(page, cardName).getByRole('link', { name: 'AI summary' }).click()
   await expect(summaryText(page)).toBeVisible()
+  const weekHeading = page.getByRole('region', { name: 'Week' }).getByRole('heading', { level: 3 })
+  const thisWeek = await weekHeading.textContent()
   await page.getByRole('button', { name: 'Next week ›' }).click()
   await expect(page).toHaveURL(/\/summary\?week=\d{4}-\d{2}-\d{2}$/)
+  // The address changes a moment before the page shows the new week, and until then this
+  // week's summary is still on the screen; so wait for the heading of the next week first
+  await expect(weekHeading).not.toHaveText(thisWeek)
   await expect(summaryText(page)).toBeVisible()
 }
 
