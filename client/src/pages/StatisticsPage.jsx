@@ -12,9 +12,9 @@ import './StatisticsPage.css'
 
 // Bir satır: ad, "3 / 4, 75%" metni ve (görev varsa) çubuk. Çubuk süstür, aria-hidden'dır;
 // bilgi metinde de yazılıdır, böylece renk ya da çubuk tek başına anlam taşımaz.
-function StatRow({ label, summary }) {
+function StatRow({ label, summary, area }) {
   return (
-    <div className="stat-row">
+    <div className="stat-row card" data-area={area}>
       <span className="stat-label">{label}</span>
       <span className="stat-value">{describeSummary(summary)}</span>
       {summary.count > 0 && (
@@ -147,11 +147,11 @@ export default function StatisticsPage() {
 
             <StatRow label="All areas" summary={load.statistics.total} />
 
-            <h3>By development area</h3>
+            <h3 className="stat-heading">By development area</h3>
             <ul className="stat-list" aria-label="Statistics by development area">
               {load.statistics.byArea.map((entry) => (
                 <li key={entry.area}>
-                  <StatRow label={areaLabel(entry.area)} summary={entry} />
+                  <StatRow label={areaLabel(entry.area)} summary={entry} area={entry.area} />
                 </li>
               ))}
             </ul>

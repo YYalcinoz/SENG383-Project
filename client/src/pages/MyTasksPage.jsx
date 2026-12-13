@@ -109,22 +109,27 @@ export default function MyTasksPage() {
         ) : (
           <ul className="task-list" aria-label="Tasks">
             {load.tasks.map((task) => (
-              <li key={task.id} className="task-item">
+              <li key={task.id} className="task-item card">
                 <div className="task-heading">
                   <strong className="task-title" id={`task-title-${task.id}`}>
                     {task.title}
                   </strong>
-                  <span className="task-status">{statusLabel(task.status)}</span>
+                  <span className="task-status" data-status={task.status}>
+                    {statusLabel(task.status)}
+                  </span>
                 </div>
                 {task.description && <p className="task-description">{task.description}</p>}
                 <p className="task-meta">
-                  {areaLabel(task.developmentArea)} · due {formatDate(task.dueDate)} · assigned by{' '}
-                  {task.assignerName}
+                  <span className="area-tag" data-area={task.developmentArea}>
+                    {areaLabel(task.developmentArea)}
+                  </span>{' '}
+                  · due {formatDate(task.dueDate)} · assigned by {task.assignerName}
                 </p>
                 {task.status === 'todo' && (
                   // Görünen metin aynı kalır; hangi görev olduğu aria-describedby ile okunur
                   <button
                     type="button"
+                    className="button-primary"
                     disabled={saving.includes(task.id)}
                     aria-describedby={`task-title-${task.id}`}
                     onClick={() => markDone(task)}

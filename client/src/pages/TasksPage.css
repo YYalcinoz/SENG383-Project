@@ -27,9 +27,12 @@
 .task-item {
   display: grid;
   gap: 4px;
-  padding: 10px 14px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
+}
+
+/* The button "Mark as done" keeps its own width instead of stretching over the whole card */
+.task-item > button {
+  justify-self: start;
+  margin-top: 4px;
 }
 
 .task-heading {
@@ -48,8 +51,14 @@
 .task-status {
   padding: 2px 10px;
   font-size: 0.85em;
-  border: 1px solid var(--border);
+  border: 1px solid var(--field-border);
   border-radius: 999px;
+}
+
+.task-status[data-status='done'] {
+  color: var(--text-h);
+  background: var(--primary-soft);
+  border-color: var(--primary);
 }
 
 .task-description,
@@ -64,6 +73,12 @@
 .task-form {
   display: grid;
   gap: 16px;
+  padding: 20px;
+}
+
+/* The button of the form sits at the left, like on the schedule and the entries pages */
+.task-form button[type='submit'] {
+  justify-self: start;
 }
 
 .task-form .form-row {
@@ -85,26 +100,11 @@
 .task-form select,
 .task-form textarea {
   padding: 8px 10px;
-  font: inherit;
-  color: var(--text-h);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 6px;
 }
 
 .task-form textarea {
   min-height: 80px;
   resize: vertical;
-}
-
-.tasks-page button {
-  padding: 6px 12px;
-  font: inherit;
-  cursor: pointer;
-}
-
-.tasks-page button:disabled {
-  cursor: not-allowed;
 }
 
 .tasks-page .notice:empty {
