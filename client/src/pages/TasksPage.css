@@ -1,8 +1,4 @@
 .tasks-page {
-  /* The shared border (--border) is only 1.3:1 against the page, enough for the edge of a card
-     but not for a form field: a field needs 3:1 so that its edge can be seen (WCAG 1.4.11).
-     Mixed from the text colour, so it follows the light and the dark theme (3.6:1 and 4.3:1). */
-  --field-border: color-mix(in srgb, var(--text) 70%, var(--surface));
   display: grid;
   gap: 16px;
   justify-items: center;
@@ -80,6 +76,11 @@
   padding: 20px;
 }
 
+/* The button of the form sits at the left, like on the schedule and the entries pages */
+.task-form button[type='submit'] {
+  justify-self: start;
+}
+
 .task-form .form-row {
   display: flex;
   flex-wrap: wrap;
@@ -99,7 +100,6 @@
 .task-form select,
 .task-form textarea {
   padding: 8px 10px;
-  border-color: var(--field-border);
 }
 
 .task-form textarea {

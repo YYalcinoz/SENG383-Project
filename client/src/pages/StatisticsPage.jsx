@@ -132,14 +132,14 @@ export default function StatisticsPage() {
                 {formatDate(shownWeek)} – {formatDate(addDays(shownWeek, 6))}
               </h3>
               <div className="week-nav-buttons">
-                <button type="button" className="button-quiet" onClick={() => goToWeek(addDays(shownWeek, -7))}>
+                <button type="button" onClick={() => goToWeek(addDays(shownWeek, -7))}>
                   ‹ Previous week
                 </button>
                 {/* Bu haftadayken kapalı: düğmeler yer değiştirmesin diye gizlenmez */}
                 <button type="button" onClick={goToThisWeek} disabled={showingThisWeek}>
                   This week
                 </button>
-                <button type="button" className="button-quiet" onClick={() => goToWeek(addDays(shownWeek, 7))}>
+                <button type="button" onClick={() => goToWeek(addDays(shownWeek, 7))}>
                   Next week ›
                 </button>
               </div>

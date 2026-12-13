@@ -19,6 +19,11 @@
   --text: #4b5563;
   --text-h: #1f2937;
   --border: #e7e2da;
+  /* The edge of a form field. --border is only 1.3:1 against the page: enough for the edge of a
+     card, but a field needs 3:1 so that its edge can be seen (WCAG 1.4.11). Mixed from the text
+     and the surface colour, so the dark theme gets its own value without being written again
+     (3.6:1 in light mode, 4.3:1 in dark mode). */
+  --field-border: color-mix(in srgb, var(--text) 70%, var(--surface));
   --error: #b42318;
 
   /* Main colour (teal): links, buttons and highlights. It differs from every area colour
@@ -232,7 +237,7 @@ textarea {
   font: inherit;
   color: var(--text-h);
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--field-border);
   border-radius: var(--radius-small);
 }
 
