@@ -1,6 +1,7 @@
 import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, useLocation } from 'react-router-dom'
+import { useEffect } from 'react'
+import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom'
 import { afterEach, expect, test, vi } from 'vitest'
 import App from '../App.jsx'
 import { setToken } from '../api.js'
@@ -471,4 +472,77 @@ test.each([
 
   expect(await screen.findByRole('heading', { name: 'AI summary' })).toBeTruthy()
   expect(currentAddress()).toBe(target)
+})
+
+// --- Back and Forward (UI polish, HLX-123) ---
+// The browser's Back and Forward buttons change the address without the week buttons, so the
+// page is not told to forget its rating message; the message belongs to one child and week.
+
+const router = {}
+function NavigateProbe() {
+  const navigate = useNavigate()
+  useEffect(() => {
+    router.navigate = navigate
+  }, [navigate])
+  return null
+}
+
+function renderWithHistory(routes) {
+  setToken('good')
+  mockApi({
+    routes: {
+      [`GET ${weekUrl('2026-11-23')}`]: () => jsonResponse(summaryOf('2026-11-23')),
+      ...routes,
+    },
+  })
+  render(
+    <MemoryRouter initialEntries={[`${PAGE}?week=2026-11-16`]}>
+      <AuthProvider>
+        <NavigateProbe />
+        <App />
+      </AuthProvider>
+    </MemoryRouter>,
+  )
+  return (path) => act(() => router.navigate(path))
+}
+
+test('the thanks for a rating is not shown under another week opened with Back or Forward', async () => {
+  const user = userEvent.setup()
+  const goTo = renderWithHistory({
+    [`POST ${API}/feedback`]: async () => jsonResponse({ feedback: { weekStart: '2026-11-16', rating: 'helpful' } }),
+  })
+  await findSummary()
+  await user.click(ratingButton('Helpful'))
+  expect(await screen.findByText('Thanks for your feedback')).toBeTruthy()
+
+  goTo(`${PAGE}?week=2026-11-23`)
+  await screen.findByRole('heading', { name: '23 Nov 2026 – 29 Nov 2026' })
+  await findSummary()
+
+  expect(screen.queryByText('Thanks for your feedback')).toBeNull()
+  expect(ratingButton('Helpful').disabled).toBe(false)
+})
+
+test('a rating that finishes while another week is open leaves the buttons usable when the user comes back', async () => {
+  const user = userEvent.setup()
+  let respond
+  const goTo = renderWithHistory({
+    [`POST ${API}/feedback`]: () => new Promise((resolve) => (respond = resolve)),
+  })
+  await findSummary()
+  await user.click(ratingButton('Helpful'))
+  expect(ratingButton('Helpful').disabled).toBe(true)
+
+  goTo(`${PAGE}?week=2026-11-23`)
+  await screen.findByRole('heading', { name: '23 Nov 2026 – 29 Nov 2026' })
+  await findSummary()
+  // The other week's buttons can be used while the first rating is still on its way
+  expect(ratingButton('Helpful').disabled).toBe(false)
+  await act(async () => respond(jsonResponse({ feedback: { weekStart: '2026-11-16', rating: 'helpful' } })))
+
+  goTo(`${PAGE}?week=2026-11-16`)
+  await screen.findByRole('heading', { name: '16 Nov 2026 – 22 Nov 2026' })
+  await findSummary()
+  expect(ratingButton('Helpful').disabled).toBe(false)
+  expect(screen.queryByText('Thanks for your feedback')).toBeNull()
 })
