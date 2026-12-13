@@ -16,8 +16,15 @@ const EMPTY_FORM = { title: '', eventDate: '', startTime: '', endTime: '', event
 // week and add new events. Access is enforced by the backend (requireChildAccess); this
 // page only shows what the API returns. The shown week is kept in the address (?week=),
 // so a refresh or the Back button keeps it.
+// Each child gets its own copy of the page (key): going to another child's schedule with the
+// browser's Back or Forward button keeps the same route, and without the key the form, its
+// messages and an answer still on its way would be carried to the other child's page.
 export default function SchedulePage() {
   const { childId } = useParams()
+  return <ChildSchedule key={childId} childId={childId} />
+}
+
+function ChildSchedule({ childId }) {
   const { user } = useAuth()
   const [searchParams, setSearchParams] = useSearchParams()
   const validId = VALID_CHILD_ID.test(childId)
@@ -199,7 +206,7 @@ export default function SchedulePage() {
         )}
       </section>
 
-      <section aria-labelledby="add-title">
+      <section className="card" aria-labelledby="add-title">
         <h3 id="add-title">Add an event</h3>
         {/* noValidate: kontrolü tarayıcı yerine biz yapıyoruz, mesaj hep aynı yerde çıksın */}
         <form className="event-form" onSubmit={handleAdd} noValidate>

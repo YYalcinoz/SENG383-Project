@@ -38,7 +38,10 @@ export default function SummaryPage() {
   const [result, setResult] = useState(null)
   // "Try again" bu sayıyı artırır, aynı adres için istek yeniden atılır
   const [attempt, setAttempt] = useState(0)
-  const [feedback, setFeedback] = useState({ busy: false, notice: '', error: '' })
+  // Puanlamanın durumu hangi adrese (çocuk ve hafta) ait olduğunu da tutar: tarayıcının
+  // Geri/İleri tuşuyla başka bir haftaya ya da çocuğa geçilince "Thanks" mesajı oraya taşınmaz
+  const [feedbackState, setFeedback] = useState({ path, busy: false, notice: '', error: '' })
+  const feedback = feedbackState.path === path ? feedbackState : { busy: false, notice: '', error: '' }
   // Hafta butonlarından biriyle geçilince odak hafta başlığına taşınır (schedule sayfasındaki
   // gibi); "This week" bu haftaya gelince kapanır ve odak aksi halde sayfanın başına düşerdi
   const weekHeading = useRef(null)
@@ -79,7 +82,6 @@ export default function SummaryPage() {
 
   function changeWeek(params) {
     focusWeekHeading.current = true
-    setFeedback({ busy: false, notice: '', error: '' })
     setSearchParams(params)
   }
 
@@ -94,10 +96,13 @@ export default function SummaryPage() {
     // puan doğru haftaya kaydedilir, ama "Thanks" yeni haftanın altında yanıltıcı olurdu
     const ratedPath = path
     const stillShown = () => shownPath.current === ratedPath
-    setFeedback({ busy: true, notice: '', error: '' })
+    // Kullanıcı başka yerdeyken cevap gelirse sadece "busy" kapanır: o haftaya dönünce butonlar
+    // kullanılabilir olur, mesaj ise gösterilmez
+    const notShownAnyMore = () => setFeedback((prev) => (prev.path === ratedPath ? { ...prev, busy: false } : prev))
+    setFeedback({ path: ratedPath, busy: true, notice: '', error: '' })
     try {
       const data = await apiFetch(`${base}/feedback`, { method: 'POST', body: { weekStart, rating } })
-      if (!stillShown()) return
+      if (!stillShown()) return notShownAnyMore()
       if (data?.feedback?.rating !== rating) throw new Error('Unexpected response from the server')
       // Seçili buton güncellenir; sonuç başka bir haftaya aitse dokunulmaz
       setResult((prev) =>
@@ -105,11 +110,11 @@ export default function SummaryPage() {
           ? { ...prev, data: { ...prev.data, summary: { ...prev.data.summary, myRating: rating } } }
           : prev,
       )
-      setFeedback({ busy: false, notice: 'Thanks for your feedback', error: '' })
+      setFeedback({ path: ratedPath, busy: false, notice: 'Thanks for your feedback', error: '' })
     } catch (err) {
-      if (!stillShown()) return
+      if (!stillShown()) return notShownAnyMore()
       // Eski seçim korunur; backend mesajı olduğu gibi gösterilir
-      setFeedback({ busy: false, notice: '', error: err.message })
+      setFeedback({ path: ratedPath, busy: false, notice: '', error: err.message })
     }
   }
 
@@ -195,7 +200,7 @@ export default function SummaryPage() {
               </p>
             </article>
 
-            <section aria-labelledby="sources-title">
+            <section className="card" aria-labelledby="sources-title">
               <h4 id="sources-title">Based on these records</h4>
               <ul className="source-list" aria-label="Based on these records">
                 {summary.sources.map((source) => (
@@ -209,7 +214,7 @@ export default function SummaryPage() {
               </ul>
             </section>
 
-            <section aria-labelledby="feedback-title">
+            <section className="card" aria-labelledby="feedback-title">
               <h4 id="feedback-title">Was this summary useful?</h4>
               <div className="feedback-buttons">
                 {RATINGS.map(({ value, label }) => (

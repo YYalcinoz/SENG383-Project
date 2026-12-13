@@ -342,9 +342,13 @@ function ChildEntries({ childId }) {
                       {/* FR-M5-05: düzenlendiği yazıyla da belirtilir, renk tek başına anlam taşımaz */}
                       {entry.isEdited && <span className="entry-edited">Edited</span>}
                     </div>
+                    {/* Gelişim alanı ortak etiketle (.area-tag), görevler ve özetle aynı renkte; adı her zaman yazılır */}
                     <p className="entry-meta">
-                      {entryTypeLabel(entry.entryType)} · {areaLabel(entry.developmentArea)} ·{' '}
-                      {formatDate(entry.entryDate)} · by {entry.authorName}
+                      {entryTypeLabel(entry.entryType)} ·{' '}
+                      <span className="area-tag" data-area={entry.developmentArea}>
+                        {areaLabel(entry.developmentArea)}
+                      </span>{' '}
+                      · {formatDate(entry.entryDate)} · by {entry.authorName}
                     </p>
                     <p className="entry-text">{entry.observationText}</p>
                     {/* Backend de sadece yazarın düzenlemesine izin verir (FR-M5-04) */}
@@ -373,7 +377,7 @@ function ChildEntries({ childId }) {
 
       {/* FR-M5-01: sadece uzman ekler; ebeveyn formu hiç görmez (backend de reddeder) */}
       {isSpecialist && (
-        <section aria-labelledby="add-entry-title">
+        <section className="card" aria-labelledby="add-entry-title">
           <h3 id="add-entry-title">Add an entry</h3>
           <EntryForm
             idPrefix="new-entry"
