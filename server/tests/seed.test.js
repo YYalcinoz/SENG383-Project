@@ -88,8 +88,8 @@ describe('seed script', () => {
     ]);
   });
 
-  // E2E testleri (e2e/tests) bu hesaplara dayanır: login testi Ayşe'nin sadece Zeynep'i,
-  // Mehmet'in sadece Zeynep'i gördüğünü, Flow 1 testi Fatma, Ali ve Elif'in boşta olduğunu varsayar
+  // The E2E tests (e2e/tests) rely on these accounts: the login test assumes that Ayşe sees only Zeynep
+  // and Mehmet sees only Zeynep, and the Flow 1 test assumes that Fatma, Ali and Elif are free
   test('keeps the accounts the E2E tests rely on unchanged', async () => {
     runSeed(dbPath);
 
@@ -133,7 +133,7 @@ describe('seed script', () => {
   });
 
   describe('demo data for Deniz', () => {
-    // Seed'in çalıştığı haftanın Pazartesi'si; demo verisi bu hafta ve gelecek hafta içinde olmalı
+    // The Monday of the week the seed runs; the demo data must be in this week and next week
     const thisWeek = () => getWeekRange();
     const nextWeekEnd = () => addDays(thisWeek().start, 13);
 
@@ -156,7 +156,7 @@ describe('seed script', () => {
         new Set(['school', 'support', 'health', 'sports', 'other'])
       );
       expect(new Set(events.map((e) => e.creator))).toEqual(new Set(['selin@example.com', 'burak@example.com']));
-      // Hem bu hafta hem gelecek hafta dolu
+      // Both this week and next week have data
       expect(events.some((e) => e.event_date <= thisWeek().end)).toBe(true);
       expect(events.some((e) => e.event_date > thisWeek().end)).toBe(true);
     });

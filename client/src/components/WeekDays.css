@@ -13,7 +13,7 @@
   border-radius: var(--radius-small);
 }
 
-/* Bugün: ana renkle vurgulanır; "Today" etiketi yazıyla da söyler, renk tek başına anlam taşımaz */
+/* Today: highlighted with the main colour; the "Today" label says it in words too, not by colour alone */
 .week-day--today {
   background: var(--primary-soft);
   border-color: var(--accent-border);
@@ -62,7 +62,7 @@
   gap: 4px 12px;
 }
 
-/* Sabit genişlik: "08:30–15:30" ile "10:30" aynı genişlikte yer kaplar, başlıklar hizalı kalır */
+/* Fixed width: "08:30–15:30" and "10:30" take the same space, so the titles stay aligned */
 .event-time {
   flex: none;
   width: 7em;
@@ -75,7 +75,7 @@
   font-weight: 500;
 }
 
-/* Etkinlik türü küçük bir etiket: başlıktan ayrı okunur */
+/* The event type is a small label, read apart from the title */
 .event-type {
   align-self: center;
   padding: 0 8px;

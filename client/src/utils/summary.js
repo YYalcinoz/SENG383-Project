@@ -1,23 +1,23 @@
 import { formatDate, isValidDate, today } from './week.js'
 
-// AI özeti sayfasının yardımcıları (M8).
+// Helpers for the AI summary page (M8).
 
-// Backend'deki RATINGS ile aynı olmalı (server/src/routes/summary.js)
+// Must match RATINGS in the backend (server/src/routes/summary.js)
 export const RATINGS = [
   { value: 'helpful', label: 'Helpful' },
   { value: 'incorrect', label: 'Incorrect info' },
 ]
 
-// Kaynak türleri ve her birinin bağlandığı sayfa (FR-M8-05). Sayfalarda kayıt başına bir
-// adres yok, bu yüzden bağlantı kaydın bulunduğu sayfaya gider; etkinlik, schedule
-// sayfasında kendi haftasıyla açılır.
+// The kinds of sources and the page each one links to (FR-M8-05). The pages have no address per
+// record, so the link goes to the page the record is on; an event opens on the schedule page
+// with its own week.
 const SOURCE_TYPES = {
   task: { label: 'Task', path: () => 'tasks' },
   event: { label: 'Calendar event', path: (date) => `schedule?week=${date}` },
   entry: { label: 'Specialist entry', path: () => 'entries' },
 }
 
-// generatedAt ISO 8601 UTC olarak gelir; kullanıcının kendi saat diliminde gösterilir:
+// generatedAt comes as ISO 8601 UTC and is shown in the user's own time zone:
 // '8 Dec 2026 at 20:55' (HLX-119)
 export function formatGeneratedAt(generatedAt) {
   const date = new Date(generatedAt)
@@ -29,7 +29,7 @@ const isTimestamp = (value) => typeof value === 'string' && !Number.isNaN(Date.p
 
 export const sourceLabel = (type) => SOURCE_TYPES[type]?.label ?? type
 
-// childBase: '/parent/children/2' gibi, kullanıcının rolüne göre çocuğun sayfalarının başı
+// childBase: like '/parent/children/2', the start of the child's pages for the user's role
 export const sourcePath = (childBase, source) => `${childBase}/${SOURCE_TYPES[source.type].path(source.date)}`
 
 const isSource = (source) =>
@@ -42,9 +42,9 @@ const isSource = (source) =>
 
 const isRating = (value) => RATINGS.some((rating) => rating.value === value)
 
-// Backend'in cevabı beklenen biçimde mi? İki biçim var: bir özet ya da kayıt olmayan bir
-// hafta için { summary: null, message }. Beklenmeyen bir cevap sayfayı çökertmesin, hata
-// olarak gösterilsin diye bu kontrolden geçirilir.
+// Is the backend's answer in the expected format? There are two formats: a summary, or
+// { summary: null, message } for a week without records. It goes through this check so that
+// an unexpected answer does not break the page but is shown as an error.
 export function isSummaryResponse(data) {
   if (data === null || typeof data !== 'object') return false
   if (data.summary === null) return typeof data.message === 'string'

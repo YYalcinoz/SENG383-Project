@@ -58,7 +58,7 @@ describe('addDays', () => {
 });
 
 describe('today', () => {
-  // Yerel saatle Pazartesi 01:30; UTC'ye göre Türkiye'de bu hâlâ Pazar olurdu
+  // Monday 01:30 local time; by UTC it would still be Sunday in Turkey
   test('uses the local date of the server', () => {
     expect(today(new Date(2026, 10, 9, 1, 30))).toBe('2026-11-09');
   });

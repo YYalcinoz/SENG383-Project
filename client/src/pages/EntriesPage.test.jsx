@@ -36,12 +36,12 @@ const SORTING = entry(1, 'Sorting and matching', '2026-11-10', 'evaluation', 'co
 const READING = entry(2, 'Reading aloud', '2026-11-20', 'observation', 'language', 'Mehmet Demir')
 const FEELINGS = entry(3, 'Naming feelings', '2026-11-20', 'session-note', 'social-emotional', 'Burak Öztürk')
 
-// Burak olarak bakıldığında kendi girişleri isOwn: true döner
+// Seen as Burak, his own entries come back with isOwn: true
 const own = (e) => ({ ...e, isOwn: true })
 const BURAKS_VIEW = [own(SORTING), READING, own(FEELINGS)]
 
-// Sahte backend. Her anahtar bir isteğe karşılık gelir; beklenmeyen bir istek 599 döner,
-// böylece test sessizce geçemez. Girişler bilerek karışık sırayla verilir.
+// A fake backend. Each key matches one request; an unexpected request returns 599,
+// so a test cannot pass silently. The entries are given in a mixed order on purpose.
 function mockApi({ role = 'parent', children = [ZEYNEP], routes = {} } = {}) {
   const all = {
     'GET /api/auth/me': () => jsonResponse({ user: { id: 1, name: 'Test User', role } }),
@@ -59,7 +59,7 @@ const requests = (fetchSpy) => fetchSpy.mock.calls.map(([url, options]) => `${op
 const sent = (fetchSpy, method) =>
   fetchSpy.mock.calls.filter(([, options]) => options?.method === method).map(([url, options]) => [url, JSON.parse(options.body)])
 
-// Testte geçerli adresi gösterir
+// Shows the current address in the test
 function LocationProbe() {
   const { pathname, search } = useLocation()
   return <span data-testid="location">{pathname + search}</span>
@@ -98,8 +98,8 @@ const editButton = (title) => screen.getByRole('button', { name: `Edit ${title}`
 const addForm = () => screen.getByRole('form', { name: 'Add an entry' })
 const editForm = (title) => screen.getByRole('form', { name: `Edit ${title}` })
 
-// Bir formu doldurur; boş bırakılan bir değer o alanı değiştirmez.
-// Tarih alanı jsdom'da yazılarak doldurulamadığı için change olayıyla doldurulur.
+// Fills a form; a value left empty does not change that field.
+// The date field is filled with a change event, because jsdom cannot type into it.
 async function fillForm(user, form, values = {}) {
   const { entryDate, entryType, developmentArea, title, observationText } = {
     entryDate: '2026-11-19',
@@ -117,7 +117,7 @@ async function fillForm(user, form, values = {}) {
   if (observationText) await user.type(field('Text'), observationText)
 }
 
-// Cevabı biz istediğimiz anda bırakmak için: release() çağrılana kadar istek bekler
+// To let the answer go exactly when we want: the request waits until release() is called
 function gate(response) {
   let release
   const promise = new Promise((resolve) => {
@@ -142,7 +142,7 @@ afterEach(() => {
 test('the parent sees all entries, the newest first, with type, area, date, author and text', async () => {
   await renderPage()
 
-  // Aynı tarihte sonra kaydedilen (id'si büyük olan) önce
+  // On the same date, the one saved later (the higher id) comes first
   expect(titles()).toEqual(['Naming feelings', 'Reading aloud', 'Sorting and matching'])
 
   const feelings = entryItem('Naming feelings')
@@ -240,7 +240,7 @@ test('a specialist adds an entry: it is sent trimmed, appears in its place and t
       },
     ],
   ])
-  // 19 Kasım, 20 Kasım'daki girişlerle 10 Kasım'daki arasına girer
+  // 19 November goes between the entries of 20 November and the one of 10 November
   expect(titles()).toEqual(['Naming feelings', 'Reading aloud', 'Ball games', 'Sorting and matching'])
   expect(within(addForm()).getByLabelText('Title').value).toBe('')
   expect(within(addForm()).getByLabelText('Entry type').value).toBe('')

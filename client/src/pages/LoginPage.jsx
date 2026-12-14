@@ -16,7 +16,7 @@ export default function LoginPage() {
 
   async function handleSubmit(event) {
     event.preventDefault()
-    if (submitting) return // çift tıklama ikinci bir istek atmasın
+    if (submitting) return // a double click must not send a second request
 
     if (!email.trim() || !password) {
       setError('Email and password are required')
@@ -27,12 +27,12 @@ export default function LoginPage() {
     setSubmitting(true)
     try {
       const user = await login(email.trim(), password)
-      setPassword('') // şifre başarılı olunca da state'te kalmasın
+      setPassword('') // the password must not stay in state after a successful login either
       navigate(afterLoginPath(user, location), { replace: true })
     } catch (err) {
-      // Backend mesajı olduğu gibi gösterilir (ör. "Invalid email or password")
+      // The backend message is shown as it is (e.g. "Invalid email or password")
       setError(err instanceof ApiError ? err.message : 'Something went wrong. Please try again.')
-      setPassword('') // e-posta kalır, şifre temizlenir
+      setPassword('') // the email stays, the password is cleared
       setSubmitting(false)
     }
   }
@@ -40,7 +40,7 @@ export default function LoginPage() {
   return (
     <main className="login-page">
       <h1>Log in</h1>
-      {/* noValidate: boş alan kontrolünü tarayıcı yerine biz yapıyoruz, mesaj hep aynı yerde çıksın */}
+      {/* noValidate: we check for empty fields ourselves, so the message always appears in one place */}
       <form className="login-form" onSubmit={handleSubmit} noValidate>
         <div className="login-field">
           <label htmlFor="login-email">Email</label>

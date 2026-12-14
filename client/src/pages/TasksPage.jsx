@@ -23,18 +23,19 @@ export default function TasksPage() {
 
   const path = `/api/children/${encodeURIComponent(childId)}/tasks`
 
-  // Görev listesi: { path, status: 'ready' | 'error', tasks?, message? }. path, sonucun hangi
-  // çocuğa ait olduğunu tutar; çocuk değişince eski çocuğun görevleri bir an bile gösterilmez.
+  // The task list: { path, status: 'ready' | 'error', tasks?, message? }. path keeps which
+  // child the result belongs to; when the child changes, the old child's tasks are never shown, not even for
+  // a moment.
   const [result, setResult] = useState(null)
   const [form, setForm] = useState(EMPTY_FORM)
   const [formError, setFormError] = useState('')
   const [notice, setNotice] = useState('')
-  // İstek sürerken buton kapalı, ikinci istek atılmaz
+  // While the request runs the button is disabled and no second request is sent
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
     if (!validId) return
-    // Sayfa cevaptan önce kapanırsa ya da çocuk değişirse gelen cevap state'e yazılmaz
+    // If the page closes or the child changes before the answer, the answer is not written to state
     let ignore = false
 
     apiFetch(path)
@@ -59,10 +60,10 @@ export default function TasksPage() {
 
   async function handleAssign(event) {
     event.preventDefault()
-    if (busy) return // çift tıklama ikinci bir istek atmasın
+    if (busy) return // a double click must not send a second request
     setNotice('')
 
-    // Eksik alanlar istek atılmadan gösterilir (FR-M4-02); diğer hatalar backend'den gelir
+    // Missing fields are shown without sending a request (FR-M4-02); other errors come from the backend
     if (!form.title.trim()) return setFormError('Title is required')
     if (!DEVELOPMENT_AREAS.some(({ value }) => value === form.developmentArea)) {
       return setFormError('Choose a development area')
@@ -91,14 +92,14 @@ export default function TasksPage() {
           : prev,
       )
     } catch (err) {
-      // Backend mesajı olduğu gibi gösterilir (ör. "Due date must be a valid date ...")
+      // The backend message is shown as it is (e.g. "Due date must be a valid date ...")
       setFormError(err.message)
     } finally {
       setBusy(false)
     }
   }
 
-  // Önce çocuk, sonra görev listesi hatası gösterilir (geçersiz id'de hiç istek atılmaz)
+  // The child's error comes first, then the task list's (with an invalid id no request is sent at all)
   const pageError =
     childState.status === 'error' ? childState.error : load.status === 'error' ? load.message : null
 
@@ -159,7 +160,7 @@ export default function TasksPage() {
 
       <section aria-labelledby="assign-title">
         <h3 id="assign-title">Assign a task</h3>
-        {/* noValidate: kontrolü tarayıcı yerine biz yapıyoruz, mesaj hep aynı yerde çıksın */}
+        {/* noValidate: we check the fields ourselves, so the message always appears in one place */}
         <form className="task-form card" onSubmit={handleAssign} noValidate>
           <div className="form-field">
             <label htmlFor="task-title">Title</label>

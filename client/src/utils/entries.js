@@ -1,9 +1,9 @@
 import { isValidDate } from './week.js'
 
-// Uzman girişleriyle ilgili ortak yardımcılar (M5). Gelişim alanları görevlerle aynıdır,
-// onlar için utils/tasks.js'teki DEVELOPMENT_AREAS ve areaLabel kullanılır.
+// Shared helpers for specialist entries (M5). The development areas are the same as for tasks,
+// so DEVELOPMENT_AREAS and areaLabel from utils/tasks.js are used for them.
 
-// Backend'deki ENTRY_TYPES ile aynı olmalı (server/src/routes/entries.js)
+// Must match ENTRY_TYPES in the backend (server/src/routes/entries.js)
 export const ENTRY_TYPES = [
   { value: 'observation', label: 'Observation' },
   { value: 'session-note', label: 'Session note' },
@@ -12,15 +12,15 @@ export const ENTRY_TYPES = [
 
 const TYPE_LABELS = Object.fromEntries(ENTRY_TYPES.map(({ value, label }) => [value, label]))
 
-// Bilinmeyen bir değer gelirse olduğu gibi gösterilir
+// An unknown value is shown as it is
 export const entryTypeLabel = (value) => TYPE_LABELS[value] ?? value
 
-// Önce en yeni tarih, aynı tarihte sonra kaydedilen önce: backend'deki
-// ORDER BY entry_date DESC, id DESC ile aynı sıra. YYYY-MM-DD metin olarak doğru sıralanır.
+// The newest date first, and on the same date the one saved later first: the same order as
+// ORDER BY entry_date DESC, id DESC in the backend. YYYY-MM-DD sorts correctly as text.
 export const byEntryDate = (a, b) => b.entryDate.localeCompare(a.entryDate) || b.id - a.id
 
-// Backend'in döndürdüğü bir giriş beklenen biçimde mi? Beklenmeyen bir cevap sayfayı
-// çökertmesin, hata olarak gösterilsin diye liste bu kontrolden geçirilir.
+// Is an entry from the backend in the expected format? The list goes through this check so that
+// an unexpected answer does not break the page but is shown as an error.
 export const isEntry = (entry) =>
   entry !== null &&
   typeof entry === 'object' &&

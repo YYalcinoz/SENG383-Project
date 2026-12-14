@@ -27,19 +27,21 @@ function ChildSpecialists({ childId }) {
   const validId = VALID_CHILD_ID.test(childId)
   const childState = useChild(childId)
 
-  // Specialist listesi: { base, status: 'ready' | 'error', specialists?, message? }.
-  // base, sonucun hangi çocuğa ait olduğunu tutar; id değişince eski liste gösterilmez.
+  // The list of specialists: { base, status: 'ready' | 'error', specialists?, message? }.
+  // base keeps which child the result belongs to; when the id changes, the old list is not shown.
   const [result, setResult] = useState(null)
   const [email, setEmail] = useState('')
   const [specialistType, setSpecialistType] = useState('')
   const [formError, setFormError] = useState('')
-  // Liste üzerindeki işlemlerin sonucu: başarı role="status", hata role="alert" ile okunur
+  // The result of actions on the list: success is read with role="status", an error with role="alert"
   const [notice, setNotice] = useState('')
   const [unlinkError, setUnlinkError] = useState('')
-  // Süren istek: 'link' | 'unlink' | null. Sürerken tüm butonlar kapalı, ikinci istek atılmaz
+  // The running request: 'link' | 'unlink' | null. While it runs all buttons are disabled and no second
+  // request is sent
   const [busy, setBusy] = useState(null)
   const [confirmingId, setConfirmingId] = useState(null)
-  // Onay kapanınca klavye odağı kaybolmasın diye: her uzmanın Unlink butonu ve liste başlığı
+  // So that keyboard focus is not lost when the confirmation closes: each specialist's Unlink button and the
+  // list heading
   const unlinkButtons = useRef(new Map())
   const listHeading = useRef(null)
 
@@ -47,7 +49,7 @@ function ChildSpecialists({ childId }) {
 
   useEffect(() => {
     if (!validId) return
-    // Sayfa cevaptan önce kapanırsa gelen cevap state'e yazılmaz
+    // If the page closes before the answer, the answer is not written to state
     let ignore = false
 
     apiFetch(base)
@@ -68,7 +70,7 @@ function ChildSpecialists({ childId }) {
 
   async function handleLink(event) {
     event.preventDefault()
-    if (busy) return // çift tıklama ikinci bir istek atmasın
+    if (busy) return // a double click must not send a second request
     setNotice('')
     setUnlinkError('')
 
@@ -89,7 +91,7 @@ function ChildSpecialists({ childId }) {
       setSpecialistType('')
       setNotice(`${specialist.name} is now linked as ${specialist.specialistType}.`)
     } catch (err) {
-      // Backend mesajı olduğu gibi gösterilir (ör. "No registered specialist with this email")
+      // The backend message is shown as it is (e.g. "No registered specialist with this email")
       setFormError(err.message)
     } finally {
       setBusy(null)
@@ -107,7 +109,7 @@ function ChildSpecialists({ childId }) {
       setNotice(`${specialist.name} is no longer linked.`)
       removeFromList(specialist.id)
     } catch (err) {
-      // 404: bağlantı zaten kaldırılmış (ör. başka bir sekmede), listeden de çıkar
+      // 404: the link was already removed (e.g. in another tab), so it is removed from the list too
       if (err.status === 404) removeFromList(specialist.id)
       setUnlinkError(err.message)
     } finally {
@@ -124,9 +126,9 @@ function ChildSpecialists({ childId }) {
     returnFocus(id)
   }
 
-  // Onay kapanınca odak sayfanın başına düşmesin: uzman listede duruyorsa onun Unlink
-  // butonuna, kaldırıldıysa listenin başlığına döner. flushSync, buton ekrana gelmeden
-  // odaklanmaya çalışmamak için önce render'ı bitirir.
+  // When the confirmation closes, focus must not fall to the top of the page: it returns to the
+  // specialist's Unlink button if they are still in the list, otherwise to the list heading.
+  // flushSync finishes the render first, so focus is not given before the button is on the screen.
   function returnFocus(id) {
     ;(unlinkButtons.current.get(id) ?? listHeading.current)?.focus()
   }
@@ -137,7 +139,7 @@ function ChildSpecialists({ childId }) {
 
   const load = result?.base === base ? result : { status: 'loading' }
 
-  // Önce çocuk, sonra liste hatası gösterilir (geçersiz id'de liste isteği hiç atılmaz)
+  // The child's error comes first, then the list's (with an invalid id no list request is sent at all)
   const pageError =
     childState.status === 'error' ? childState.error : load.status === 'error' ? load.message : null
 
@@ -193,7 +195,7 @@ function ChildSpecialists({ childId }) {
                     <button type="button" onClick={() => handleUnlink(s)} disabled={Boolean(busy)}>
                       Yes, unlink
                     </button>{' '}
-                    {/* Odak güvenli seçeneğe gelir: yanlışlıkla Enter'a basmak bağlantıyı kaldırmaz */}
+                    {/* Focus goes to the safe choice: pressing Enter by mistake does not remove the link */}
                     <button
                       type="button"
                       onClick={() => cancelUnlink(s.id)}
@@ -225,7 +227,7 @@ function ChildSpecialists({ childId }) {
 
       <section aria-labelledby="link-title">
         <h3 id="link-title">Link a specialist</h3>
-        {/* noValidate: kontrolü tarayıcı yerine biz yapıyoruz, mesaj hep aynı yerde çıksın */}
+        {/* noValidate: we check the fields ourselves, so the message always appears in one place */}
         <form className="link-form" onSubmit={handleLink} noValidate>
           <div className="form-field">
             <label htmlFor="link-email">Specialist email</label>

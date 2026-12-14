@@ -1,4 +1,4 @@
 import { createContext } from 'react'
 
-// Context nesnesi ayrı dosyada: AuthContext.jsx yalnızca bileşen dışa aktarsın (lint kuralı)
+// The context object is in its own file so that AuthContext.jsx exports only components (lint rule)
 export const AuthContext = createContext(null)

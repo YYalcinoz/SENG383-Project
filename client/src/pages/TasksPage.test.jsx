@@ -28,8 +28,8 @@ const READ = task(1, 'Read 10 pages', '2026-11-20', 'todo', 'language', 'Mehmet 
 const BALANCE = task(2, 'Balance exercise', '2026-11-12', 'done', 'motor', 'Ayşe Yılmaz')
 const DRESS = task(3, 'Dress alone', '2026-11-12', 'todo', 'self-care', 'Mehmet Demir')
 
-// Sahte backend. Her anahtar bir isteğe karşılık gelir; beklenmeyen bir istek 599 döner,
-// böylece test sessizce geçemez. Görevler bilerek karışık sırayla verilir.
+// A fake backend. Each key matches one request; an unexpected request returns 599,
+// so a test cannot pass silently. The tasks are given in a mixed order on purpose.
 function mockApi({ role = 'parent', children = [ZEYNEP], routes = {} } = {}) {
   const all = {
     'GET /api/auth/me': () => jsonResponse({ user: { id: 1, name: 'Ayşe Yılmaz', role } }),
@@ -46,7 +46,7 @@ function mockApi({ role = 'parent', children = [ZEYNEP], routes = {} } = {}) {
 const requests = (fetchSpy) => fetchSpy.mock.calls.map(([url, options]) => `${options?.method ?? 'GET'} ${url}`)
 const posts = (fetchSpy) => fetchSpy.mock.calls.filter(([, options]) => options?.method === 'POST')
 
-// Testte geçerli adresi gösterir
+// Shows the current address in the test
 function LocationProbe() {
   const { pathname, search } = useLocation()
   return <span data-testid="location">{pathname + search}</span>
@@ -80,8 +80,8 @@ const titles = () =>
     .getAllByRole('listitem')
     .map((li) => li.querySelector('.task-title').textContent)
 
-// Formu doldurur; boş bırakılan bir değer o alanı doldurmaz.
-// Tarih alanı jsdom'da yazılarak doldurulamadığı için change olayıyla doldurulur.
+// Fills the form; a value left empty does not fill that field.
+// The date field is filled with a change event, because jsdom cannot type into it.
 async function fillForm(user, values = {}) {
   const { title, description, developmentArea, dueDate } = {
     title: 'Draw a house',
@@ -98,7 +98,7 @@ async function fillForm(user, values = {}) {
 
 const assignButton = () => screen.getByRole('button', { name: /^(Assign task|Assigning…)$/ })
 
-// Cevabı biz istediğimiz anda bırakmak için: release() çağrılana kadar istek bekler
+// To let the answer go exactly when we want: the request waits until release() is called
 function gate(response) {
   let release
   const promise = new Promise((resolve) => {
@@ -163,8 +163,8 @@ test.each([
   const user = userEvent.setup()
   await renderPage(path, { role })
 
-  // Adrese bakmak yetmez: yanlış bir bağlantıya tıklayan kullanıcıyı ProtectedRoute zaten kendi
-  // ana sayfasına yönlendirir. Bu yüzden bağlantının kendisi de kontrol edilir.
+  // Checking the address is not enough: ProtectedRoute already sends a user who clicks a wrong
+  // link to their own home page. So the link itself is checked too.
   const link = screen.getByRole('link', { name: 'Back to home' })
   expect(link.getAttribute('href')).toBe(home)
 
@@ -179,7 +179,7 @@ const ALI = { id: 5, name: 'Ali Şahin' }
 const ALI_TASK = task(7, 'Ali task', '2026-11-30', 'todo', 'cognitive', 'Fatma Şahin')
 const ALI_API = '/api/children/5/tasks'
 
-// Testin sayfayı başka bir çocuğa yönlendirebilmesi için router'ın navigate fonksiyonu
+// The router's navigate function, so the test can send the page to another child
 function renderWithNavigation(api) {
   setToken('good')
   const router = {}
@@ -230,7 +230,7 @@ test('a late answer for the previous child is ignored and does not replace the n
   act(() => router.navigate('/parent/children/5/tasks'))
   expect(await screen.findByText('Ali task')).toBeTruthy()
 
-  // Zeynep'in görevleri geç gelir; Ali'nin listesi olduğu gibi kalmalı
+  // Zeynep's tasks arrive late; Ali's list must stay as it is
   await act(async () => first.release())
 
   expect(titles()).toEqual(['Ali task'])
@@ -294,7 +294,7 @@ test('assigns a task: sends the trimmed values, shows the new task in order and 
     developmentArea: 'cognitive',
     dueDate: '2026-11-15',
   })
-  // Liste yeniden yüklenmez: yeni görev cevaptan eklenir
+  // The list is not loaded again: the new task is added from the answer
   expect(requests(fetchSpy).filter((r) => r === `GET ${API}`)).toHaveLength(1)
 })
 
@@ -354,7 +354,7 @@ test('a second submit while the first request is running is ignored, even withou
   await fillForm(user)
   const form = assignButton().closest('form')
 
-  // Enter tuşu ya da başka bir yol formu tekrar gönderebilir; düğmenin kapalı olması yetmez
+  // The Enter key or another way could send the form again; a disabled button is not enough
   fireEvent.submit(form)
   fireEvent.submit(form)
 

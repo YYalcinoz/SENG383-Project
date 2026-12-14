@@ -22,9 +22,9 @@ export default function SummaryPage() {
   const home = ROLE_HOME[user.role]
   const childBase = `${home}/children/${encodeURIComponent(childId)}`
 
-  // Hafta tarayıcıda hesaplanır ve istekte her zaman gönderilir: boş bir haftanın ya da bir
-  // hatanın cevabında weekStart yoktur, ama hafta başlığı ve butonlar her durumda görünmeli.
-  // Adresteki hafta geçersizse yok sayılır ve bu hafta gösterilir.
+  // The week is worked out in the browser and always sent with the request: the answer for an
+  // empty week or an error has no weekStart, but the week heading and buttons must always show.
+  // If the week in the address is invalid, it is ignored and this week is shown.
   const weekParam = searchParams.get('week')
   const todayDate = today()
   const weekStart = weekStartOf(isValidDate(weekParam) ? weekParam : todayDate)
@@ -33,21 +33,23 @@ export default function SummaryPage() {
   const base = `/api/children/${encodeURIComponent(childId)}/summary`
   const path = `${base}/weekly?weekStart=${weekStart}`
 
-  // Özet: { path, status: 'ready' | 'error', data?, message? }. path, sonucun hangi çocuğa
-  // ve haftaya ait olduğunu tutar; hafta değişince eski haftanın özeti bir an bile görünmez.
+  // The summary: { path, status: 'ready' | 'error', data?, message? }. path keeps which child
+  // and week the result belongs to; when the week changes, the old week's summary is never shown, not even
+  // for a moment.
   const [result, setResult] = useState(null)
-  // "Try again" bu sayıyı artırır, aynı adres için istek yeniden atılır
+  // "Try again" increases this number, so the request for the same address is sent again
   const [attempt, setAttempt] = useState(0)
-  // Puanlamanın durumu hangi adrese (çocuk ve hafta) ait olduğunu da tutar: tarayıcının
-  // Geri/İleri tuşuyla başka bir haftaya ya da çocuğa geçilince "Thanks" mesajı oraya taşınmaz
+  // The rating state also keeps which address (child and week) it belongs to: when the browser's
+  // Back/Forward moves to another week or child, the "Thanks" message does not move there
   const [feedbackState, setFeedback] = useState({ path, busy: false, notice: '', error: '' })
   const feedback = feedbackState.path === path ? feedbackState : { busy: false, notice: '', error: '' }
-  // Hafta butonlarından biriyle geçilince odak hafta başlığına taşınır (schedule sayfasındaki
-  // gibi); "This week" bu haftaya gelince kapanır ve odak aksi halde sayfanın başına düşerdi
+  // When one of the week buttons is used, focus moves to the week heading (as on the schedule
+  // page); "This week" is disabled once this week is shown, and focus would otherwise fall to the top of the
+  // page
   const weekHeading = useRef(null)
   const focusWeekHeading = useRef(false)
-  // Şu an gösterilen haftanın adresi; puanlama cevabı geldiğinde kullanıcı hâlâ aynı
-  // haftada mı diye bakmak için (render sırasında değil, effect'te güncellenir)
+  // The address of the week shown now, to check when a rating answer arrives whether the user is
+  // still on the same week (updated in an effect, not during render)
   const shownPath = useRef(path)
   useEffect(() => {
     shownPath.current = path
@@ -55,7 +57,7 @@ export default function SummaryPage() {
 
   useEffect(() => {
     if (!validId) return
-    // Sayfa cevaptan önce kapanırsa ya da hafta değişirse gelen cevap state'e yazılmaz
+    // If the page closes or the week changes before the answer, the answer is not written to state
     let ignore = false
 
     apiFetch(path)
@@ -91,20 +93,20 @@ export default function SummaryPage() {
   }
 
   async function rate(rating) {
-    if (feedback.busy) return // çift tıklama ikinci bir istek atmasın
-    // İstek sürerken başka bir haftaya geçilirse cevap o haftanın mesajı gibi gösterilmez:
-    // puan doğru haftaya kaydedilir, ama "Thanks" yeni haftanın altında yanıltıcı olurdu
+    if (feedback.busy) return // a double click must not send a second request
+    // If the user moves to another week while the request runs, the answer is not shown as that
+    // week's message: the rating is saved for the right week, but "Thanks" would mislead under the new week
     const ratedPath = path
     const stillShown = () => shownPath.current === ratedPath
-    // Kullanıcı başka yerdeyken cevap gelirse sadece "busy" kapanır: o haftaya dönünce butonlar
-    // kullanılabilir olur, mesaj ise gösterilmez
+    // If the answer arrives while the user is elsewhere, only "busy" is turned off: back on that week
+    // the buttons can be used, but the message is not shown
     const notShownAnyMore = () => setFeedback((prev) => (prev.path === ratedPath ? { ...prev, busy: false } : prev))
     setFeedback({ path: ratedPath, busy: true, notice: '', error: '' })
     try {
       const data = await apiFetch(`${base}/feedback`, { method: 'POST', body: { weekStart, rating } })
       if (!stillShown()) return notShownAnyMore()
       if (data?.feedback?.rating !== rating) throw new Error('Unexpected response from the server')
-      // Seçili buton güncellenir; sonuç başka bir haftaya aitse dokunulmaz
+      // The selected button is updated; nothing changes if the result belongs to another week
       setResult((prev) =>
         prev?.path === path && prev.status === 'ready' && prev.data.summary
           ? { ...prev, data: { ...prev.data, summary: { ...prev.data.summary, myRating: rating } } }
@@ -113,13 +115,14 @@ export default function SummaryPage() {
       setFeedback({ path: ratedPath, busy: false, notice: 'Thanks for your feedback', error: '' })
     } catch (err) {
       if (!stillShown()) return notShownAnyMore()
-      // Eski seçim korunur; backend mesajı olduğu gibi gösterilir
+      // The earlier choice is kept; the backend message is shown as it is
       setFeedback({ path: ratedPath, busy: false, notice: '', error: err.message })
     }
   }
 
-  // Çocuk bulunamazsa tam sayfa hata; özetin hataları ise hafta bölümünde gösterilir, böylece
-  // hafta butonları çalışmaya devam eder (ör. AI bu hafta kullanılamıyorsa başka bir hafta)
+  // If the child is not found, the whole page is an error; the summary's errors are shown in the week
+  // section instead, so the week buttons keep working (e.g. another week when the AI is unavailable this
+  // week)
   if (childState.status === 'error') {
     return (
       <main className="summary-page">
@@ -152,7 +155,7 @@ export default function SummaryPage() {
             <button type="button" onClick={() => changeWeek({ week: addDays(weekStart, -7) })}>
               ‹ Previous week
             </button>
-            {/* Bu haftadayken kapalı: düğmeler yer değiştirmesin diye gizlenmez */}
+            {/* Disabled while on this week: not hidden, so the buttons do not move */}
             <button type="button" onClick={() => changeWeek({})} disabled={showingThisWeek}>
               This week
             </button>
@@ -179,7 +182,7 @@ export default function SummaryPage() {
           </div>
         )}
 
-        {/* FR-M8-09: kayıt olmayan bir hafta hata değildir, mesaj olarak gösterilir */}
+        {/* FR-M8-09: a week without records is not an error; it is shown as a message */}
         {load.status === 'ready' && !summary && <p className="summary-empty">{load.data.message}</p>}
 
         {summary && (
@@ -187,12 +190,12 @@ export default function SummaryPage() {
             <article className="summary" aria-labelledby="summary-title">
               <div className="summary-heading">
                 <h4 id="summary-title">Summary of the week</h4>
-                {/* FR-M8-05: görünür bir etiket; renk tek başına anlam taşımaz */}
+                {/* FR-M8-05: a visible label; colour alone carries no meaning */}
                 <span className="ai-label">AI-generated</span>
               </div>
-              {/* Düz metin: React kaçırır, AI'ın cevabı asla HTML olarak yorumlanmaz */}
+              {/* Plain text: React escapes it, so the AI's answer is never read as HTML */}
               <p className="summary-text">{summary.text}</p>
-              {/* HLX-119: özet saklanır ve kayıtlar değişmedikçe aynı kalır, bu yüzden ne zaman yazıldığı gösterilir */}
+              {/* HLX-119: the summary is stored until the records change, so the time it was written is shown */}
               <p className="summary-generated">Written on {formatGeneratedAt(summary.generatedAt)}</p>
               <p className="summary-note">
                 Written by an AI from the records listed below. It can be wrong and is not a diagnosis; check the
@@ -221,7 +224,7 @@ export default function SummaryPage() {
                   <button
                     key={value}
                     type="button"
-                    // FR-M8-06: seçili puan aria-pressed ile de belirtilir
+                    // FR-M8-06: the selected rating is also marked with aria-pressed
                     aria-pressed={summary.myRating === value}
                     className={summary.myRating === value ? 'feedback-button selected' : 'feedback-button'}
                     onClick={() => rate(value)}

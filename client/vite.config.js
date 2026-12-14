@@ -22,7 +22,7 @@ export default defineConfig({
       include: ['src/**/*.{js,jsx}'],
       exclude: ['src/**/*.test.{js,jsx}', 'src/testUtils.js', 'src/main.jsx'],
       reporter: ['text-summary', 'html', 'json-summary'],
-      // NFR-05: branch coverage en az %60 (v1.0 hedefi). Altına düşerse CI kırmızı olur.
+      // NFR-05: branch coverage at least 60% (the v1.0 goal). Below it, CI turns red.
       thresholds: { branches: 60 },
     },
   },

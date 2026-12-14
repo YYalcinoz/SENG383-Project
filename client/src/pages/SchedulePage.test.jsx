@@ -32,12 +32,12 @@ const DENTIST = event(4, 'Dentist', '2026-11-27', '11:00', null, 'health')
 // event already in the week, React would warn about two children with the same key.
 const ADDED = event(5, 'Swim', '2026-11-18', '16:00', null, 'sports')
 
-// Bir haftanın cevabı; etkinlikler bilerek karışık sırayla verilir
+// One week's answer; the events are given in a mixed order on purpose
 const week = (weekStart, events = []) => () =>
   jsonResponse({ weekStart, weekEnd: addDays(weekStart, 6), events })
 
-// Sahte backend. Her anahtar bir isteğe karşılık gelir; beklenmeyen bir istek 599 döner,
-// böylece test sessizce geçemez.
+// A fake backend. Each key matches one request; an unexpected request returns 599,
+// so a test cannot pass silently.
 function mockApi({ role = 'parent', children = [ZEYNEP], routes = {} } = {}) {
   const all = {
     'GET /api/auth/me': () => jsonResponse({ user: { id: 1, name: 'Ayşe Yılmaz', role } }),
@@ -54,7 +54,7 @@ function mockApi({ role = 'parent', children = [ZEYNEP], routes = {} } = {}) {
 
 const requests = (fetchSpy) => fetchSpy.mock.calls.map(([url, options]) => `${options?.method ?? 'GET'} ${url}`)
 
-// Testte geçerli adresi (yol + ?week=) gösterir
+// Shows the current address (path + ?week=) in the test
 function LocationProbe() {
   const { pathname, search } = useLocation()
   return <span data-testid="location">{pathname + search}</span>
@@ -89,8 +89,8 @@ const eventsOf = (label) =>
     .queryAllByRole('listitem')
     .map((li) => li.querySelector('.event-title').textContent)
 
-// Formu doldurur; boş bırakılan bir değer o alanı doldurmaz.
-// Tarih ve saat alanları jsdom'da yazılarak doldurulamadığı için change olayıyla doldurulur.
+// Fills the form; a value left empty does not fill that field.
+// The date and time fields are filled with a change event, because jsdom cannot type into them.
 async function fillForm(user, values = {}) {
   const { title, eventDate, startTime, endTime, eventType } = {
     title: 'Swim',
@@ -109,7 +109,7 @@ async function fillForm(user, values = {}) {
 
 const addButton = () => screen.getByRole('button', { name: /^(Add event|Adding…)$/ })
 
-// Cevabı biz istediğimiz anda bırakmak için: release() çağrılana kadar istek bekler
+// To let the answer go exactly when we want: the request waits until release() is called
 function gate(response) {
   let release
   const promise = new Promise((resolve) => {
@@ -143,7 +143,7 @@ test("shows the child and the week's events by day, ordered by time, with time a
   expect(trip.textContent).toContain('09:00–15:00')
   expect(swim.textContent).toContain('16:00–17:00')
   expect(swim.textContent).toContain('sports')
-  // Bitiş saati yoksa sadece başlangıç saati gösterilir
+  // Without an end time, only the start time is shown
   expect(within(dayItem('Mon 16 Nov')).getByRole('listitem').textContent).toContain('10:00')
   expect(within(dayItem('Mon 16 Nov')).getByRole('listitem').textContent).not.toContain('–')
   expect(within(dayItem('Tue 17 Nov')).getByText('No events')).toBeTruthy()
@@ -243,7 +243,7 @@ test('adds an event in the shown week: sends the trimmed title and adds it to it
     eventType: 'other',
   })
   expect(eventsOf('Tue 17 Nov')).toEqual(['Piano lesson'])
-  // Form temizlenir, aynı hafta yeniden istenmez ve adres değişmez
+  // The form is cleared, the same week is not requested again and the address does not change
   expect(screen.getByLabelText('Title').value).toBe('')
   expect(screen.getByLabelText('Event type').value).toBe('')
   expect(requests(fetchSpy).filter((r) => r.startsWith(`GET ${API}`))).toHaveLength(1)
@@ -445,7 +445,7 @@ test.each([
 
 // --- Today and the This week button (HLX-77) ---
 
-// Bugünü sabitler: sadece Date sahte, zamanlayıcılar gerçek kalır (userEvent ve findBy… için)
+// Fixes today: only Date is fake, timers stay real (for userEvent and findBy…)
 const setToday = (year, month, day) => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date(year, month - 1, day, 10, 0))
@@ -462,7 +462,7 @@ test('highlights today in the current week, with a visible label and aria-curren
   expect(dayItem('Wed 18 Nov').getAttribute('aria-current')).toBe('date')
   expect(within(dayItem('Wed 18 Nov')).getByText('Today')).toBeTruthy()
   expect(screen.getAllByText('Today')).toHaveLength(1)
-  // Etiket başlığın dışında: günün adı değişmez
+  // The label is outside the heading: the day's name does not change
   expect(within(dayItem('Wed 18 Nov')).getByRole('heading').textContent).toBe('Wed 18 Nov')
 })
 
@@ -499,7 +499,7 @@ test('This week goes back to the current week and removes the week from the addr
 
   await findWeek('16 Nov 2026 – 22 Nov 2026')
   expect(currentAddress()).toBe(PAGE)
-  // Parametre yok: hangi haftanın "bu hafta" olduğuna sunucu karar verir
+  // No parameter: the server decides which week is "this week"
   expect(requests(fetchSpy).at(-1)).toBe(`GET ${API}`)
   expect(screen.getByRole('button', { name: 'This week' }).disabled).toBe(true)
   expect(highlightedDays()).toEqual(['Wed 18 Nov'])
@@ -529,7 +529,7 @@ test('This week clears an earlier success message', async () => {
 
 // --- Keyboard focus after changing the week (HLX-77, #51 review) ---
 
-// Butona klavyeyle basılır: odak butona konur, Enter gönderilir
+// The button is pressed with the keyboard: focus is put on the button and Enter is sent
 async function pressWithKeyboard(user, name) {
   screen.getByRole('button', { name }).focus()
   await user.keyboard('{Enter}')
