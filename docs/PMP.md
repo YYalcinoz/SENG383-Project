@@ -212,7 +212,7 @@ We reviewed how the team used Jira over eight one-week sprints using the board, 
 - **One-week sprints that follow the course weeks.** Every sprint had a goal and ended with a deliverable of the course (a PMP section, a release or an evaluation), and we included board screenshots in the progress reviews.
 - **Review findings became tasks.** The code review at the end of Sprint 6 produced small, separate tasks in Sprints 7 and 8 (for example HLX-112 … HLX-117), each with its own pull request, so every finding can be followed from the review to the fix.
 - **Reacting to delays.** In Sprint 6 the project manager took over HLX-94 and HLX-95 and recorded the change in Jira. After the late delivery in Sprint 7, we agreed to set priorities, open draft pull requests by midweek and report delays by Wednesday. By the last day of Sprint 8, we had completed every task except this retrospective.
-- **Reviews before merging.** Every pull request was reviewed by a teammate before it was merged. In Sprint 8 the reviews found several problems before they reached `main`: a test that did not check the backend, a test that could not see whether a stored summary was used, and a way that a draft could reach another child's page.
+- **Reviews before merging.** Every pull request was reviewed by a teammate before it was merged. In Sprint 8 the reviews found several problems before they reached `main`: a test that did not check the backend, a test that could not see whether a stored summary was used, and a message that appeared on another child's page.
 
 **What we would do differently:**
 
