@@ -197,5 +197,28 @@ All eight modules are complete. Every Must and Should requirement is implemented
 
 ## PMP-6. Retrospective
 
-- What worked well in using Jira:
-- What we would do differently:
+We reviewed how the team used Jira over eight one-week sprints using the board, the Jira export and the pull requests. Of the 102 tasks in Sprints 1–8, 100 belonged to epics and two had no epic. The counts in PMP-2 cover only the first seven sprints.
+
+**Jira board screenshot:**
+
+![Jira board at the end of Sprint 8](img/sprint8-board.png)
+
+*Board at the end of Sprint 8 (13 Dec 2026): 16 of 17 tasks done. Only this PMP section (HLX-111) was still in progress when the screenshot was taken.*
+
+**What worked well in using Jira:**
+
+- **One task, one branch, one pull request.** Every branch and pull request starts with its task's key (for example `HLX-114-turkish-order`), so Jira's Development panel shows the pull request and its checks on the task, and the "In Review" column matched the open pull requests.
+- **Epics as work packages.** Each module and each document is an epic with one owner. It was always clear who answers for a module, and we could count the tasks for the PMP-2 table directly in Jira.
+- **One-week sprints that follow the course weeks.** Every sprint had a goal and ended with a deliverable of the course (a PMP section, a release or an evaluation), and we included board screenshots in the progress reviews.
+- **Review findings became tasks.** The code review at the end of Sprint 6 produced small, separate tasks in Sprints 7 and 8 (for example HLX-112 … HLX-117), each with its own pull request, so every finding can be followed from the review to the fix.
+- **Reacting to delays.** In Sprint 6 the project manager took over HLX-94 and HLX-95 and recorded the change in Jira. After the late delivery in Sprint 7, we agreed to set priorities, open draft pull requests by midweek and report delays by Wednesday. By the last day of Sprint 8, we had completed every task except this retrospective.
+- **Reviews before merging.** Every pull request was reviewed by a teammate before it was merged. In Sprint 8 the reviews found several problems before they reached `main`: a test that did not check the backend, a test that could not see whether a stored summary was used, and a message that appeared on another child's page.
+
+**What we would do differently:**
+
+- **Write the description when the task is created.** 62 of the 100 tasks in the epics have no description. What a task had to do was then often only in the chat or in the pull request. The tasks that did have acceptance criteria (most of the M3, M5 and M8 tasks, for example) were easier to review, because the review could check each point. A description with the expected result ("done when …") on every task would have helped the reviews and the PMP.
+- **Use "In Progress" every time.** The column was used only sometimes; many tasks went from "To Do" straight to "In Review" when the pull request was opened, so the board did not always show what was being worked on. Moving every task when the work starts would show this, and would keep two people from working on the same thing: in Sprint 8 the same flaky test was fixed in two pull requests at the same time.
+- **Record a problem in Jira before fixing it.** A problem found during other work (like that flaky test) should first get a task or a comment, so that the others see it.
+- **Use priorities and estimates from the start.** 97 of the 100 tasks in the epics have the priority Medium, and no task has an estimate, so the board could not show which tasks mattered most or how big a sprint was. The boards in PMP-3 to PMP-5 showed 19 tasks in Sprint 3, eight in Sprint 5 and 17 in Sprint 7. Rough estimates (such as small, medium and large) would have shown earlier that a sprint was too full.
+- **An epic for work across the whole project.** The test environment (HLX-115) and the dependency updates (HLX-117) belong to no module, so they have no epic. An epic for maintenance and quality from the start would have kept them together.
+- **Be careful with keys in pull requests and commits.** In Sprint 7 a pull request mentioned HLX-104 in its description. When it was merged, Jira moved HLX-104 to Done even though the work was still open. A pull request and its commits now name only their own key.
