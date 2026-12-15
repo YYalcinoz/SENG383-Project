@@ -47,9 +47,9 @@ test.each(['2026-02-30', '2026-13-01', '2026-11-6', 'abc', '', null, undefined, 
   },
 )
 
-// Testler normalde UTC'de çalışır, bu yüzden formatDay / formatDate'teki timeZone: 'UTC'
-// kaldırılsa da fark edilmezdi. Burada saat dilimi UTC'nin gerisinde olan bir yere alınır:
-// orada '2026-11-16T00:00:00Z' hâlâ 15 Kasım'dır.
+// Tests normally run in UTC, so removing timeZone: 'UTC' from formatDay / formatDate would
+// go unnoticed. Here the time zone is set to a place behind UTC: there
+// '2026-11-16T00:00:00Z' is still 15 November.
 describe('in a time zone behind UTC (America/Los_Angeles)', () => {
   const originalTimeZone = process.env.TZ
 
@@ -63,12 +63,12 @@ describe('in a time zone behind UTC (America/Los_Angeles)', () => {
   })
 
   test("today() gives the user's local date, not the UTC date", () => {
-    // UTC'de 17 Kasım 05:00; Los Angeles'ta hâlâ 16 Kasım akşamı
+    // 17 November 05:00 in UTC; still the evening of 16 November in Los Angeles
     expect(today(new Date('2026-11-17T05:00:00Z'))).toBe('2026-11-16')
   })
 
   test('the time zone change really took effect', () => {
-    // Bu kontrol olmadan, saat dilimi değişmeseydi aşağıdaki testler bir şey kanıtlamazdı
+    // Without this check, if the time zone had not changed, the tests below would prove nothing
     expect(new Date('2026-11-16T00:00:00Z').getDate()).toBe(15)
   })
 

@@ -8,7 +8,7 @@ import { AuthProvider } from '../auth/AuthContext.jsx'
 import { jsonResponse } from '../testUtils.js'
 
 const PAGE = '/child/tasks'
-// Çocuğun kendi id'si 3; sayfa başka bir id'yle hiç istek atmamalı
+// The child's own id is 3; the page must never send a request with another id
 const API = '/api/children/3/tasks'
 
 const task = (id, title, dueDate, status, developmentArea, assignerName, description = '') => ({
@@ -27,8 +27,8 @@ const READ = task(1, 'Read 10 pages', '2026-11-20', 'todo', 'language', 'Mehmet 
 const BALANCE = task(2, 'Balance exercise', '2026-11-12', 'done', 'motor', 'Ayşe Yılmaz')
 const DRESS = task(3, 'Dress alone', '2026-11-12', 'todo', 'self-care', 'Mehmet Demir')
 
-// Sahte backend; beklenmeyen bir istek 599 döner, böylece test sessizce geçemez.
-// Görevler bilerek karışık sırayla verilir.
+// A fake backend; an unexpected request returns 599, so a test cannot pass silently.
+// The tasks are given in a mixed order on purpose.
 function mockApi({ role = 'child', routes = {} } = {}) {
   const all = {
     'GET /api/auth/me': () => jsonResponse({ user: { id: 3, name: 'Zeynep Yılmaz', role } }),
@@ -74,7 +74,7 @@ const titles = () => items().map((li) => li.querySelector('.task-title').textCon
 const itemOf = (title) => items().find((li) => li.querySelector('.task-title').textContent === title)
 const doneButton = (title) => within(itemOf(title)).queryByRole('button', { name: /^(Mark as done|Saving…)$/ })
 
-// Cevabı biz istediğimiz anda bırakmak için: release() çağrılana kadar istek bekler
+// To let the answer go exactly when we want: the request waits until release() is called
 function gate(response) {
   let release
   const promise = new Promise((resolve) => {
@@ -170,8 +170,8 @@ test('the My tasks item on the child home page opens this page', async () => {
 test('the Back to home link points to the child home page', async () => {
   await renderPage()
 
-  // Adrese bakmak yetmez: yanlış bir bağlantıya tıklayan kullanıcıyı ProtectedRoute zaten kendi
-  // ana sayfasına yönlendirir. Bu yüzden bağlantının kendisi de kontrol edilir.
+  // Checking the address is not enough: ProtectedRoute already sends a user who clicks a wrong
+  // link to their own home page. So the link itself is checked too.
   expect(screen.getByRole('link', { name: 'Back to home' }).getAttribute('href')).toBe('/child')
 })
 
@@ -202,14 +202,14 @@ test('marks a task as done: sends PATCH without a body, shows it as done and kee
   expect((await screen.findByRole('status')).textContent).toBe('Marked as done: Read 10 pages')
   expect(itemOf('Read 10 pages').textContent).toContain('Done')
   expect(doneButton('Read 10 pages')).toBeNull()
-  // Diğer görevler değişmez
+  // The other tasks do not change
   expect(doneButton('Dress alone')).toBeTruthy()
   expect(titles()).toEqual(['Balance exercise', 'Dress alone', 'Read 10 pages'])
 
   const patch = fetchSpy.mock.calls.find(([, options]) => options?.method === 'PATCH')
   expect(patch[0]).toBe(`${API}/1/done`)
   expect(patch[1].body).toBeUndefined()
-  // Liste yeniden yüklenmez
+  // The list is not loaded again
   expect(requests(fetchSpy).filter((r) => r === `GET ${API}`)).toHaveLength(1)
 })
 
@@ -318,7 +318,7 @@ test('several tasks can be saving at the same time and each one is released when
 
   await act(async () => dress.release())
   expect(doneButton('Dress alone')).toBeNull()
-  // Okuma görevinin isteği hâlâ sürüyor, düğmesi kapalı kalmalı
+  // The reading task's request is still running, so its button must stay disabled
   expect(doneButton('Read 10 pages').disabled).toBe(true)
 
   await act(async () => read.release())
@@ -330,7 +330,7 @@ test('two clicks in the same instant send only one request', async () => {
   const { fetchSpy } = await renderPage({ routes: { [`PATCH ${API}/1/done`]: slow.handler } })
   const button = doneButton('Read 10 pages')
 
-  // İki tıklama da React düğmeyi "kapalı" olarak yeniden çizmeden önce gelir
+  // Both clicks arrive before React renders the button again as disabled
   act(() => {
     button.click()
     button.click()

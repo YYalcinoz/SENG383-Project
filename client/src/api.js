@@ -1,14 +1,14 @@
-// Tüm backend istekleri bu dosyadan geçer. Yol her zaman göreli yazılır (/api/...):
-// Vite proxy'si isteği backend'e iletir, backend'de CORS yoktur.
+// Every backend request goes through this file. The path is always relative (/api/...):
+// the Vite proxy forwards the request to the backend, and the backend has no CORS.
 
 const TOKEN_KEY = 'helix.token'
 
-// Token yalnızca localStorage'da ve yalnızca bu tek anahtarda tutulur
+// The token is kept only in localStorage, and only under this one key
 export const getToken = () => localStorage.getItem(TOKEN_KEY)
 export const setToken = (token) => localStorage.setItem(TOKEN_KEY, token)
 export const clearToken = () => localStorage.removeItem(TOKEN_KEY)
 
-// Hata mesajını ve HTTP status'unu taşır (status 0 = sunucuya hiç ulaşılamadı)
+// Carries the error message and the HTTP status (status 0 = the server could not be reached at all)
 export class ApiError extends Error {
   constructor(message, status) {
     super(message)
@@ -19,7 +19,7 @@ export class ApiError extends Error {
 
 let unauthorizedHandler = null
 
-// AuthContext "oturum bitti" haberini almak için kendini buraya kaydeder
+// AuthContext registers itself here to hear that the session has ended
 export function setUnauthorizedHandler(handler) {
   unauthorizedHandler = handler
 }

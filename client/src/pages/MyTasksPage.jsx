@@ -5,7 +5,7 @@ import { useAuth } from '../auth/useAuth.js'
 import Loading from '../components/Loading.jsx'
 import { areaLabel, byDueDate, isTask, statusLabel } from '../utils/tasks.js'
 import { formatDate } from '../utils/week.js'
-// Görev listesi ve düğme stilleri parent/specialist görev sayfasıyla ortaktır
+// The task list and button styles are shared with the parent and specialist tasks page
 import './TasksPage.css'
 
 // FR-M4-04, FR-M4-05, FR-M1-07: the child sees their own tasks and marks them as done. The
@@ -16,19 +16,19 @@ export default function MyTasksPage() {
   const { user } = useAuth()
   const path = `/api/children/${encodeURIComponent(user.id)}/tasks`
 
-  // Görev listesi: { path, status: 'ready' | 'error', tasks?, message? }. path, sonucun hangi
-  // çocuğa ait olduğunu tutar.
+  // The task list: { path, status: 'ready' | 'error', tasks?, message? }. path keeps which
+  // child the result belongs to.
   const [result, setResult] = useState(null)
-  // Kaydı süren görevlerin id'leri: o görevin düğmesi kapalı, ikinci istek atılmaz
+  // The ids of tasks whose save is running: that task's button is disabled and no second request is sent
   const [saving, setSaving] = useState([])
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
-  // Hangi görevlerin isteği sürüyor: state sonraki çizime kadar eski kalır, bu yüzden aynı
-  // anda gelen ikinci çağrıyı yakalamak için ref kullanılır
+  // Which tasks have a request running: state stays old until the next render, so a ref is
+  // used to catch a second call that arrives at the same moment
   const inFlight = useRef(new Set())
 
   useEffect(() => {
-    // Sayfa cevaptan önce kapanırsa (ör. logout) gelen cevap state'e yazılmaz
+    // If the page closes before the answer (e.g. logout), the answer is not written to state
     let ignore = false
 
     apiFetch(path)
@@ -50,7 +50,7 @@ export default function MyTasksPage() {
   const load = result?.path === path ? result : { status: 'loading' }
 
   async function markDone(task) {
-    if (inFlight.current.has(task.id)) return // çift tıklama ikinci bir istek atmasın
+    if (inFlight.current.has(task.id)) return // a double click must not send a second request
     inFlight.current.add(task.id)
     setError('')
     setNotice('')
@@ -66,7 +66,7 @@ export default function MyTasksPage() {
           : prev,
       )
     } catch (err) {
-      // Backend mesajı olduğu gibi gösterilir (ör. "Task not found")
+      // The backend message is shown as it is (e.g. "Task not found")
       setError(err.message)
     } finally {
       inFlight.current.delete(task.id)
@@ -126,7 +126,7 @@ export default function MyTasksPage() {
                   · due {formatDate(task.dueDate)} · assigned by {task.assignerName}
                 </p>
                 {task.status === 'todo' && (
-                  // Görünen metin aynı kalır; hangi görev olduğu aria-describedby ile okunur
+                  // The visible text stays the same; which task it is for is read through aria-describedby
                   <button
                     type="button"
                     className="button-primary"

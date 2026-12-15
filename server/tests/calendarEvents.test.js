@@ -12,7 +12,7 @@ describe('calendar_events', () => {
       [email, email, 'test-hash', role, parent]
     );
 
-  // Geçerli bir etkinlik; her test sadece denediği alanı değiştirir
+  // A valid event; each test changes only the field it tries
   const addEvent = (changes = {}) => {
     const event = {
       child_id: childId,

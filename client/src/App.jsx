@@ -17,9 +17,9 @@ import TasksPage from './pages/TasksPage.jsx'
 import MyTasksPage from './pages/MyTasksPage.jsx'
 import StatisticsPage from './pages/StatisticsPage.jsx'
 
-// Yeni sayfa eklemek için: sayfa bileşenini src/pages altında yaz ve o rolün <Route> grubuna ekle,
-// ör. parent için <Route path="/parent/children/:childId/tasks" element={<TasksPage />} />.
-// Her rol grubu kendi rolüne korumalıdır, yanlış rol sayfayı hiç görmez.
+// To add a page: write the page component under src/pages and add it to that role's <Route> group,
+// e.g. for parent <Route path="/parent/children/:childId/tasks" element={<TasksPage />} />.
+// Each role group is protected for its role; a wrong role never sees the page.
 export default function App() {
   return (
     <Routes>

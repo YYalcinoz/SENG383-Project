@@ -13,8 +13,9 @@ import './EntriesPage.css'
 
 const EMPTY_FORM = { entryDate: '', entryType: '', developmentArea: '', title: '', observationText: '' }
 
-// Eksik alanlar istek atılmadan gösterilir (FR-M5-02); sıra formdaki ve backend'deki sırayla aynı.
-// Diğer hatalar (ör. gelecek tarih) backend'den gelir.
+// Missing fields are shown without sending a request (FR-M5-02), in the same order as in the form and the
+// backend.
+// Other errors (e.g. a future date) come from the backend.
 function missingField(form) {
   if (!form.entryDate) return 'Date is required'
   if (!ENTRY_TYPES.some(({ value }) => value === form.entryType)) return 'Choose an entry type'
@@ -34,9 +35,10 @@ const toBody = (form) => ({
   observationText: form.observationText.trim(),
 })
 
-// Ekleme ve düzenleme için aynı form. idPrefix, sayfada iki form birden açıkken label'ların
-// doğru alana bağlanması için. onSave başarısız olursa fırlattığı hata formda gösterilir ve
-// yazılanlar kaybolmaz. onCancel verilirse (düzenleme) Cancel butonu çıkar ve ilk alana odaklanılır.
+// The same form for adding and editing. idPrefix makes the labels point to the right fields when
+// two forms are open on the page. If onSave fails, the error it throws is shown in the form and
+// nothing typed is lost. If onCancel is given (editing), a Cancel button appears and the first field gets
+// focus.
 // storageKey: where the unsaved form is kept (utils/drafts.js), so it comes back after the login
 // that follows an expired session.
 function EntryForm({ idPrefix, label, initial = EMPTY_FORM, storageKey, submitLabel, busyLabel, onSave, onCancel }) {
@@ -45,7 +47,7 @@ function EntryForm({ idPrefix, label, initial = EMPTY_FORM, storageKey, submitLa
   const [restored] = useState(() => readDraft(storageKey))
   const [form, setForm] = useState(restored ?? initial)
   const [error, setError] = useState('')
-  // İstek sürerken buton kapalı, ikinci istek atılmaz
+  // While the request runs the button is disabled and no second request is sent
   const [busy, setBusy] = useState(false)
   const firstField = useRef(null)
   const editing = Boolean(onCancel)
@@ -64,7 +66,7 @@ function EntryForm({ idPrefix, label, initial = EMPTY_FORM, storageKey, submitLa
 
   async function handleSubmit(event) {
     event.preventDefault()
-    if (busy) return // çift tıklama ikinci bir istek atmasın
+    if (busy) return // a double click must not send a second request
 
     const missing = missingField(form)
     if (missing) return setError(missing)
@@ -74,10 +76,10 @@ function EntryForm({ idPrefix, label, initial = EMPTY_FORM, storageKey, submitLa
     try {
       await onSave(toBody(form))
       removeDraft(storageKey)
-      // Ekleme formu bir sonraki giriş için boşalır; düzenleme formu zaten kapanır
+      // The add form is emptied for the next entry; the edit form closes anyway
       if (!editing) setForm(EMPTY_FORM)
     } catch (err) {
-      // Backend mesajı olduğu gibi gösterilir (ör. "Date cannot be in the future")
+      // The backend message is shown as it is (e.g. "Date cannot be in the future")
       setError(err.message)
     } finally {
       setBusy(false)
@@ -85,12 +87,13 @@ function EntryForm({ idPrefix, label, initial = EMPTY_FORM, storageKey, submitLa
   }
 
   return (
-    // noValidate: kontrolü tarayıcı yerine biz yapıyoruz, mesaj hep aynı yerde çıksın
+    // noValidate: we check the fields ourselves instead of the browser, so the message always appears in the
+    // same place
     <form className="entry-form" aria-label={label} onSubmit={handleSubmit} noValidate>
       <div className="form-row">
         <div className="form-field">
           <label htmlFor={id('date')}>Date</label>
-          {/* max: takvim gelecek günleri seçtirmez; asıl kontrol backend'de */}
+          {/* max: the date picker does not offer future days; the real check is in the backend */}
           <input
             id={id('date')}
             ref={firstField}
@@ -188,15 +191,16 @@ function ChildEntries({ childId }) {
 
   const path = `/api/children/${encodeURIComponent(childId)}/entries`
 
-  // Giriş listesi: { path, status: 'ready' | 'error', entries?, message? }. path, sonucun hangi
-  // çocuğa ait olduğunu tutar; çocuk değişince eski çocuğun girişleri bir an bile gösterilmez.
+  // The list of entries: { path, status: 'ready' | 'error', entries?, message? }. path keeps which
+  // child the result belongs to; when the child changes, the old child's entries are never shown, not even
+  // for a moment.
   const [result, setResult] = useState(null)
   const [notice, setNotice] = useState('')
-  // Düzenlenen girişin id'si; aynı anda tek giriş düzenlenir
+  // The id of the entry being edited; one entry is edited at a time
   const [editingId, setEditingId] = useState(null)
 
-  // Düzenleme kapanınca (Save ya da Cancel) odak o girişin Edit butonuna döner, sayfanın
-  // başına düşmez. Butonlar id'ye göre tutulur; odak, buton ekrana geldikten sonra verilir.
+  // When editing closes (Save or Cancel), focus returns to that entry's Edit button instead of the
+  // top of the page. The buttons are kept by id; focus is given once the button is on the screen.
   const editButtons = useRef(new Map())
   const returnFocusTo = useRef(null)
 
@@ -208,7 +212,7 @@ function ChildEntries({ childId }) {
 
   useEffect(() => {
     if (!validId) return
-    // Sayfa cevaptan önce kapanırsa ya da çocuk değişirse gelen cevap state'e yazılmaz
+    // If the page closes or the child changes before the answer, the answer is not written to state
     let ignore = false
 
     apiFetch(path)
@@ -236,7 +240,7 @@ function ChildEntries({ childId }) {
 
   const load = result?.path === path ? result : { status: 'loading' }
 
-  // Listedeki girişleri değiştirir; sonuç başka bir çocuğa aitse dokunmaz
+  // Changes the entries in the list; does nothing if the result belongs to another child
   const updateEntries = (change) =>
     setResult((prev) =>
       prev?.path === path && prev.status === 'ready'
@@ -271,7 +275,7 @@ function ChildEntries({ childId }) {
     setEditingId(null)
   }
 
-  // Önce çocuk, sonra liste hatası gösterilir (geçersiz id'de hiç istek atılmaz)
+  // The child's error comes first, then the list's (with an invalid id no request is sent at all)
   const pageError =
     childState.status === 'error' ? childState.error : load.status === 'error' ? load.message : null
 
@@ -339,10 +343,10 @@ function ChildEntries({ childId }) {
                       <strong id={`entry-${entry.id}`} className="entry-title">
                         {entry.title}
                       </strong>
-                      {/* FR-M5-05: düzenlendiği yazıyla da belirtilir, renk tek başına anlam taşımaz */}
+                      {/* FR-M5-05: being edited is also said in words; colour alone carries no meaning */}
                       {entry.isEdited && <span className="entry-edited">Edited</span>}
                     </div>
-                    {/* Gelişim alanı ortak etiketle (.area-tag), görevler ve özetle aynı renkte; adı her zaman yazılır */}
+                    {/* Shared .area-tag, same colours as tasks and the summary; the name is always written */}
                     <p className="entry-meta">
                       {entryTypeLabel(entry.entryType)} ·{' '}
                       <span className="area-tag" data-area={entry.developmentArea}>
@@ -351,7 +355,7 @@ function ChildEntries({ childId }) {
                       · {formatDate(entry.entryDate)} · by {entry.authorName}
                     </p>
                     <p className="entry-text">{entry.observationText}</p>
-                    {/* Backend de sadece yazarın düzenlemesine izin verir (FR-M5-04) */}
+                    {/* The backend also allows only the author to edit (FR-M5-04) */}
                     {entry.isOwn && (
                       <button
                         type="button"
@@ -375,7 +379,7 @@ function ChildEntries({ childId }) {
         )}
       </section>
 
-      {/* FR-M5-01: sadece uzman ekler; ebeveyn formu hiç görmez (backend de reddeder) */}
+      {/* FR-M5-01: only a specialist adds entries; a parent never sees the form (the backend rejects it too) */}
       {isSpecialist && (
         <section className="card" aria-labelledby="add-entry-title">
           <h3 id="add-entry-title">Add an entry</h3>

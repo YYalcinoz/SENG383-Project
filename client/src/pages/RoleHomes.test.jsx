@@ -9,8 +9,8 @@ import { jsonResponse } from '../testUtils.js'
 const PARENT_MODULES = ['Specialists', 'Tasks', 'Schedule', 'Entries', 'Documents', 'Statistics', 'AI summary']
 const SPECIALIST_MODULES = ['Tasks', 'Schedule', 'Entries', 'Documents', 'Statistics', 'AI summary']
 
-// /me kullanıcıyı, /api/children verilen cevabı döner. Beklenmeyen bir istek testi bozar.
-// children: dizi (200 cevabı) veya () => Response / Promise (hata ve bekleme durumları için)
+// /me returns the user, /api/children returns the given answer. An unexpected request breaks the test.
+// children: an array (a 200 answer) or () => Response / Promise (for errors and waiting)
 function mockApi(role, { name = 'Test User', children = [] } = {}) {
   return vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) => {
     if (url === '/api/auth/me') return jsonResponse({ user: { id: 1, name, role } })
@@ -35,7 +35,7 @@ async function renderAs(role, path, options) {
   return { ...view, fetchSpy }
 }
 
-// Bir çocuğun kartındaki modül adları (link olsun olmasın, "(coming soon)" olmadan)
+// The module names on a child's card (whether a link or not, without "(coming soon)")
 function modulesOf(childName) {
   const nav = screen.getByRole('navigation', { name: `${childName} modules` })
   return within(nav)

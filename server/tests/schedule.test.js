@@ -33,8 +33,8 @@ const linkSpecialist = (specialistKey, childKey) =>
 
 const url = (childKey) => `/api/children/${users[childKey].id}/schedule`;
 
-// Geçerli bir etkinlik; her test sadece denediği alanı değiştirir.
-// POST testleri 16–22 Kasım haftasını kullanır, GET testleri 7–13 Aralık haftasını.
+// A valid event; each test changes only the field it tries.
+// The POST tests use the week of 16–22 November, the GET tests the week of 7–13 December.
 const VALID_EVENT = {
   title: 'Swimming class',
   eventDate: '2026-11-18',
@@ -55,7 +55,7 @@ const listWeek = (userKey, childKey, weekStart) =>
 const countEvents = async () => (await get('SELECT COUNT(*) AS count FROM calendar_events')).count;
 
 beforeAll(async () => {
-  // İki aile; Mehmet Zeynep'e bağlı, Elif kimseye bağlı değil
+  // Two families; Mehmet is linked to Zeynep, Elif is linked to nobody
   await addUser('Ayse', 'parent');
   await addUser('Zeynep', 'child', 'Ayse');
   await addUser('Fatma', 'parent');
@@ -218,7 +218,7 @@ describe('POST /api/children/:childId/schedule', () => {
 });
 
 describe('GET /api/children/:childId/schedule', () => {
-  // 7–13 Aralık haftası: Pazartesi 7, Pazar 13. 6 ve 14 Aralık bu haftanın dışında.
+  // The week of 7–13 December: Monday the 7th, Sunday the 13th. 6 and 14 December are outside this week.
   const WEEK = { weekStart: '2026-12-07', weekEnd: '2026-12-13' };
   const WEEK_TITLES = ['School trip', 'Football', 'Speech therapy', 'Dentist'];
 
@@ -230,7 +230,7 @@ describe('GET /api/children/:childId/schedule', () => {
     );
 
   beforeAll(async () => {
-    // Sıralamayı denemek için bilerek karışık sırayla eklenir
+    // Inserted in a mixed order on purpose, to test the sorting
     await insertEvent('Zeynep', 'Mehmet', 'Speech therapy', '2026-12-09', '10:00', null, 'support');
     await insertEvent('Zeynep', 'Ayse', 'Football', '2026-12-07', '16:00', '17:30', 'sports');
     await insertEvent('Zeynep', 'Ayse', 'Dentist', '2026-12-13', '11:00', '11:30', 'health');
@@ -299,7 +299,8 @@ describe('GET /api/children/:childId/schedule', () => {
   });
 
   test("without weekStart it gives the current week, with that week's events", async () => {
-    // Bugün ve tam bir hafta sonrası; test hangi gün çalışırsa çalışsın ilki bu haftada, ikincisi dışında
+    // Today and exactly one week later; whatever day the test runs, the first is in this week and the second
+    // is not
     const nextWeek = new Date(`${today()}T00:00:00Z`);
     nextWeek.setUTCDate(nextWeek.getUTCDate() + 7);
     await insertEvent('Zeynep', 'Ayse', 'Today at school', today(), '08:30', null, 'school');

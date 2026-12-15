@@ -69,10 +69,10 @@ test('when the id changes, the old child is never shown and a late old answer is
   rerender({ id: '4' })
   expect(result.current.status).toBe('loading')
 
-  pending[1]() // yeni istek önce cevap verir
+  pending[1]() // the new request answers first
   await waitFor(() => expect(result.current.child?.name).toBe('Ali Kaya'))
 
-  pending[0]() // eski istek sonra gelir, sonucu değiştirmemeli
+  pending[0]() // the old request arrives later and must not change the result
   await new Promise((r) => setTimeout(r, 0))
   expect(result.current.child?.name).toBe('Ali Kaya')
 })
@@ -83,7 +83,7 @@ test('after switching to another id, the previous child is not returned while lo
   const { result, rerender } = renderHook(({ id }) => useChild(id), { initialProps: { id: '2' } })
   await waitFor(() => expect(result.current.child?.name).toBe('Zeynep Yılmaz'))
 
-  fetchSpy.mockImplementation(() => new Promise(() => {})) // ikinci istek hiç cevap vermez
+  fetchSpy.mockImplementation(() => new Promise(() => {})) // the second request never answers
   rerender({ id: '4' })
 
   expect(result.current).toEqual({ status: 'loading', child: null, error: null })

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-// Seed hesapları (server/scripts/seed.js); hepsinin şifresi password123
+// Seed accounts (server/scripts/seed.js); all of them use password123
 const PASSWORD = 'password123'
 
 async function logIn(page, email, password = PASSWORD) {
@@ -24,7 +24,7 @@ test('a parent logs in, sees only their own child and logs out (FR-M1-01, FR-M1-
   await expect(page).toHaveURL(/\/login$/)
   expect(await page.evaluate(() => localStorage.getItem('helix.token'))).toBeNull()
 
-  // Çıkıştan sonra korumalı sayfa yine login'e gönderir
+  // After logout a protected page sends the user to the login page again
   await page.goto('/parent')
   await expect(page).toHaveURL(/\/login$/)
 })

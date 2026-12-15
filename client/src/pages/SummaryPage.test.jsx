@@ -34,8 +34,8 @@ const summaryOf = (weekStart, extra = {}) => ({
 })
 const EMPTY_WEEK = { summary: null, message: 'There are no records for this week' }
 
-// Sahte backend. Her anahtar bir isteğe karşılık gelir; beklenmeyen bir istek 599 döner,
-// böylece test sessizce geçemez.
+// A fake backend. Each key matches one request; an unexpected request returns 599,
+// so a test cannot pass silently.
 function mockApi({ role = 'parent', routes = {} } = {}) {
   const all = {
     'GET /api/auth/me': () => jsonResponse({ user: { id: 1, name: 'Test User', role } }),
@@ -53,7 +53,7 @@ const requests = (fetchSpy) => fetchSpy.mock.calls.map(([url, options]) => `${op
 const posted = (fetchSpy) =>
   fetchSpy.mock.calls.filter(([, options]) => options?.method === 'POST').map(([url, options]) => [url, JSON.parse(options.body)])
 
-// Testte geçerli adresi gösterir
+// Shows the current address in the test
 function LocationProbe() {
   const { pathname, search } = useLocation()
   return <span data-testid="location">{pathname + search}</span>
@@ -74,7 +74,7 @@ function renderAt(path, api) {
   return { fetchSpy, view }
 }
 
-// Varsayılan olarak 16–22 Kasım haftası açılır
+// By default the week of 16–22 November opens
 async function renderPage(path = `${PAGE}?week=2026-11-16`, api) {
   const rendered = renderAt(path, api)
   await screen.findByRole('heading', { name: 'Zeynep Yılmaz' })
@@ -88,13 +88,13 @@ const sourceLinks = () =>
     .map((link) => [link.textContent, link.getAttribute('href')])
 const ratingButton = (name) => screen.getByRole('button', { name })
 
-// Bugünü sabitler: sadece Date sahte, zamanlayıcılar gerçek kalır (userEvent ve findBy… için)
+// Fixes today: only Date is fake, timers stay real (for userEvent and findBy…)
 const setToday = (year, month, day) => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date(year, month - 1, day, 10, 0))
 }
 
-// Cevabı biz istediğimiz anda bırakmak için: release() çağrılana kadar istek bekler
+// To let the answer go exactly when we want: the request waits until release() is called
 function gate(response) {
   let release
   const promise = new Promise((resolve) => {

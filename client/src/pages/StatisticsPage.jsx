@@ -10,8 +10,8 @@ import { areaLabel } from '../utils/tasks.js'
 import { addDays, formatDate, isValidDate, today, weekStartOf } from '../utils/week.js'
 import './StatisticsPage.css'
 
-// Bir satır: ad, "3 / 4, 75%" metni ve (görev varsa) çubuk. Çubuk süstür, aria-hidden'dır;
-// bilgi metinde de yazılıdır, böylece renk ya da çubuk tek başına anlam taşımaz.
+// One row: the name, the text "3 / 4, 75%" and (if there are tasks) a bar. The bar is decoration and
+// aria-hidden; the information is also in the text, so neither colour nor the bar carries meaning alone.
 function StatRow({ label, summary, area }) {
   return (
     <div className="stat-row card" data-area={area}>
@@ -38,28 +38,29 @@ export default function StatisticsPage() {
   const childState = useChild(childId)
   const home = ROLE_HOME[user.role]
 
-  // Adresteki hafta geçersizse yok sayılır ve backend bu haftayı döner
+  // If the week in the address is invalid, it is ignored and the backend returns this week
   const weekParam = searchParams.get('week')
   const requestedWeek = isValidDate(weekParam) ? weekParam : null
 
   const base = `/api/children/${encodeURIComponent(childId)}/statistics/weekly`
   const path = requestedWeek ? `${base}?weekStart=${encodeURIComponent(requestedWeek)}` : base
 
-  // { path, status: 'ready' | 'error', statistics?, message? }. path, sonucun hangi çocuğa ve
-  // haftaya ait olduğunu tutar; hafta değişince eski haftanın sayıları bir an bile gösterilmez.
+  // { path, status: 'ready' | 'error', statistics?, message? }. path keeps which child and
+  // week the result belongs to; when the week changes, the old week's numbers are never shown, not even for a
+  // moment.
   const [result, setResult] = useState(null)
-  // Hafta butonlarından biriyle geçilince true olur; yeni hafta gelince odak başlığa taşınır
+  // Becomes true when one of the week buttons is used; when the new week arrives, focus moves to the heading
   const weekHeading = useRef(null)
   const focusWeekHeading = useRef(false)
 
   useEffect(() => {
     if (!validId) return
-    // Sayfa cevaptan önce kapanırsa ya da hafta değişirse gelen cevap state'e yazılmaz
+    // If the page closes or the week changes before the answer, the answer is not written to state
     let ignore = false
 
     apiFetch(path)
       .then((data) => {
-        // Backend cevabı { statistics: { ... } } biçiminde sarılı gelir (SDD, Weekly statistics API format)
+        // The backend answer is wrapped as { statistics: { ... } } (SDD, Weekly statistics API format)
         if (!isStatistics(data?.statistics)) throw new Error('Unexpected response from the server')
         if (!ignore) setResult({ path, status: 'ready', statistics: data.statistics })
       })
@@ -74,8 +75,8 @@ export default function StatisticsPage() {
 
   const load = result?.path === path ? result : { status: 'loading' }
 
-  // Hafta yüklenirken butonlar ekrandan kalkar ve klavye odağı sayfanın başına düşer.
-  // Yeni hafta gelince odak hafta başlığına taşınır, ekran okuyucu yeni tarihleri okur.
+  // While a week loads, the buttons leave the screen and keyboard focus falls to the top of the page.
+  // When the new week arrives, focus moves to the week heading and a screen reader reads the new dates.
   useEffect(() => {
     if (load.status === 'loading' || !focusWeekHeading.current) return
     focusWeekHeading.current = false
@@ -87,7 +88,7 @@ export default function StatisticsPage() {
     setSearchParams({ week: weekStart })
   }
 
-  // ?week= kaldırılır; parametre yokken sunucu içinde bulunulan haftayı döner
+  // ?week= is removed; without the parameter the server returns the current week
   function goToThisWeek() {
     focusWeekHeading.current = true
     setSearchParams({})
@@ -96,7 +97,7 @@ export default function StatisticsPage() {
   const shownWeek = load.status === 'ready' ? load.statistics.weekStart : null
   const showingThisWeek = shownWeek !== null && shownWeek === weekStartOf(today())
 
-  // Önce çocuk, sonra istatistik hatası gösterilir (geçersiz id'de hiç istek atılmaz)
+  // The child's error comes first, then the statistics' (with an invalid id no request is sent at all)
   const pageError =
     childState.status === 'error' ? childState.error : load.status === 'error' ? load.message : null
 
@@ -135,7 +136,7 @@ export default function StatisticsPage() {
                 <button type="button" onClick={() => goToWeek(addDays(shownWeek, -7))}>
                   ‹ Previous week
                 </button>
-                {/* Bu haftadayken kapalı: düğmeler yer değiştirmesin diye gizlenmez */}
+                {/* Disabled while on this week: not hidden, so the buttons do not move */}
                 <button type="button" onClick={goToThisWeek} disabled={showingThisWeek}>
                   This week
                 </button>

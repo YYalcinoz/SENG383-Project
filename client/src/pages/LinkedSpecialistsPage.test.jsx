@@ -15,8 +15,8 @@ const MEHMET = { id: 5, name: 'Mehmet Demir', specialistType: 'teacher', linkedA
 const CAN = { id: 7, name: 'Can Kaya', specialistType: 'coach', linkedAt: '2026-11-11T09:00:00Z' }
 const ELIF = { id: 6, name: 'Elif Arslan', specialistType: 'psychologist', linkedAt: '2026-11-11T10:00:00Z' }
 
-// Sahte backend. Her anahtar bir isteğe karşılık gelir; değer bir Response döndüren fonksiyon.
-// Beklenmeyen bir istek 599 döner, böylece test sessizce geçemez.
+// A fake backend. Each key matches one request; the value is a function that returns a Response.
+// An unexpected request returns 599, so a test cannot pass silently.
 function mockApi({ role = 'parent', children, list, post, del } = {}) {
   const routes = {
     'GET /api/auth/me': () => jsonResponse({ user: { id: 1, name: 'Ayşe Yılmaz', role } }),
@@ -296,7 +296,7 @@ test('unlinking asks for confirmation first, and Cancel sends nothing', async ()
   const confirm = screen.getByRole('group', { name: 'Confirm unlinking Mehmet Demir' })
   expect(confirm.textContent).toContain('Unlink Mehmet Demir from Zeynep Yılmaz?')
   expect(del).not.toHaveBeenCalled()
-  // Odak Cancel'da: Enter'a basmak bağlantıyı kaldırmamalı
+  // Focus is on Cancel: pressing Enter must not remove the link
   expect(document.activeElement).toBe(within(confirm).getByRole('button', { name: 'Cancel' }))
 
   await user.click(within(confirm).getByRole('button', { name: 'Cancel' }))
@@ -345,7 +345,7 @@ test('any other unlink error keeps the specialist in the list', async () => {
 
 test('switching to another child never shows the previous child\'s specialists', async () => {
   setToken('good')
-  // Testin sayfayı başka bir çocuğa yönlendirebilmesi için router'ın navigate fonksiyonu
+  // The router's navigate function, so the test can send the page to another child
   const router = {}
   function NavigateProbe() {
     const navigate = useNavigate()
@@ -361,7 +361,7 @@ test('switching to another child never shows the previous child\'s specialists',
       return jsonResponse({ children: [{ id: 2, name: 'Zeynep Yılmaz' }, { id: 3, name: 'Deniz Yılmaz' }] })
     }
     if (key === `GET ${API}`) return jsonResponse({ specialists: [MEHMET] })
-    if (key === 'GET /api/children/3/specialists') return new Promise(() => {}) // hiç cevap vermez
+    if (key === 'GET /api/children/3/specialists') return new Promise(() => {}) // never answers
     return jsonResponse({ error: `Unexpected request: ${url}` }, 599)
   })
   render(

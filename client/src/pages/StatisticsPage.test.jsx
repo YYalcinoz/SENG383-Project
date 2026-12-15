@@ -19,8 +19,8 @@ const NEXT_WEEK = addDays(THIS_WEEK, 7)
 const AREAS = ['motor', 'language', 'cognitive', 'social-emotional', 'self-care']
 const rate = (done, count) => (count === 0 ? null : Math.round((done * 100) / count))
 
-// counts: { motor: [done, count], ... }; belirtilmeyen alan 0 görevdir. Backend gibi her zaman
-// beş alan sabit sırayla döner.
+// counts: { motor: [done, count], ... }; an area not given has 0 tasks. Like the backend, the
+// five areas always come back in a fixed order.
 function statistics(weekStart, counts = {}) {
   const byArea = AREAS.map((area) => {
     const [done, count] = counts[area] ?? [0, 0]
@@ -33,7 +33,7 @@ function statistics(weekStart, counts = {}) {
 
 const BUSY_WEEK = statistics(THIS_WEEK, { motor: [1, 2], language: [3, 4], cognitive: [0, 3], 'self-care': [1, 1] })
 
-// Sahte backend. Beklenmeyen bir istek 599 döner, böylece test sessizce geçemez.
+// A fake backend. An unexpected request returns 599, so a test cannot pass silently.
 function mockApi({ role = 'parent', children = [ZEYNEP], routes = {} } = {}) {
   const all = {
     'GET /api/auth/me': () => jsonResponse({ user: { id: 1, name: 'Ayşe Yılmaz', role } }),
@@ -93,7 +93,7 @@ const areaRows = () =>
     .map((li) => [li.querySelector('.stat-label').textContent, li.querySelector('.stat-value').textContent])
 const weekHeading = () => screen.getByRole('heading', { level: 3, name: /–/ })
 
-// Bir cevabı elle bekletip bırakmak için
+// To hold an answer by hand and let it go
 function gate() {
   let release
   const promise = new Promise((resolve) => {
@@ -137,7 +137,7 @@ test('the bars are decoration only and have the right widths; no bar without tas
   })
   const bars = [...view.container.querySelectorAll('.stat-bar')]
   expect(bars.every((bar) => bar.getAttribute('aria-hidden') === 'true')).toBe(true)
-  // toplam + 4 görevli alan; görevsiz alanın çubuğu yok
+  // the total + the area with 4 tasks; an area without tasks has no bar
   expect(bars.map((bar) => bar.firstChild.style.width)).toEqual(['33%', '50%', '100%', '0%', '33%'])
 })
 

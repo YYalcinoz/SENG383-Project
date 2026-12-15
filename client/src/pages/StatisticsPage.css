@@ -64,7 +64,7 @@
   text-align: right;
 }
 
-/* Süs: değer metinde de yazılıdır, çubuk aria-hidden'dır */
+/* Decoration: the value is also written in the text, and the bar is aria-hidden */
 .stat-bar {
   grid-column: 1 / -1;
   height: 8px;

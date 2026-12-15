@@ -1,28 +1,29 @@
 import { useEffect, useState } from 'react'
 import { apiFetch } from '../api.js'
 
-// Backend'in kabul ettiği id biçimi (pozitif tamsayı). URL'ye başka bir şey yazılırsa
-// API'ye hiç istek atılmaz.
+// The id format the backend accepts (a positive whole number). If anything else is written in
+// the URL, no request is sent to the API.
 export const VALID_CHILD_ID = /^[1-9]\d{0,9}$/
 
-// Bir modül sayfasının başlığı için URL'deki çocuğu bulur:
+// Finds the child in the URL for a module page's heading:
 //   const { status, child, error } = useChild(childId)
-// status: 'loading' | 'ready' | 'error'. ready ise child = { id, name, specialistType? }.
+// status: 'loading' | 'ready' | 'error'. When ready, child = { id, name, specialistType? }.
 //
-// Çocuk, kullanıcının görebildiği çocuklar listesinden (GET /api/children) bulunur; listede
-// yoksa "Child not found" döner. Bu yalnızca arayüz içindir: modülün kendi endpoint'i yine
-// requireChildAccess ile korunur ve asıl kontrol oradadır.
+// The child is found in the list of children the user may see (GET /api/children); if it is
+// not in the list, "Child not found" is returned. This is only for the interface: the module's
+// own endpoint is still protected by requireChildAccess, and that is the real check.
 //
-// Yalnızca parent ve specialist sayfaları içindir: GET /api/children çocuğa 403 döner.
-// Çocuğun kendi sayfaları childId olarak useAuth()'taki user.id'yi kullanır.
+// Only for parent and specialist pages: GET /api/children returns 403 for a child.
+// The child's own pages use user.id from useAuth() as childId.
 export function useChild(childId) {
   const validId = VALID_CHILD_ID.test(childId ?? '')
-  // Sonuç hangi childId için olduğunu tutar; id değişince eski çocuk bir an bile gösterilmez
+  // The result keeps the childId it belongs to; when the id changes, the old child is never shown, not even
+  // for a moment
   const [result, setResult] = useState(null)
 
   useEffect(() => {
     if (!validId) return
-    // Sayfa cevaptan önce kapanırsa ya da id değişirse gelen cevap state'e yazılmaz
+    // If the page closes or the id changes before the answer, the answer is not written to state
     let ignore = false
 
     apiFetch('/api/children')

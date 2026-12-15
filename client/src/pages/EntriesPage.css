@@ -6,7 +6,7 @@
 }
 
 .entries-page section {
-  /* Padding ve kenarlık genişliğin içinde: form kartı (.card) mobilde sayfayı yana taşırmaz */
+  /* Padding and border inside the width: the form card (.card) does not overflow on mobile */
   box-sizing: border-box;
   width: 100%;
   max-width: 640px;
@@ -30,7 +30,7 @@
   margin-bottom: 12px;
 }
 
-/* Her giriş beyaz bir kutu, belgeler sayfasındaki gibi */
+/* Each entry is a white box, as on the documents page */
 .entry-item {
   display: grid;
   gap: 6px;
@@ -52,7 +52,7 @@
   color: var(--text-h);
 }
 
-/* "Edited" yazıyla gösterilir; renk tek başına anlam taşımaz. Biçimi "Today" ve "AI-generated" ile aynı */
+/* "Edited" is written in words, not shown by colour alone; same style as "Today" and "AI-generated" */
 .entry-edited {
   padding: 1px 9px;
   font-size: 0.8em;
@@ -72,7 +72,7 @@
   font-size: 0.9em;
 }
 
-/* Uzmanın yazdığı satır sonları korunur */
+/* Line breaks written by the specialist are kept */
 .entry-text {
   white-space: pre-line;
   overflow-wrap: anywhere;
@@ -106,7 +106,7 @@
   color: var(--text-h);
 }
 
-/* Yazı tipi, renkler, kenarlık ve köşeler ortak stillerden (index.css) gelir; burada sadece iç boşluk */
+/* Font, colours, border and corners come from the shared styles (index.css); only the padding is set here */
 .entry-form input,
 .entry-form select,
 .entry-form textarea {

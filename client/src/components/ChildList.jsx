@@ -6,23 +6,23 @@ import { byName } from '../utils/names.js'
 import { isChild } from '../utils/specialists.js'
 import './ChildList.css'
 
-// Kullanıcının çocuklarını (GET /api/children) listeler ve her çocuğun altında o çocuğun
-// modül linklerini gösterir. Linkler yalnızca backend'in döndürdüğü çocuklardan üretilir;
-// erişim kontrolü yine backend'deki requireChildAccess'tedir.
+// Lists the user's children (GET /api/children) and shows each child's module links under
+// the child. The links are built only from the children the backend returns; access is
+// still checked by requireChildAccess in the backend.
 //
-// basePath: rolün ana yolu ('/parent' veya '/specialist')
-// modules: [{ label, slug? }]. Sayfası henüz yoksa slug verme; sayfa eklenince slug ekle,
-// madde {basePath}/children/{childId}/{slug} adresine giden bir linke dönüşür.
+// basePath: the role's base path ('/parent' or '/specialist')
+// modules: [{ label, slug? }]. Leave out slug while the page does not exist; once the page is
+// added, give it a slug and the item becomes a link to {basePath}/children/{childId}/{slug}.
 export default function ChildList({ title, basePath, modules, emptyMessage }) {
   const [state, setState] = useState({ status: 'loading' })
 
   useEffect(() => {
-    // Sayfa cevaptan önce kapanırsa (ör. logout) gelen cevap state'e yazılmaz
+    // If the page closes before the answer (e.g. logout), the answer is not written to state
     let ignore = false
 
     apiFetch('/api/children')
       .then((data) => {
-        // Beklenmeyen bir cevap sayfayı çökertmesin, hata olarak gösterilsin
+        // An unexpected answer must not break the page; it is shown as an error
         if (!Array.isArray(data?.children) || !data.children.every(isChild)) {
           throw new Error('Unexpected response from the server')
         }

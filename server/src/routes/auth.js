@@ -8,8 +8,8 @@ const { loginLimiter } = require('../middleware/rateLimit');
 
 const router = express.Router();
 
-// Kullanıcı yoksa da bcrypt çalışsın diye: yoksa cevap süresi hangi
-// e-postaların kayıtlı olduğunu ele verir
+// So that bcrypt also runs when the user does not exist: otherwise the response time
+// would reveal which emails are registered
 const DUMMY_HASH = bcrypt.hashSync('dummy-password', 10);
 
 router.post('/login', loginLimiter, async (req, res) => {
@@ -21,7 +21,7 @@ router.post('/login', loginLimiter, async (req, res) => {
     return res.status(400).json({ error: 'Email and password are required' });
   }
 
-  // E-postalar küçük harfle saklanır; " Ayse@Example.com " ile de giriş yapılabilsin
+  // Emails are stored in lower case; logging in with " Ayse@Example.com " works too
   const normalizedEmail = email.trim().toLowerCase();
   const user = await get('SELECT id, name, role, password_hash FROM users WHERE email = ?', [
     normalizedEmail,

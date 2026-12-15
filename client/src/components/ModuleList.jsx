@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom'
 
-// modules: [{ label, path? }]. Sayfası henüz yoksa path verme; sayfa eklenince path ekle,
-// madde bağlantıya dönüşür. Sayfada birden fazla liste varsa her birine ayrı bir label ver.
+// modules: [{ label, path? }]. Leave out path while the page does not exist; once the page is
+// added, give it a path and the item becomes a link. If a page has more than one list, give each its own
+// label.
 export default function ModuleList({ modules, label = 'Modules' }) {
   return (
     <nav aria-label={label}>

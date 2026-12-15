@@ -2,7 +2,7 @@ const { spawnSync } = require('child_process');
 const os = require('os');
 const path = require('path');
 
-// SQLite klasör oluşturmaz, bu yüzden var olmayan bir klasördeki dosya açılamaz
+// SQLite does not create folders, so a file in a folder that does not exist cannot be opened
 const missingPath = path.join(os.tmpdir(), `helix-missing-${process.pid}`, 'test.db');
 
 const runNode = (script) =>

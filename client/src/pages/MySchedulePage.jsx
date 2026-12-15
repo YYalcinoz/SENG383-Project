@@ -8,7 +8,7 @@ import { byDateAndTime, isScheduleResponse } from '../utils/events.js'
 import { addDays, formatDate, today } from '../utils/week.js'
 import './SchedulePage.css'
 
-// Cevap beklenen biçimde değilse sayfa çökmesin, hata olarak gösterilsin
+// If the answer is not in the expected format, the page must not break; it is shown as an error
 function checkWeek(data) {
   if (!isScheduleResponse(data)) {
     throw new Error('Unexpected response from the server')
@@ -29,11 +29,11 @@ export default function MySchedulePage() {
   const base = `/api/children/${encodeURIComponent(user.id)}/schedule`
 
   useEffect(() => {
-    // Sayfa cevaptan önce kapanırsa (ör. logout) gelen cevap state'e yazılmaz
+    // If the page closes before the answer (e.g. logout), the answer is not written to state
     let ignore = false
 
     async function load() {
-      // Hangi haftanın "bu hafta" olduğuna sunucu karar verir; gelecek hafta onun bir hafta sonrası
+      // The server decides which week is "this week"; next week is one week after it
       const thisWeek = checkWeek(await apiFetch(base))
       const nextWeek = checkWeek(await apiFetch(`${base}?weekStart=${addDays(thisWeek.weekStart, 7)}`))
       return { thisWeek, nextWeek }
@@ -84,7 +84,7 @@ export default function MySchedulePage() {
             {state.nextWeek.events.length === 0 ? (
               <p>Nothing planned for next week.</p>
             ) : (
-              // Gelecek hafta için sadece etkinliği olan günler gösterilir
+              // For next week, only the days with events are shown
               <WeekDays
                 weekStart={state.nextWeek.weekStart}
                 events={state.nextWeek.events}

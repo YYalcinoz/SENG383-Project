@@ -1,5 +1,5 @@
-// CI'da server ve client coverage özetini GitHub Actions iş özetine tablo olarak yazar.
-// Kullanım: node .github/scripts/coverage-summary.mjs server/coverage client/coverage
+// Writes the server and client coverage summaries as a table to the GitHub Actions job summary in CI.
+// Usage: node .github/scripts/coverage-summary.mjs server/coverage client/coverage
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -21,6 +21,6 @@ const table = [
   '',
 ].join('\n')
 
-// GITHUB_STEP_SUMMARY yoksa (yerelde çalıştırılınca) ekrana yazar
+// Prints to the screen when GITHUB_STEP_SUMMARY is not set (when run locally)
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, table)
 else console.log(table)

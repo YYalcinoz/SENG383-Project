@@ -7,8 +7,8 @@ import { getToken, setToken } from '../api.js'
 import { AuthProvider } from './AuthContext.jsx'
 import { jsonResponse, respondWith } from '../testUtils.js'
 
-// Testte geçerli adresi gösterir. <output> yerine <span> kullanıyoruz, çünkü <output> "status"
-// rolündedir ve "Loading…" testlerini karıştırırdı.
+// Shows the current address in the test. A <span> is used instead of <output>, because <output>
+// has the "status" role and would confuse the "Loading…" tests.
 function LocationProbe() {
   const { pathname } = useLocation()
   return <span data-testid="location">{pathname}</span>
@@ -52,12 +52,13 @@ test('while the user is being loaded a protected page shows Loading and does not
 
   expect(screen.getByRole('status').textContent).toBe('Loading…')
   expect(screen.queryByRole('heading', { name: 'Log in' })).toBeNull()
-  // Login sayfası da yüklenirken "Loading…" gösterir; bu yüzden asıl kanıt adresin değişmemesi
+  // The login page also shows "Loading…" while it loads, so the real proof is that the address does not
+  // change
   expect(currentPath()).toBe('/parent')
 })
 
-// /api/auth/me cevabını biz istediğimiz anda vermek için: dönen release() fonksiyonu cevabı
-// bırakır. Diğer istekler (ana sayfanın çocuk listesi) hemen boş liste alır.
+// To give the /api/auth/me answer exactly when we want: the returned release() function lets the
+// answer go. Other requests (the home page's list of children) get an empty list at once.
 function gatedMe(body, status = 200) {
   let release
   const gate = new Promise((resolve) => {
@@ -83,7 +84,7 @@ test('while the user is being loaded the protected page is not shown, and it app
 
   release()
 
-  // Sayfanın kendi içindeki çocuk listesi de "Loading…" gösterebilir, o yüzden başlığa bakıyoruz
+  // The page's own list of children can also show "Loading…", so we look at the heading
   expect(await screen.findByRole('heading', { name: 'Parent home' })).toBeTruthy()
   expect(currentPath()).toBe('/parent')
 })
@@ -98,12 +99,12 @@ test('while loading, a protected page does not guess the role: it shows Loading 
   expect(screen.queryByRole('heading', { name: 'Parent home' })).toBeNull()
   expect(screen.queryByRole('heading', { name: 'Child home' })).toBeNull()
   expect(screen.queryByRole('heading', { name: 'Log in' })).toBeNull()
-  // Rol henüz bilinmiyor: adres /parent kalır, ne /login'e ne de /child'a gidilir
+  // The role is not known yet: the address stays /parent and goes neither to /login nor to /child
   expect(currentPath()).toBe('/parent')
 
   release()
 
-  // Rol ancak cevap gelince bilinir; ondan sonra çocuk kendi sayfasına gider
+  // The role is known only when the answer arrives; after that the child goes to their own page
   expect(await screen.findByRole('heading', { name: 'Child home' })).toBeTruthy()
   expect(screen.queryByRole('heading', { name: 'Parent home' })).toBeNull()
   expect(currentPath()).toBe('/child')

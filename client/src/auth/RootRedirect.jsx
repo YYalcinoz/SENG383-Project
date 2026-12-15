@@ -3,7 +3,7 @@ import Loading from '../components/Loading.jsx'
 import { useAuth } from './useAuth.js'
 import { ROLE_HOME } from './roles.js'
 
-// "/" adresi: giriş yapmışsa rolünün ana sayfasına, yapmamışsa login'e gider
+// The "/" address: goes to the role's home page if logged in, otherwise to the login page
 export default function RootRedirect() {
   const { user, status } = useAuth()
 

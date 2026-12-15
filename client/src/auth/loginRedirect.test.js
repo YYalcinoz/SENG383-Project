@@ -29,12 +29,12 @@ test.each([
   ['an address that points to another site', { pathname: '//evil.example.com' }],
   ['a path that does not start with a slash', { pathname: 'evil.example.com' }],
   ['something that is not a path', { pathname: { x: 1 } }],
-  // Tarayıcılar "\" karakterini "/" gibi okur, yani "/\evil.example.com" aslında "//evil.example.com"
+  // Browsers read "\" as "/", so "/\evil.example.com" really means "//evil.example.com"
   ['a path with a backslash after the slash', { pathname: '/\\evil.example.com' }],
   ['a path with a backslash between two slashes', { pathname: '/\\/evil.example.com' }],
   ['a path with two backslashes', { pathname: '/\\\\evil.example.com' }],
   ['a path with a backslash in the middle', { pathname: '/parent\\evil' }],
-  // Tarayıcılar URL'deki tab ve satır sonlarını siler, yani "/<tab>/evil.example.com" da "//evil.example.com"
+  // Browsers remove tabs and line breaks from URLs, so "/<tab>/evil.example.com" is also "//evil.example.com"
   ['a path with a tab', { pathname: '/\t/evil.example.com' }],
   ['a path with a line break', { pathname: '/\n/evil.example.com' }],
   ['a path with a carriage return', { pathname: '/\r/evil.example.com' }],
