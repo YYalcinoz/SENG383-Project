@@ -1,4 +1,4 @@
-// Her rolün ana sayfası. Bilinmeyen rol için undefined döner.
+// Each role's home page. Returns undefined for an unknown role.
 export const ROLE_HOME = {
   parent: '/parent',
   specialist: '/specialist',

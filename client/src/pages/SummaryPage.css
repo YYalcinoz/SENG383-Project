@@ -7,7 +7,7 @@
 
 .summary-page section,
 .summary-page article {
-  /* Padding ve kenarlık genişliğin içinde: kartlar (.card) mobilde sayfayı yana taşırmaz */
+  /* Padding and border inside the width: the cards (.card) do not overflow on mobile */
   box-sizing: border-box;
   width: 100%;
   max-width: 640px;
@@ -38,7 +38,7 @@
   gap: 8px;
 }
 
-/* AI'ın yazdığı metin ana renkli bir kutuda: kayıtların kartlarından ayrı görünür */
+/* The text written by the AI is in a box with the main colour: it looks apart from the cards of the records */
 .summary {
   display: grid;
   gap: 8px;
@@ -59,7 +59,7 @@
   margin: 0;
 }
 
-/* Etiketin yazı rengi başlık rengi; WeekDays'deki "Today" ve girişlerdeki "Edited" ile aynı biçim */
+/* Label text in the heading colour; same style as "Today" (WeekDays) and "Edited" (entries) */
 .ai-label {
   padding: 1px 9px;
   font-size: 0.8em;
@@ -71,7 +71,7 @@
   border-radius: 999px;
 }
 
-/* AI'ın verdiği satır sonları korunur */
+/* Line breaks given by the AI are kept */
 .summary-text {
   margin: 0;
   white-space: pre-line;
@@ -104,8 +104,8 @@
   gap: 8px;
 }
 
-/* Seçili puan kalın kenarlık ve yazı kalınlığıyla da belli olur, sadece renkle değil.
-   Kenarlık 2px olunca buton büyümesin diye padding 1px azalır. */
+/* The selected rating also shows through a thicker border and bold text, not only through colour.
+   With a 2px border the padding is 1px smaller, so the button does not grow. */
 .feedback-button.selected,
 .feedback-button.selected:hover:not(:disabled) {
   padding: 6px 13px;
@@ -130,7 +130,7 @@
   text-align: center;
 }
 
-/* Dar ekranlarda üç hafta butonu tek satıra sığsın (schedule sayfasındaki gibi) */
+/* On narrow screens the three week buttons fit on one line (as on the schedule page) */
 @media (max-width: 420px) {
   .summary-week .week-nav-buttons {
     gap: 6px;

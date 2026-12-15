@@ -49,7 +49,7 @@ app.use((req, res) => {
   res.status(404).json({ error: 'Not found' });
 });
 
-// Tüm hatalar { error } biçiminde dönsün; 500'lerde iç detay sızmasın
+// Every error comes back as { error }; no internal details leak on a 500
 app.use((err, req, res, _next) => {
   const status = err.status || 500;
   if (status >= 500) console.error(err);

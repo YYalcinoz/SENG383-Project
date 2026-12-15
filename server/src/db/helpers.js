@@ -1,6 +1,6 @@
 const db = require('./database');
 
-// sqlite3 callback tabanlı; route'larda async/await kullanabilmek için sarıyoruz
+// sqlite3 uses callbacks; we wrap it so the routes can use async/await
 function run(sql, params = []) {
   return new Promise((resolve, reject) => {
     db.run(sql, params, function (err) {

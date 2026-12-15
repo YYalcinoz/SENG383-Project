@@ -1,7 +1,7 @@
 import ChildList from '../components/ChildList.jsx'
 import { useAuth } from '../auth/useAuth.js'
 
-// Her çocuğun altında gösterilen modüller; sayfası eklenince slug ekle (ör. slug: 'tasks')
+// The modules shown under each child; once a page is added, give it a slug (e.g. slug: 'tasks')
 const MODULES = [
   { label: 'Specialists', slug: 'specialists' },
   { label: 'Tasks', slug: 'tasks' },

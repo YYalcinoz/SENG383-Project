@@ -1,22 +1,22 @@
-// Takvim etkinlikleri için ortak yardımcılar (M3)
+// Shared helpers for calendar events (M3)
 import { addDays, isValidDate, weekStartOf } from './week.js'
 
-// Backend'deki EVENT_TYPES ile aynı olmalı (server/src/routes/schedule.js)
+// Must match EVENT_TYPES in the backend (server/src/routes/schedule.js)
 export const EVENT_TYPES = ['school', 'support', 'health', 'sports', 'other']
 
-// Backend'deki TIME_PATTERN ile aynı: 00:00–23:59
+// The same as TIME_PATTERN in the backend: 00:00–23:59
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/
 const isTime = (value) => typeof value === 'string' && TIME_PATTERN.test(value)
 
-// Backend'in sırasıyla aynı: tarih, başlangıç saati, id
+// The same order as the backend: date, start time, id
 export const byDateAndTime = (a, b) =>
   a.eventDate.localeCompare(b.eventDate) || a.startTime.localeCompare(b.startTime) || a.id - b.id
 
-// '16:00–17:00', bitiş saati yoksa sadece '16:00'
+// '16:00–17:00', or only '16:00' without an end time
 export const timeOf = (event) => (event.endTime ? `${event.startTime}–${event.endTime}` : event.startTime)
 
-// Backend'in gönderdiği bir etkinlik mi? Sayfa bu alanları sıralar ve gösterir, bozuk bir
-// etkinlik sayfayı çökertmesin diye cevaplar bu kontrolden geçirilir.
+// Is this an event as the backend sends it? The page sorts and shows these fields, so answers
+// go through this check, so that a broken event does not break the page.
 export const isEvent = (event) =>
   event !== null &&
   typeof event === 'object' &&
@@ -29,8 +29,8 @@ export const isEvent = (event) =>
   EVENT_TYPES.includes(event.eventType) &&
   typeof event.creatorName === 'string'
 
-// Bir haftanın cevabı beklenen biçimde mi: weekStart bir Pazartesi ve her etkinlik o haftanın
-// bir gününde. Başka bir haftadaki etkinlik hiçbir güne düşmez ve sessizce kaybolurdu.
+// Is a week's answer in the expected format: weekStart is a Monday and every event is on a day
+// of that week. An event in another week would fall on no day and be lost silently.
 export function isScheduleResponse(data) {
   if (data === null || typeof data !== 'object') return false
   if (!isValidDate(data.weekStart) || weekStartOf(data.weekStart) !== data.weekStart) return false

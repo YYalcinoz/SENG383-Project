@@ -2,8 +2,8 @@ const bcrypt = require('bcryptjs');
 const dbPath = require('../src/db/path');
 const { resetDatabase } = require('./resetDatabase');
 
-// Seed her seferinde sıfırdan kurar. CREATE TABLE IF NOT EXISTS eski tabloları
-// değiştirmediği için şema değişince eski dosya uygulamayı bozardı. Veriler sentetik.
+// The seed always builds everything from scratch. CREATE TABLE IF NOT EXISTS does not change
+// old tables, so after a schema change an old file would break the app. The data is synthetic.
 if (!resetDatabase(dbPath)) {
   console.error(
     'Cannot delete the database file, probably because the backend is still running. ' +
@@ -24,16 +24,16 @@ const db = require('../src/db/database');
 const { run } = require('../src/db/helpers');
 const { addDays, getWeekRange, today } = require('../src/utils/week');
 
-// Sadece sentetik demo hesapları için
+// Only for the synthetic demo accounts
 const passwordHash = bcrypt.hashSync('password123', 10);
 
-// Üç aile var. İkinci aile, bir kullanıcının başka ailenin çocuğuna erişemediğini test
-// edebilmek için; üçüncüsü (Selin, Deniz) demo verisi için.
+// There are three families. The second family is there to test that a user cannot reach
+// another family's child; the third (Selin, Deniz) is for the demo data.
 //
-// E2E testleri bu hesaplara dayanır, bu yüzden ilk iki aile ve bağlantıları değiştirilmemeli:
-// Ayşe sadece Zeynep'i, Mehmet sadece Zeynep'i görür; Fatma, Ali ve Elif'in hiç bağlantısı
-// yoktur (Flow 1 E2E testi Elif'i Ali'ye bağlayıp geri alır). Demo verisi bu yüzden yeni bir
-// aileye eklenir.
+// The E2E tests rely on these accounts, so the first two families and their links must not change:
+// Ayşe sees only Zeynep, Mehmet sees only Zeynep; Fatma, Ali and Elif have no links at all
+// (the Flow 1 E2E test links Elif to Ali and undoes it). That is why the demo data is added
+// to a new family.
 const families = [
   {
     parent: { name: 'Ayşe Yılmaz', email: 'ayse@example.com' },
@@ -49,30 +49,30 @@ const families = [
   },
 ];
 
-// Elif hiçbir çocuğa bağlı değil: ebeveynin uzman bağlama akışını (Flow 1)
-// demo ve E2E testlerinde gösterebilmek için
+// Elif is linked to no child: so the parent's flow of linking a specialist (Flow 1)
+// can be shown in the demo and in the E2E tests
 const specialists = [
   { name: 'Mehmet Demir', email: 'mehmet@example.com' },
   { name: 'Elif Arslan', email: 'elif@example.com' },
   { name: 'Burak Öztürk', email: 'burak@example.com' },
 ];
 
-// Mehmet sadece Zeynep'e bağlı. Ali'ye bağlı olmaması, bağlı olmayan bir
-// uzmanın çocuğun verisini göremediğini test etmek için kullanılır.
-// Burak sadece demo çocuğu Deniz'e bağlı.
+// Mehmet is linked only to Zeynep. That he is not linked to Ali is used to test that a
+// specialist who is not linked cannot see the child's data.
+// Burak is linked only to the demo child Deniz.
 const links = [
   { specialist: 'mehmet@example.com', child: 'zeynep@example.com', type: 'teacher' },
   { specialist: 'burak@example.com', child: 'deniz@example.com', type: 'psychologist' },
 ];
 
-// --- Demo verisi (sadece Deniz için) ---
-// Tarihler seed'in çalıştığı haftanın Pazartesi'sine göredir: day 0 bu Pazartesi, day 7 gelecek
-// Pazartesi. Böylece demo hangi gün yapılırsa yapılsın bu hafta ve gelecek hafta dolu görünür.
+// --- Demo data (only for Deniz) ---
+// Dates are relative to the Monday of the week the seed runs: day 0 is this Monday, day 7 next
+// Monday. So this week and next week look full on whatever day the demo is given.
 const SELIN = 'selin@example.com';
 const BURAK = 'burak@example.com';
 
 const demoEvents = [
-  // Bu hafta
+  // This week
   { day: 0, start: '08:30', end: '15:30', title: 'School', type: 'school', by: SELIN },
   { day: 1, start: '16:00', end: '17:00', title: 'Swimming class', type: 'sports', by: SELIN },
   { day: 2, start: '14:00', end: '14:45', title: 'Session with Burak', type: 'support', by: BURAK },
@@ -87,7 +87,7 @@ const demoEvents = [
 ];
 
 const demoTasks = [
-  // Bu hafta: bazıları tamamlanmış
+  // This week: some of them done
   {
     day: 1,
     title: 'Read a picture book for 15 minutes',
@@ -107,16 +107,17 @@ const demoTasks = [
   },
   { day: 4, title: 'Sort the toy blocks by colour', description: '', area: 'cognitive', by: BURAK, done: true },
   { day: 5, title: 'Throw and catch a ball ten times', description: '', area: 'motor', by: SELIN, done: false },
-  // Gelecek hafta: hepsi yapılacak
+  // Next week: all of them to do
   { day: 7, title: 'Tell about your weekend in five sentences', description: '', area: 'language', by: SELIN, done: false },
   { day: 8, title: 'Draw a picture of your family', description: '', area: 'motor', by: BURAK, done: false },
   { day: 10, title: 'Help to set the table for dinner', description: '', area: 'self-care', by: SELIN, done: false },
 ];
 
-// Burak'ın Deniz hakkındaki girişleri (M5). Tarihler seed'in çalıştığı güne göredir (daysAgo:
-// kaç gün önce), çünkü bir giriş olmuş bir şeyi kaydeder ve API gelecek tarihi kabul etmez.
-// Biri bugüne düşer, böylece seed hangi gün çalışırsa çalışsın bu haftada en az bir giriş olur (M8 özeti için).
-// edited: true olan giriş, sayfadaki "Edited" etiketini göstermek için düzenlenmiş sayılır.
+// Burak's entries about Deniz (M5). Dates are relative to the day the seed runs (daysAgo: how
+// many days ago), because an entry records something that has happened and the API rejects a future date.
+// One falls on today, so this week always has at least one entry, whatever day the seed runs (for the M8
+// summary).
+// The entry with edited: true counts as edited, to show the "Edited" label on the page.
 const demoEntries = [
   {
     daysAgo: 0,
@@ -168,10 +169,10 @@ async function insertUser(user, role, parentId = null) {
 }
 
 async function seed() {
-  // e-posta -> id; çocukların parent_id'si ve bağlantılar için gerekiyor
+  // email -> id; needed for the children's parent_id and the links
   const ids = {};
 
-  // Çocuğun parent_id'si ebeveynin id'sini gösterdiği için önce ebeveyn eklenir
+  // The parent is inserted first, because the child's parent_id points to the parent's id
   for (const { parent, children } of families) {
     ids[parent.email] = await insertUser(parent, 'parent');
     for (const child of children) {
@@ -215,8 +216,8 @@ async function seedDemoData(ids) {
       [childId, ids[task.by], task.title, task.description, task.area, addDays(monday, task.day)]
     );
     if (task.done) {
-      // API'deki PATCH .../done ile aynı: done_at tamamlandığı an. Seed'in çalıştığı an
-      // kullanılır, böylece bir görev hiçbir zaman gelecekte tamamlanmış görünmez.
+      // The same as PATCH .../done in the API: done_at is the moment the task was done. The time the
+      // seed runs is used, so a task never looks done in the future.
       await run("UPDATE tasks SET status = 'done', done_at = CURRENT_TIMESTAMP WHERE id = ?", [lastID]);
     }
   }
@@ -230,7 +231,7 @@ async function seedDemoData(ids) {
       [childId, ids[BURAK], addDays(today(), -entry.daysAgo), entry.type, entry.area, entry.title, entry.text]
     );
     if (entry.edited) {
-      // API'deki PATCH ile aynı: is_edited ve updated_at birlikte değişir
+      // The same as PATCH in the API: is_edited and updated_at change together
       await run('UPDATE specialist_entries SET is_edited = 1, updated_at = CURRENT_TIMESTAMP WHERE id = ?', [lastID]);
     }
   }

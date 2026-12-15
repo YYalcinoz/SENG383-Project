@@ -13,7 +13,7 @@ function authenticate(req, res, next) {
   }
 
   try {
-    // algorithms listesi şart: token'ın kendi "alg" alanına güvenmiyoruz
+    // The algorithms list is required: we do not trust the token's own "alg" field
     const payload = jwt.verify(match[1], jwtSecret, { algorithms: ['HS256'] });
     const id = USER_ID.test(payload.sub) ? Number(payload.sub) : NaN;
 
@@ -30,7 +30,7 @@ function authenticate(req, res, next) {
 
 function requireRole(...roles) {
   return (req, res, next) => {
-    // authenticate unutulursa 500 değil, güvenli tarafta kalıp 401 dönsün
+    // If authenticate is forgotten, stay on the safe side and return 401, not 500
     if (!req.user) {
       return res.status(401).json({ error: 'Authentication required' });
     }

@@ -1,12 +1,12 @@
 const fs = require('fs');
 
-// Windows, kullanımdaki bir dosyanın silinmesine izin vermez ve bu hatalardan
-// birini verir. EPERM salt okunur bir dosyada da gelebilir.
+// Windows does not allow deleting a file that is in use and gives one of these
+// errors. EPERM can also come from a read-only file.
 const FILE_IN_USE_CODES = ['EBUSY', 'EPERM'];
 
-// Seed'den önce veritabanı dosyasını siler. Dosya kullanımdaysa false döner;
-// beklenmeyen hatalar gizlenmesin diye diğer hatalar fırlatılır.
-// removeFile, testlerde Windows'taki hatayı taklit edebilmek için parametre.
+// Deletes the database file before the seed. Returns false if the file is in use;
+// other errors are thrown so that unexpected errors are not hidden.
+// removeFile is a parameter so the tests can imitate the Windows error.
 function resetDatabase(dbPath, removeFile = fs.rmSync) {
   if (dbPath === ':memory:') {
     return true;

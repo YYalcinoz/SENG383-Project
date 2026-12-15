@@ -3,7 +3,7 @@ import { apiFetch, clearToken, getToken, setToken, setUnauthorizedHandler } from
 import { clearDrafts } from '../utils/drafts.js'
 import { AuthContext } from './context.js'
 
-// status: 'loading' (token var, /me cevabı bekleniyor) | 'authenticated' | 'anonymous'
+// status: 'loading' (there is a token, waiting for /me) | 'authenticated' | 'anonymous'
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [status, setStatus] = useState(() => (getToken() ? 'loading' : 'anonymous'))
@@ -11,13 +11,13 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     let cancelled = false
 
-    // apiFetch herhangi bir istekte 401 görürse token'ı siler ve bunu çağırır
+    // If apiFetch sees a 401 on any request, it removes the token and calls this
     setUnauthorizedHandler(() => {
       setUser(null)
       setStatus('anonymous')
     })
 
-    // Sayfa yenilenince kullanıcıyı token ile geri yükle (rol yalnızca backend'den gelir)
+    // After a page reload, restore the user from the token (the role only comes from the backend)
     if (getToken()) {
       apiFetch('/api/auth/me')
         .then((data) => {
@@ -26,7 +26,8 @@ export function AuthProvider({ children }) {
           setStatus('authenticated')
         })
         .catch(() => {
-          // 401'de apiFetch token'ı zaten sildi; ağ hatasında token kalır, kullanıcı login'e düşer
+          // On 401 apiFetch has already removed the token; on a network error the token stays and the user
+          // goes to the login page
           if (cancelled) return
           setUser(null)
           setStatus('anonymous')
@@ -40,7 +41,7 @@ export function AuthProvider({ children }) {
   }, [])
 
   const login = useCallback(async (email, password) => {
-    // Yanlış şifre 401 döner; bu bir "oturum bitti" durumu değil, hata olarak fırlar
+    // A wrong password returns 401; this is not an "ended session", so it is thrown as an error
     const data = await apiFetch('/api/auth/login', {
       method: 'POST',
       body: { email, password },

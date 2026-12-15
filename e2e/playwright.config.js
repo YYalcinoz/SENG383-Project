@@ -5,9 +5,9 @@ import { defineConfig, devices } from '@playwright/test'
 
 const dir = path.dirname(fileURLToPath(import.meta.url))
 
-// E2E testleri geliştirme ortamından ayrı çalışır: kendi veritabanı dosyası ve kendi
-// portları var. Böylece açık bir `npm start` / `npm run dev` ile çakışmaz ve testler
-// geliştirme veritabanını (server/database.db) asla silmez.
+// The E2E tests run apart from the development setup: they have their own database file and
+// their own ports. So they do not clash with a running `npm start` / `npm run dev`, and the tests
+// never delete the development database (server/database.db).
 const BACKEND_PORT = 3100
 const FRONTEND_PORT = 5180
 const DATA_DIR = path.join(dir, '.data')
@@ -45,28 +45,28 @@ export default defineConfig({
   // dangerous if it were ever enabled in production.
   workers: 1,
   fullyParallel: false,
-  // CI'da yanlışlıkla bırakılan test.only bütün testleri atlatmasın
+  // A test.only left by mistake in CI must not skip all the other tests
   forbidOnly: !!process.env.CI,
-  // Yeniden deneme yok: titrek bir test gizlenmesin, düzeltilsin
+  // No retries: a flaky test must be fixed, not hidden
   retries: 0,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL: `http://localhost:${FRONTEND_PORT}`,
-    // Başarısız bir testin adım adım kaydı ve ekran görüntüsü HTML raporda kalır
+    // The step-by-step trace and the screenshot of a failed test stay in the HTML report
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: [
     {
-      // Her çalıştırmada temiz seed verisiyle başlar
+      // Every run starts with fresh seed data
       command: 'npm run seed && npm start',
       cwd: path.join(dir, '../server'),
       // AI_MODE is fixed to mock, so an AI_MODE=gemini in server/.env never makes the
       // E2E tests call the real Gemini API (FR-M8-07)
       env: { ...process.env, DB_PATH, UPLOAD_DIR, PORT: String(BACKEND_PORT), JWT_SECRET: 'e2e-only-secret', AI_MODE: 'mock' },
       url: `http://127.0.0.1:${BACKEND_PORT}/api/health`,
-      // Var olan bir sunucuyu asla kullanma: yanlış veritabanına bağlanmış olabilir
+      // Never use a server that is already running: it may be connected to the wrong database
       reuseExistingServer: false,
       timeout: 60_000,
     },

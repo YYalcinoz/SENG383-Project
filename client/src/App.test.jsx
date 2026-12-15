@@ -16,7 +16,7 @@ const renderApp = (path = '/') =>
   )
 
 afterEach(() => {
-  cleanup() // Vitest'te otomatik temizlik yok: her testten sonra ekranı biz temizleriz
+  cleanup() // Vitest does not clean up automatically: we clear the screen after each test
   vi.restoreAllMocks()
   localStorage.clear()
 })

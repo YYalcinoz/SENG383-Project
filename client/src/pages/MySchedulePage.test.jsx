@@ -8,7 +8,7 @@ import { jsonResponse } from '../testUtils.js'
 import { addDays } from '../utils/week.js'
 
 const PAGE = '/child/schedule'
-// Çocuğun kendi id'si 3; sayfa başka bir id'yle hiç istek atmamalı
+// The child's own id is 3; the page must never send a request with another id
 const API = '/api/children/3/schedule'
 const NEXT = `${API}?weekStart=2026-11-23`
 
@@ -31,7 +31,7 @@ const PIANO = event(4, 'Piano lesson', '2026-11-24', '15:00', null, 'other')
 const week = (weekStart, events = []) => () =>
   jsonResponse({ weekStart, weekEnd: addDays(weekStart, 6), events })
 
-// Sahte backend; beklenmeyen bir istek 599 döner, böylece test sessizce geçemez
+// A fake backend; an unexpected request returns 599, so a test cannot pass silently
 function mockApi({ role = 'child', routes = {} } = {}) {
   const all = {
     'GET /api/auth/me': () => jsonResponse({ user: { id: 3, name: 'Zeynep Yılmaz', role } }),
@@ -138,14 +138,14 @@ test('the page is read-only: no form and no add, edit or week buttons', async ()
 
   expect(screen.queryByRole('textbox')).toBeNull()
   expect(screen.queryByRole('combobox')).toBeNull()
-  // Üst menüdeki "Log out" dışında hiçbir buton yok
+  // No buttons other than "Log out" in the top menu
   expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Log out'])
 })
 
 // --- Requests ---
 
 test("asks only for the child's own schedule: this week, then the week after the one the server returned", async () => {
-  // Sunucu "bu hafta" için 30 Kasım'ı dönerse gelecek hafta 7 Aralık olmalı
+  // If the server returns 30 November as "this week", next week must be 7 December
   const fetchSpy = await renderPage({
     routes: {
       [`GET ${API}`]: week('2026-11-30'),
@@ -210,7 +210,7 @@ test.each([
   expect((await screen.findByRole('alert')).textContent).toBe('Unexpected response from the server')
 })
 
-// İlk istek doğru, ikincisi bozuk: ikinci cevap da aynı kontrolden geçmeli
+// The first request is correct, the second is broken: the second answer must go through the same check
 test.each([
   ['weekStart is missing', { events: [] }],
   ['weekStart is not a date', { weekStart: 'monday', events: [] }],
@@ -287,7 +287,7 @@ test('has a link back to the child home', async () => {
 // --- Today (HLX-77) ---
 
 test('highlights today in This week, and never in next week', async () => {
-  // Sadece Date sahte, zamanlayıcılar gerçek kalır
+  // Only Date is fake; timers stay real
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date(2026, 10, 18, 10, 0))
   await renderPage()

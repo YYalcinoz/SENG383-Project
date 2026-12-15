@@ -54,7 +54,7 @@ test.each([
   expect(isSummaryResponse(data)).toBe(false)
 })
 
-// Testler her zaman Europe/Istanbul saatinde (UTC+3) çalışır (vite.config.js, HLX-115)
+// The tests always run in Europe/Istanbul time (UTC+3) (vite.config.js, HLX-115)
 test('formatGeneratedAt shows the date and the time of the summary in the local time zone', () => {
   expect(formatGeneratedAt('2026-12-08T09:55:00Z')).toBe('8 Dec 2026 at 12:55')
 })

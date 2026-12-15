@@ -1,6 +1,6 @@
 const { resetDatabase } = require('../scripts/resetDatabase');
 
-// Gerçek dosya silmek yerine, verilen hatayı fırlatan sahte bir silme fonksiyonu
+// Instead of deleting a real file, a fake delete function that throws the given error
 const failWith = (code) =>
   jest.fn(() => {
     const err = new Error(`${code}: simulated error`);

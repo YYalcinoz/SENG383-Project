@@ -47,7 +47,7 @@
   color: var(--text-h);
 }
 
-/* Durum rengin yanında metinle de yazılır; renk tek başına anlam taşımaz */
+/* The status is written in words next to the colour; colour alone carries no meaning */
 .task-status {
   padding: 2px 10px;
   font-size: 0.85em;

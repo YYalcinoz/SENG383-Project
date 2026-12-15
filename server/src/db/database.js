@@ -3,8 +3,8 @@ const dbPath = require('./path');
 
 const db = new sqlite3.Database(dbPath, (err) => {
   if (err) {
-    // Veritabanı açılamazsa devam etmek yerine dur: yoksa sunucu sağlıklı
-    // görünür ama veritabanı kullanan istekler hiç cevap almadan bekler
+    // If the database cannot be opened, stop instead of going on: otherwise the server looks
+    // healthy, but requests that use the database wait forever without an answer
     console.error(`Cannot open the database at ${dbPath}: ${err.message}`);
     process.exit(1);
   }
@@ -13,7 +13,7 @@ const db = new sqlite3.Database(dbPath, (err) => {
 
 // Tablolar (roller: parent, specialist, child)
 db.serialize(() => {
-  // SQLite yabancı anahtarları varsayılan olarak uygulamaz; her bağlantıda açılmalı
+  // SQLite does not enforce foreign keys by default; they must be turned on for every connection
   db.run('PRAGMA foreign_keys = ON');
 
   db.run(`CREATE TABLE IF NOT EXISTS users (
@@ -36,12 +36,11 @@ db.serialize(() => {
     UNIQUE (child_id, specialist_id)
   )`);
 
-  // M3: haftalık program. Tarih YYYY-MM-DD, saat HH:MM olarak saklanır; biçim
-  // veritabanında da kontrol edilir, çünkü haftalık görünüm ve M8 tarihleri
-  // metin olarak karşılaştırır (event_date BETWEEN ...) ve bu sadece tüm
-  // tarihler aynı biçimdeyse doğru çalışır. date()/time() geçersiz bir tarih
-  // ya da saat için NULL döner, IS de NULL'u eşit saymaz. SQLite "24:00"ı
-  // geçerli saydığı için ayrıca < '24:00' kontrol edilir.
+  // M3: the weekly schedule. Dates are stored as YYYY-MM-DD and times as HH:MM; the format is
+  // also checked in the database, because the weekly view and M8 compare dates as text
+  // (event_date BETWEEN ...), and that only works when all dates have the same format.
+  // date()/time() return NULL for an invalid date or time, and IS does not treat NULL as
+  // equal. SQLite accepts "24:00" as a valid time, so < '24:00' is checked as well.
   db.run(`CREATE TABLE IF NOT EXISTS calendar_events (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     child_id INTEGER NOT NULL REFERENCES users(id),
@@ -56,11 +55,11 @@ db.serialize(() => {
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
   )`);
 
-  // M4: görevler. due_date, calendar_events.event_date ile aynı kuralla YYYY-MM-DD
-  // olarak saklanır ve biçim veritabanında da kontrol edilir (M7 haftalık sayımı
-  // tarihleri metin olarak karşılaştırır). description boş bırakılabilir, bu yüzden
-  // varsayılanı ''. done_at yalnızca çocuk görevi bitirince dolar: status 'done' ise done_at dolu,
-  // 'todo' ise boştur (son CHECK) ve done_at, CURRENT_TIMESTAMP ile aynı biçimde (UTC) olmalıdır.
+  // M4: tasks. due_date is stored as YYYY-MM-DD with the same rule as calendar_events.event_date,
+  // and the format is checked in the database (the weekly count of M7 compares dates as
+  // text). description may be left empty, so its default is ''. done_at is set only when the
+  // child finishes the task: with status 'done' done_at is set, with 'todo' it is empty (the last
+  // CHECK), and done_at must have the same format as CURRENT_TIMESTAMP (UTC).
   db.run(`CREATE TABLE IF NOT EXISTS tasks (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     child_id INTEGER NOT NULL REFERENCES users(id),
@@ -77,11 +76,11 @@ db.serialize(() => {
     CHECK((status = 'done') = (done_at IS NOT NULL))
   )`);
 
-  // M5: uzman girişleri. entry_date gözlemin tarihidir (uzman seçer) ve diğer tarihler gibi
-  // YYYY-MM-DD olarak saklanır; M8 haftanın girişlerini bu sütunla seçer. created_at girişin
-  // kaydedildiği zamandır. is_edited ve updated_at birlikte değişir: düzenlenmemiş bir
-  // girişte 0 ve boş, düzenlenmiş bir girişte 1 ve dolu (FR-M5-05, son CHECK); updated_at,
-  // CURRENT_TIMESTAMP ile aynı biçimde (UTC). development_area, tasks ile aynı listedir.
+  // M5: specialist entries. entry_date is the date of the observation (chosen by the specialist) and,
+  // like the other dates, is stored as YYYY-MM-DD; M8 selects the week's entries by this column.
+  // created_at is when the entry was saved. is_edited and updated_at change together: 0 and empty
+  // for an entry that was not edited, 1 and set for an edited entry (FR-M5-05, the last CHECK);
+  // updated_at has the same format as CURRENT_TIMESTAMP (UTC). development_area uses the same list as tasks.
   db.run(`CREATE TABLE IF NOT EXISTS specialist_entries (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     child_id INTEGER NOT NULL REFERENCES users(id),
@@ -114,11 +113,11 @@ db.serialize(() => {
     uploaded_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
   )`);
 
-  // M8: AI özeti geri bildirimi (FR-M8-06). Özetin kendisi saklanmaz, sadece kimin hangi
-  // çocuğun hangi haftasını nasıl puanladığı. week_start her zaman o haftanın Pazartesi'sidir
-  // (API getWeekRange ile çevirir, CHECK de bunu zorlar; strftime('%w') Pazartesi için '1'),
-  // böylece aynı hafta hep aynı satıra düşer. UNIQUE sayesinde bir kişi bir haftayı bir kez
-  // puanlar; tekrar puanlarsa satır güncellenir ve created_at son puanın zamanı olur.
+  // M8: feedback on the AI summary (FR-M8-06). The summary itself is not stored here, only who rated
+  // which week of which child and how. week_start is always the Monday of that week (the API
+  // converts it with getWeekRange, and the CHECK enforces it; strftime('%w') is '1' for Monday),
+  // so the same week always lands on the same row. Thanks to UNIQUE a person rates a week once;
+  // rating again updates the row, and created_at becomes the time of the last rating.
   db.run(`CREATE TABLE IF NOT EXISTS ai_feedback (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     child_id INTEGER NOT NULL REFERENCES users(id),

@@ -1,17 +1,17 @@
 import { ROLE_HOME } from './roles.js'
 
-// Sadece uygulama içi ve güvenli karakterlerden oluşan yollar kabul edilir: tek bir "/" ile
-// başlar ("//" başka bir siteyi gösterir) ve ters eğik çizgi, boşluk, tab ya da satır sonu
-// içermez. Tarayıcılar "\" karakterini "/" gibi okur ve URL'deki tab ile satır sonlarını
-// siler; yani "/\evil.example.com" ve "/<tab>/evil.example.com" aslında "//evil.example.com"
-// demektir. Güvenli karakterler RFC 3986'daki yol karakterleridir (harf, rakam, - . _ ~ ! $ &
-// ' ( ) * + , ; = : @, %-kodlamaları ve /); başka her şey reddedilir.
+// Only in-app paths made of safe characters are accepted: the path starts with a single "/"
+// ("//" points to another site) and contains no backslash, space, tab or line break.
+// Browsers read "\" as "/" and remove tabs and line breaks from URLs, so
+// "/\evil.example.com" and "/<tab>/evil.example.com" really mean "//evil.example.com".
+// The safe characters are the path characters of RFC 3986 (letters, digits, - . _ ~ ! $ &
+// ' ( ) * + , ; = : @, %-encodings and /); everything else is rejected.
 const SAFE_PATH = /^\/(?!\/)[\w\-.~!$&'()*+,;=:@%/]*$/
 
-// Giriş sonrası nereye gidileceği: kullanıcı korumalı bir sayfadan login'e atıldıysa orası,
-// yoksa rolünün ana sayfası. Hedef URL'den değil, yalnızca React Router'ın location.state'inden
-// okunur (URL parametresi açık yönlendirme riski taşır) ve sadece güvenli bir uygulama içi yol
-// kabul edilir. search ve hash, güvenli bir yolun ardına eklendiği için hedef siteyi değiştiremez.
+// Where to go after login: the protected page the user was sent to the login page from, otherwise
+// the role's home page. The target is read only from React Router's location.state, never from the
+// URL (a URL parameter is an open-redirect risk), and only a safe in-app path is accepted. search
+// and hash are added after a safe path, so they cannot change the target site.
 export function afterLoginPath(user, location) {
   const from = location?.state?.from
   const path = from?.pathname

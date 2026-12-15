@@ -6,7 +6,7 @@
 }
 
 .schedule-page section {
-  /* Padding ve kenarlık genişliğin içinde: form kartı (.card) mobilde sayfayı yana taşırmaz */
+  /* Padding and border inside the width: the form card (.card) does not overflow on mobile */
   box-sizing: border-box;
   width: 100%;
   max-width: 640px;
@@ -18,7 +18,7 @@
   color: var(--text-h);
 }
 
-/* Çocuğun program sayfasında bölüm başlığının altındaki tarih aralığı */
+/* The date range under the section heading on the child's schedule page */
 .week-range {
   margin: 0 0 8px;
   font-size: 0.9em;
@@ -47,7 +47,7 @@
   gap: 16px;
 }
 
-/* Gönder butonu formun genişliğinde değil, girişler ve belgeler sayfasındaki gibi solda */
+/* The submit button sits on the left, not full width, as on the entries and documents pages */
 .event-form button[type='submit'] {
   justify-self: start;
 }
@@ -67,13 +67,13 @@
   color: var(--text-h);
 }
 
-/* Yazı tipi, renkler, kenarlık ve köşeler ortak stillerden (index.css) gelir; burada sadece iç boşluk */
+/* Font, colours, border and corners come from the shared styles (index.css); only the padding is set here */
 .form-field input,
 .form-field select {
   padding: 8px 10px;
 }
 
-/* Dar ekranlarda (ör. 375px) üç hafta butonu tek satıra sığsın */
+/* On narrow screens (e.g. 375px) the three week buttons fit on one line */
 @media (max-width: 420px) {
   .week-nav-buttons {
     gap: 6px;

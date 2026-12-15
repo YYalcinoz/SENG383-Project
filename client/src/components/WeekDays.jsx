@@ -2,14 +2,14 @@ import { timeOf } from '../utils/events.js'
 import { formatDay, weekDays } from '../utils/week.js'
 import './WeekDays.css'
 
-// Bir haftanın günleri, Pazartesi'den Pazar'a; her günün altında o günün etkinlikleri
-// (saat ve başlık). Haftalık program sayfasında ve çocuğun program sayfasında kullanılır.
+// The days of one week, Monday to Sunday, each with that day's events (time and title).
+// Used on the weekly schedule page and on the child's schedule page.
 //
-// events: o haftanın etkinlikleri, byDateAndTime ile sıralı
-// showEmptyDays: false ise etkinliği olmayan günler hiç gösterilmez
-// dayHeading: günlerin başlık seviyesi; sayfanın başlık sırası atlanmasın diye ayarlanabilir
-// today: bugünün tarihi (YYYY-MM-DD); o gün vurgulanır, görünür bir "Today" etiketi ve
-//   aria-current="date" alır. Etiket başlığın dışındadır, böylece günün adı ("Fri 20 Nov") değişmez.
+// events: the week's events, sorted with byDateAndTime
+// showEmptyDays: if false, days without events are not shown at all
+// dayHeading: the heading level of the days; can be set so the page's heading order has no gap
+// today: today's date (YYYY-MM-DD); that day is highlighted and gets a visible "Today" label and
+//   aria-current="date". The label is outside the heading, so the day's name ("Fri 20 Nov") does not change.
 export default function WeekDays({
   weekStart,
   events,
@@ -32,7 +32,7 @@ export default function WeekDays({
         >
           <div className="week-day-heading">
             <DayHeading id={`day-${day}`}>{formatDay(day)}</DayHeading>
-            {/* Sadece renge güvenilmesin diye bugün yazıyla da belirtilir */}
+            {/* Today is also said in words, so that colour is not the only sign */}
             {day === today && <span className="today-label">Today</span>}
           </div>
           {dayEvents.length === 0 ? (
@@ -42,7 +42,7 @@ export default function WeekDays({
               {dayEvents.map((e) => (
                 <li key={e.id}>
                   <span className="event-time">{timeOf(e)}</span>
-                  {/* Düz metin olarak gösterilir, HTML olarak eklenmez */}
+                  {/* Shown as plain text, never inserted as HTML */}
                   <span className="event-title">{e.title}</span>
                   <span className="event-type">{e.eventType}</span>
                 </li>

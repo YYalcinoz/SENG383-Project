@@ -31,29 +31,29 @@ function ChildSchedule({ childId }) {
   const childState = useChild(childId)
   const home = ROLE_HOME[user.role]
 
-  // Adresteki hafta geçersizse yok sayılır ve backend bu haftayı döner
+  // If the week in the address is invalid, it is ignored and the backend returns this week
   const weekParam = searchParams.get('week')
   const requestedWeek = isValidDate(weekParam) ? weekParam : null
 
   const base = `/api/children/${encodeURIComponent(childId)}/schedule`
   const path = requestedWeek ? `${base}?weekStart=${encodeURIComponent(requestedWeek)}` : base
 
-  // Haftanın etkinlikleri: { path, status: 'ready' | 'error', weekStart?, events?, message? }.
-  // path, sonucun hangi çocuğa ve haftaya ait olduğunu tutar; hafta değişince eski
-  // haftanın etkinlikleri bir an bile gösterilmez.
+  // The week's events: { path, status: 'ready' | 'error', weekStart?, events?, message? }.
+  // path keeps which child and week the result belongs to; when the week changes, the old
+  // week's events are never shown, not even for a moment.
   const [result, setResult] = useState(null)
   const [form, setForm] = useState(EMPTY_FORM)
   const [formError, setFormError] = useState('')
   const [notice, setNotice] = useState('')
-  // İstek sürerken buton kapalı, ikinci istek atılmaz
+  // While the request runs the button is disabled and no second request is sent
   const [busy, setBusy] = useState(false)
-  // Hafta butonlarından biriyle geçilince true olur; yeni hafta gelince odak başlığa taşınır
+  // Becomes true when one of the week buttons is used; when the new week arrives, focus moves to the heading
   const weekHeading = useRef(null)
   const focusWeekHeading = useRef(false)
 
   useEffect(() => {
     if (!validId) return
-    // Sayfa cevaptan önce kapanırsa ya da hafta değişirse gelen cevap state'e yazılmaz
+    // If the page closes or the week changes before the answer, the answer is not written to state
     let ignore = false
 
     apiFetch(path)
@@ -76,9 +76,9 @@ function ChildSchedule({ childId }) {
 
   const load = result?.path === path ? result : { status: 'loading' }
 
-  // Hafta yüklenirken butonlar ekrandan kalkar ve klavye odağı sayfanın başına düşer.
-  // Yeni hafta gelince odak hafta başlığına taşınır, ekran okuyucu yeni tarihleri okur.
-  // Etkinlik başka bir haftaya eklendiğinde odak formda kalır (orada bayrak konmaz).
+  // While a week loads, the buttons leave the screen and keyboard focus falls to the top of the page.
+  // When the new week arrives, focus moves to the week heading and a screen reader reads the new dates.
+  // When an event is added to another week, focus stays in the form (no flag is set there).
   useEffect(() => {
     if (load.status === 'loading' || !focusWeekHeading.current) return
     focusWeekHeading.current = false
@@ -91,7 +91,7 @@ function ChildSchedule({ childId }) {
     setSearchParams({ week: weekStart })
   }
 
-  // ?week= kaldırılır; parametre yokken sunucu içinde bulunulan haftayı döner
+  // ?week= is removed; without the parameter the server returns the current week
   function goToThisWeek() {
     focusWeekHeading.current = true
     setNotice('')
@@ -105,10 +105,10 @@ function ChildSchedule({ childId }) {
 
   async function handleAdd(event) {
     event.preventDefault()
-    if (busy) return // çift tıklama ikinci bir istek atmasın
+    if (busy) return // a double click must not send a second request
     setNotice('')
 
-    // Eksik alanlar istek atılmadan gösterilir (FR-M3-02); biçim hataları backend'den gelir
+    // Missing fields are shown without sending a request (FR-M3-02); format errors come from the backend
     if (!form.title.trim()) return setFormError('Title is required')
     if (!form.eventDate) return setFormError('Date is required')
     if (!form.startTime) return setFormError('Start time is required')
@@ -127,7 +127,7 @@ function ChildSchedule({ childId }) {
           eventType: form.eventType,
         },
       })
-      // Bozuk bir cevap form hatası olarak gösterilir; form ve liste değişmez
+      // A broken answer is shown as a form error; the form and the list do not change
       const created = data?.event
       if (!isEvent(created)) throw new Error('Unexpected response from the server')
       setForm(EMPTY_FORM)
@@ -137,18 +137,18 @@ function ChildSchedule({ childId }) {
       if (load.status === 'ready' && createdWeek === load.weekStart) {
         setResult((prev) => ({ ...prev, events: [...prev.events, created].sort(byDateAndTime) }))
       } else {
-        // Başka bir haftaya eklendi: o haftaya geçilir, böylece yeni etkinlik hemen görünür
+        // Added to another week: the page moves to that week, so the new event is visible at once
         setSearchParams({ week: createdWeek })
       }
     } catch (err) {
-      // Backend mesajı olduğu gibi gösterilir (ör. "End time must be after the start time")
+      // The backend message is shown as it is (e.g. "End time must be after the start time")
       setFormError(err.message)
     } finally {
       setBusy(false)
     }
   }
 
-  // Önce çocuk, sonra hafta hatası gösterilir (geçersiz id'de hiç istek atılmaz)
+  // The child's error comes first, then the week's (with an invalid id no request is sent at all)
   const pageError =
     childState.status === 'error' ? childState.error : load.status === 'error' ? load.message : null
 
@@ -191,7 +191,7 @@ function ChildSchedule({ childId }) {
                 <button type="button" onClick={() => goToWeek(addDays(load.weekStart, -7))}>
                   ‹ Previous week
                 </button>
-                {/* Bu haftadayken kapalı: düğmeler yer değiştirmesin diye gizlenmez */}
+                {/* Disabled while on this week: not hidden, so the buttons do not move */}
                 <button type="button" onClick={goToThisWeek} disabled={showingThisWeek}>
                   This week
                 </button>
@@ -208,7 +208,7 @@ function ChildSchedule({ childId }) {
 
       <section className="card" aria-labelledby="add-title">
         <h3 id="add-title">Add an event</h3>
-        {/* noValidate: kontrolü tarayıcı yerine biz yapıyoruz, mesaj hep aynı yerde çıksın */}
+        {/* noValidate: we check the fields ourselves, so the message always appears in one place */}
         <form className="event-form" onSubmit={handleAdd} noValidate>
           <div className="form-field">
             <label htmlFor="event-title">Title</label>

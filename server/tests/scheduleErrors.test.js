@@ -1,7 +1,7 @@
 process.env.DB_PATH = ':memory:';
 
-// Spy app'ten ÖNCE kurulmalı: routes/schedule.js yüklenirken `all`'u helpers'tan kopyalar,
-// sonradan kurulan bir spy route'taki kopyayı değiştirmez ve test boşa geçer
+// The spy must be set up BEFORE the app: routes/schedule.js copies `all` from helpers when it
+// loads, so a spy set up later does not change the route's copy and the test would pass for nothing
 const helpers = require('../src/db/helpers');
 const allSpy = jest.spyOn(helpers, 'all');
 
@@ -28,7 +28,7 @@ afterAll((done) => {
 
 test('an unexpected error in the schedule routes returns 500 as JSON, without details', async () => {
   allSpy.mockRejectedValueOnce(new Error('SQLITE_ERROR: secret detail'));
-  // Hata handler'ı 500'leri console.error ile yazar; test çıktısını kirletmesin
+  // The error handler writes 500s with console.error; keep the test output clean
   jest.spyOn(console, 'error').mockImplementation(() => {});
 
   const res = await request(app)
