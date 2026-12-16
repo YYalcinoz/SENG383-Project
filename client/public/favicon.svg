@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Team Helix">
   <rect width="64" height="64" rx="14" fill="#0f172a"/>
-  <!-- basamaklar -->
+  <!-- rungs -->
   <g stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round">
     <path d="M19.3 14h25.4M14 32h36M19.3 50h25.4"/>
   </g>
-  <!-- iki sarmal iplik; üstteki kesişimde turuncu, alttakinde turkuaz öne geçer -->
+  <!-- two twisted strands; the orange one is in front at the upper crossing, the teal one at the lower -->
   <g fill="none" stroke-width="5.5" stroke-linecap="round">
     <path stroke="#2dd4bf" d="M14 8C14 20 50 20 50 32C50 44 14 44 14 56"/>
     <path stroke="#fbbf24" d="M50 8C50 20 14 20 14 32C14 44 50 44 50 56"/>

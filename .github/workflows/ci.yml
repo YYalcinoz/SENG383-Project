@@ -6,11 +6,11 @@ on:
   pull_request:
     branches: [main]
 
-# Workflow yalnızca kodu okur; GITHUB_TOKEN'a yazma izni verilmez
+# The workflow only reads the code; GITHUB_TOKEN gets no write permission
 permissions:
   contents: read
 
-# Aynı PR'a yeni bir commit gelince eski çalışma iptal edilir, CI boşa uğraşmaz
+# A new commit on the same PR cancels the old run, so CI does not do useless work
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -57,7 +57,7 @@ jobs:
         run: npm run build
         working-directory: client
 
-      # Testler kırmızı olsa da çalışır, böylece ne kadar kod test edildiği her zaman görünür
+      # Runs even when the tests fail, so the coverage is always shown
       - name: Write coverage summary
         if: ${{ !cancelled() }}
         run: node .github/scripts/coverage-summary.mjs server/coverage client/coverage
@@ -96,7 +96,7 @@ jobs:
         run: npx playwright install --with-deps chromium
         working-directory: e2e
 
-      # Playwright backend'i (kendi seed'li veritabanıyla) ve frontend'i kendisi başlatır
+      # Playwright starts the backend (with its own seeded database) and the frontend itself
       - name: Run end-to-end tests
         run: npm test
         working-directory: e2e
