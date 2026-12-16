@@ -2,7 +2,7 @@
 
 **Team name:** Team Helix  
 **Version:** ☐ First version (Week 6) ☒ Final (Week 10)  
-**Last updated:** 2026-12-06
+**Last updated:** 2026-12-16
 
 ---
 
@@ -646,25 +646,25 @@ sequenceDiagram
 
 ## 6. User Interface
 
-All screens are screenshots taken from the application (desktop width, light theme, demo seed data: Selin, Deniz and Burak). They replace the wireframes drawn before the screens were built; the "Kind" column shows that every wireframe has been replaced.
+All screens are screenshots taken from the application (desktop width, light theme, demo seed data: Selin, Deniz and Burak). They replace the wireframes drawn before the screens were built.
 
 The pages follow the browser's light or dark color scheme.
 
-| Screen | Image | Kind | Module |
-|---|---|---|---|
-| Login | ![Login](img/login.png) | Screenshot | M1 |
-| Parent home | ![Parent home](img/parent-home.png) | Screenshot | M1 |
-| Specialist home | ![Specialist home](img/specialist-home.png) | Screenshot | M1 |
-| Child home | ![Child home](img/child-home.png) | Screenshot | M1 |
-| Linked specialists (parent) | ![Linked specialists](img/linked-specialists.png) | Screenshot | M2 |
-| Weekly schedule (parent and specialist; today is highlighted) | ![Weekly schedule](img/schedule.png) | Screenshot | M3 |
-| My schedule (child) | ![My schedule](img/my-schedule.png) | Screenshot | M3 |
-| Tasks (parent and specialist) | ![Tasks](img/tasks.png) | Screenshot | M4 |
-| My tasks (child) | ![My tasks](img/my-tasks.png) | Screenshot | M4 |
-| Specialist entries (specialist, with "Edit" on their own entries) | ![Specialist entries](img/entries.png) | Screenshot | M5 |
-| Documents (parent and specialist) | ![Documents](img/documents.png) | Screenshot | M6 |
-| Weekly statistics | ![Weekly statistics](img/weekly-statistics.png) | Screenshot | M7 |
-| AI summary (parent; mock mode) | ![AI summary](img/summary.png) | Screenshot | M8 |
+| Screen | Image | Module |
+|---|---|---|
+| Login | ![Login](img/login.png) | M1 |
+| Parent home | ![Parent home](img/parent-home.png) | M1 |
+| Specialist home | ![Specialist home](img/specialist-home.png) | M1 |
+| Child home | ![Child home](img/child-home.png) | M1 |
+| Linked specialists (parent) | ![Linked specialists](img/linked-specialists.png) | M2 |
+| Weekly schedule (parent and specialist; today is highlighted) | ![Weekly schedule](img/schedule.png) | M3 |
+| My schedule (child) | ![My schedule](img/my-schedule.png) | M3 |
+| Tasks (parent and specialist) | ![Tasks](img/tasks.png) | M4 |
+| My tasks (child) | ![My tasks](img/my-tasks.png) | M4 |
+| Specialist entries (specialist, with "Edit" on their own entries) | ![Specialist entries](img/entries.png) | M5 |
+| Documents (parent and specialist) | ![Documents](img/documents.png) | M6 |
+| Weekly statistics | ![Weekly statistics](img/weekly-statistics.png) | M7 |
+| AI summary (parent; mock mode) | ![AI summary](img/summary.png) | M8 |
 
 ---
 
@@ -705,3 +705,4 @@ The pages follow the browser's light or dark color scheme.
 | 2026-12-08 | M8: the last summary of each week and role is stored (`ai_summaries`) and used again while its input is the same; `cached` and `generatedAt` in the summary; the page shows when the summary was written | Zeynep Dila Tetik |
 | 2026-12-09 | M2: the children and linked specialists are shown in Turkish alphabetical order, and both pages check the answer of the API | Yağız Yalçınöz |
 | 2026-12-10 | M5: an entry being added or edited is kept through an expired session and filled in again after the login; logout removes it | Yağız Yalçınöz |
+| 2026-12-16 | New screenshots of every screen for v1.0; the "Kind" column of the user interface table removed | Yağız Yalçınöz |
