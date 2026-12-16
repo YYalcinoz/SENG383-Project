@@ -11,7 +11,7 @@ const db = new sqlite3.Database(dbPath, (err) => {
   console.log('Successfully connected to the SQLite database.');
 });
 
-// Tablolar (roller: parent, specialist, child)
+// Tables (roles: parent, specialist, child)
 db.serialize(() => {
   // SQLite does not enforce foreign keys by default; they must be turned on for every connection
   db.run('PRAGMA foreign_keys = ON');
