@@ -22,9 +22,26 @@ Notes for the authors (delete each note when the section is written):
 
 ## 1. Introduction
 
-<!-- Yağız. Half a page. The problem (parents, specialists and the child share no common place for the child's
-development), the goal of the platform, the three roles (parent, specialist, child) and the eight modules
-in one short list (M1 … M8 with one line each, as in the README). -->
+Parents, specialists (teachers, psychologists, doctors, special education teachers, coaches) and the child usually follow the child's development in different places: a notebook at home, notes at school, messages between people. Nobody sees the whole week, and what one person observes often does not reach the others.
+
+The AI-Assisted Child Development Platform brings these people together around one shared schedule, task list and record of observations for each child. An AI component summarizes the week's records for each reader according to their role. The AI only supports decisions: every summary is labelled as AI-generated, links to the records it is based on, and never gives a diagnosis.
+
+The platform has three roles:
+
+- **Parent:** owns the child's data, sees all records and decides which specialists are linked to the child.
+- **Specialist:** works only with the children linked to them and adds events, tasks, observations and documents.
+- **Child:** sees their own schedule and tasks and marks tasks as done.
+
+It has eight modules:
+
+- **M1 – Login and roles:** login and logout; every role sees only its own screens.
+- **M2 – Linking specialists:** a parent links a specialist to their child by email and unlinks them.
+- **M3 – Weekly schedule:** the child's week with events from parents and specialists.
+- **M4 – Tasks:** tasks for the child, which the child marks as done.
+- **M5 – Specialist entries:** dated observations from linked specialists.
+- **M6 – Documents:** PDF and image files about the child, such as reports.
+- **M7 – Weekly statistics:** how many of the week's tasks were done, in total and for each development area.
+- **M8 – Role-based AI summary:** a summary of the child's week, different for parents and specialists.
 
 ## 2. Requirements
 
@@ -37,14 +54,27 @@ Could requirements that are not implemented (SRS, section 2) with one line each 
 
 ### 3.1 Overview
 
-<!-- Yağız. The stack (React/Vite, Express, SQLite, JWT) and how the parts talk to each other, in a few
-sentences. Link to the SDD architecture section. -->
+The platform is a client–server web application. A React single-page application (built with Vite) runs in the browser and talks only to an Express REST API under `/api`, with JSON and a JWT in every request. The backend checks the user's access on every request, stores the data in one SQLite file and the uploaded documents in a folder next to it, and is the only part that calls the AI service (the Gemini API). So the API key never reaches the browser, and the AI only receives records the user may see. In the tests and in CI the AI runs in a mock mode, so no test depends on an outside service.
+
+The backend listens only on `127.0.0.1` by default, so other devices on the network cannot reach the API. All endpoints about a child share the prefix `/api/children/:childId/...`, so one access check covers every module.
+
+See [SDD, section 1](SDD.md#1-architecture-overview) for the diagram and the technology stack.
 
 ### 3.2 Access control
 
-<!-- Yağız. The chain authenticate → requireRole → requireChildAccess, why the backend is the real check and
-the frontend only hides what a role cannot use, and the protections of the login (rate limits, same
-response time for unknown emails). Link to the SDD. -->
+Every protected request passes through three checks on the backend:
+
+1. `authenticate` verifies the JWT. Without a valid token the answer is 401.
+2. `requireRole` checks that the user's role may use the endpoint, for example that a child cannot see documents. Otherwise the answer is 403.
+3. `requireChildAccess` checks in the database that the user may access the child in the URL: the parent must be the child's parent, a specialist must be linked to the child, and a child may only see their own data.
+
+The link is checked in the database on every request and not stored in the token, so a specialist loses access as soon as the parent unlinks them, even while their token is still valid. A child that does not exist gets the same 403 as a child the user may not access, so the API does not reveal which child ids exist.
+
+The backend is the real check. The frontend only hides what a role cannot use, so that the screens stay simple; a user who calls the API directly gets the same 403. The tests check this too: they call the API directly as a user without access and expect 403.
+
+The login is protected in several ways. Passwords are stored as bcrypt hashes. After 10 failed attempts from one IP address in 15 minutes the login answers 429; the limit is per IP and not per email, so nobody can lock another user out. For an unknown email the backend still checks a password against a dummy hash, so the response time does not reveal which emails are registered. The token is signed with HS256, expires after 2 hours, and after the login the app only returns to a page inside the app (no open redirect). There is no sign-up page: the accounts are created by the seed script.
+
+See [SDD, access control](SDD.md#access-control) and [rate limits](SDD.md#rate-limits) for the details and the error responses.
 
 ### 3.3 AI module
 
@@ -63,7 +93,15 @@ screenshot from docs/img. Each module owner writes their own:
 
 ### M1 – Login and roles
 
+A user logs in with their email and password and lands on the home page of their role: a parent sees their children, a specialist the children linked to them, and a child their own modules. A page of another role cannot be opened, and "Log out" ends the session. When the token expires during work, the app goes to the login page and returns to the same page after the login; an entry being written is kept and filled in again (M5).
+
+![Parent home page](img/parent-home.png)
+
 ### M2 – Linking specialists
+
+A parent links a registered specialist to their child by typing the specialist's email, and unlinks them after a confirmation step. The specialist then sees the child in their list and can work with the child's records in every module. Since each answer tells whether an email belongs to a specialist, failed attempts are limited to 20 per parent in 15 minutes. Only the parent sees the list of linked specialists, because only the parent links and unlinks them. Names are shown in Turkish alphabetical order.
+
+![Linked specialists page](img/linked-specialists.png)
 
 ### M3 – Weekly schedule
 
@@ -72,6 +110,10 @@ screenshot from docs/img. Each module owner writes their own:
 ### M5 – Specialist entries
 
 ### M6 – Documents
+
+Parents and linked specialists upload PDF, PNG and JPEG files of at most 10 MB for a child, see who uploaded each file and when, and open or download it. A child does not see documents. Uploaded files are the riskiest input of the platform, so the design is careful with them: the type is checked from the file's content and not from its name, the file is stored under a random name, and it is always opened with its stored type, never as HTML, so an uploaded file cannot run scripts in the app.
+
+![Documents page](img/documents.png)
 
 ### M7 – Weekly statistics
 
