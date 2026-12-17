@@ -128,16 +128,38 @@ the tests (breaking the code on purpose to see that a test fails), and the Depen
 
 ## 6. Project Management
 
-<!-- Yağız. One-week sprints that follow the course weeks, Jira (epics as work packages, one task = one
-branch = one pull request), the releases (v0.0, v0.1, v0.2, v1.0), the main changes to the plan, and a
-short summary of the retrospective. Link to the PMP. -->
+We worked in nine one-week sprints (Monday–Sunday) that followed the course weeks, from Sprint 1 (19 Oct) to Sprint 9 (14–20 Dec). Every sprint had a goal and ended with a deliverable of the course: a PMP section, a release or an evaluation.
+
+The work was planned and tracked in Jira (Scrum template, board columns To Do → In Progress → In Review → Done). Each module, each document and each PMP section was an epic with one owner, so it was always clear who answered for what. Every task had its own branch and pull request, both named with the task's key, so Jira showed the pull request and its checks on the task. A teammate reviewed every pull request, and a Jira automation moved the task to Done when its pull request was merged into `main`.
+
+| Release | Date | Content |
+|---|---|---|
+| v0.0 | 31 Oct 2026 | Walking skeleton: React frontend, Express backend, SQLite database, CI and README |
+| v0.1 | 22 Nov 2026 | M1–M4 complete, first end-to-end test in CI |
+| v0.2 | 6 Dec 2026 | All eight modules complete, end-to-end tests for the three critical flows |
+| v1.0 | 20 Dec 2026 | An end-to-end test for each module, fixes from the code review, UI polish, final documents |
+
+The main changes to the plan were:
+
+- **M5, M6 and M8 started one sprint later.** Sprint 5 fell in the midterm exam week, so its scope was limited to finishing M1–M4 and releasing v0.1. The three modules were still complete for v0.2, as planned.
+- **Tasks were taken over in Sprint 6.** Two tasks had not started by the last day of the sprint; the project manager took them over and recorded this in Jira, so the sprint ended with all its tasks done.
+- **A late delivery in Sprint 7 changed how we worked.** A task merged on the last day left no time to fix what a review finds. From Sprint 8 on, every task had a draft pull request by the middle of the sprint, delays were reported by Wednesday, and tasks had priorities.
+- **Review findings became tasks.** A review of the whole code base at the end of Sprint 6 found no serious problem; its 16 Low and Medium findings were fixed as small, separate tasks in Sprints 7 and 8.
+- **The last sprint made no risky changes.** After the course schedule set v1.0 for 20 Dec and the lab evaluation for 21 Dec, all features were finished in Sprint 8, and Sprint 9 only prepared the release, the documents and the demo.
+
+The retrospective after Sprint 8 found that the one-task-one-pull-request rule, epics as work packages and reviews before merging worked well; the reviews stopped several problems before they reached `main`. We would write a description with the expected result for every task when it is created (62 of 100 tasks had none), move every task to "In Progress" when the work starts, and use priorities and rough estimates from the start, so that a full sprint shows early.
+
+See the [PMP](PMP.md) for the sprint plan, the progress reviews and the full retrospective.
 
 ## 7. Use of AI in Development
 
-<!-- Everyone adds one concrete example, Yağız puts them together. How AI tools were used during the
-project (for example reviews, finding problems, writing tests), what was checked by hand, a suggestion
-that was tried and NOT used (for example tar 8, which broke the sqlite3 install), and that the decisions
-stayed with the team. Honest and concrete: neither "the AI wrote everything" nor "we did not use AI". -->
+We used AI tools during the whole project, but as a helper and not as a member of the team: every change went through a teammate's review and CI like any other, and the decisions stayed with the team.
+
+**Yağız (project manager; M1, M2, M6):** I used Claude, an AI assistant, for most of my work: to review the teammates' pull requests, to prepare my own changes as patches, and to check the documents against the code. I read every patch, applied and tested it on my own computer, and wrote the commit and the pull request myself. The reviews went further than reading the diff: the AI ran the tests, broke the code on purpose to see whether a test notices it (mutation testing), and opened the pages in a real browser, in light and dark mode and at phone width. This found real problems. For example, a test for the cached AI summary passed even when the cache was turned off, because the mock text and the shown time stay the same; the test was changed to check the `cached` field in the API's answer.
+
+The AI also made mistakes, and checking its work by hand mattered. It suggested forcing `tar` 8 to close the Dependabot alerts in `tar`; this broke the install of `sqlite3`, which requires `tar` 7, so we did not use it and dismissed the alerts with a reason instead. A count of our Jira tasks was wrong because the export left out two tasks without an epic, and the translation of the code comments into English missed seven comments in YAML and SVG files, which a later search of the whole repository found.
+
+<!-- Zeynep and Kerem: add your example here (what you used AI for, what you checked yourself, one suggestion you did not use). -->
 
 ## 8. Final Evaluation and Demo
 
@@ -145,8 +167,19 @@ stayed with the team. Honest and concrete: neither "the AI wrote everything" nor
 
 ## 9. Lessons Learned and Future Work
 
-<!-- Everyone adds at least one point. What we learned and what we would do differently (technical and
-teamwork), and the future work: the five Could requirements and anything else that came up. -->
+### Lessons learned
+
+- **Yağız:** Designing access control once, in the backend, paid off. Because every endpoint about a child goes through the same database check, each new module was protected from its first line, and a specialist loses access the moment they are unlinked. Checking the same rule in the end-to-end tests by calling the API directly, and not only through the pages, found a test that only checked the interface.
+- **Yağız:** Reviews are worth the time when they run the code. Most problems the reviews found were not visible in the diff, only when the tests were broken on purpose or the page was opened in a browser.
+
+<!-- Zeynep and Kerem: add at least one point each. -->
+
+### Future work
+
+- The five Could requirements: the monthly view (FR-M3-06), the "Overdue" label (FR-M4-09), sharing an entry with chosen specialists (FR-M5-07), the edit history of an entry (FR-M5-08) and AI task suggestions (FR-M8-10).
+- Writing the AI summaries in the background: the free tier of the Gemini API often needs more than our 15-second timeout, so a paid tier, or summaries written in the background and shown when ready, would make the live mode usable.
+- A longer session without logging in again: the token expires after 2 hours and there is no refresh token.
+- Running the platform on a server for real users, with a server database, HTTPS and backups, instead of the local SQLite file.
 
 ## 10. Team Contributions
 
