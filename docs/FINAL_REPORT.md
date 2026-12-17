@@ -177,7 +177,7 @@ The AI also made mistakes, and checking its work by hand mattered. It suggested 
 ### Future work
 
 - The five Could requirements: the monthly view (FR-M3-06), the "Overdue" label (FR-M4-09), sharing an entry with chosen specialists (FR-M5-07), the edit history of an entry (FR-M5-08) and AI task suggestions (FR-M8-10).
-- Writing the AI summaries in the background: the free tier of the Gemini API often needs more than our 15-second timeout, so a paid tier, or summaries written in the background and shown when ready, would make the live mode usable.
+- Writing the AI summaries in the background: on the free tier of the Gemini API, the larger models (`gemini-3.6-flash` to `gemini-3.8-flash`) often needed more than our 15-second timeout, so we use `gemini-3.5-flash-lite`; summaries written in the background and shown when ready would let a larger model be used.
 - A longer session without logging in again: the token expires after 2 hours and there is no refresh token.
 - Running the platform on a server for real users, with a server database, HTTPS and backups, instead of the local SQLite file.
 
