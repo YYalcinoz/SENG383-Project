@@ -2,7 +2,7 @@
 
 **Team name:** Team Helix  
 **Version:** ☐ First version (Week 6) ☒ Final (Week 10)  
-**Last updated:** 2026-12-16
+**Last updated:** 2026-12-17
 
 ---
 
@@ -100,7 +100,7 @@ When the token expires, the next request gets 401 and the app goes to the login 
 
 In tests (`NODE_ENV=test`) the mode is always `mock`, whatever `.env` says, so tests and CI never call the external API. The server does not start, and says what is wrong, if `AI_MODE` has any value other than `mock` or `gemini` (so a typo does not silently fall back to the mock), or if `AI_MODE=gemini` and `GEMINI_API_KEY` is missing.
 
-**Configuration.** `AI_MODE`, `GEMINI_API_KEY` and `GEMINI_MODEL` are read from `server/.env`. The model name is not written in the code, because Gemini model names change often; `server/.env.example` suggests one from the Gemini documentation (`gemini-3.6-flash` in November 2026), and it must be one that the key's tier may use. The SDK is pinned to an exact version (`@google/genai` 3.2.0) and is loaded only in `gemini` mode, so the mock mode, the tests and CI never load it. `src/index.js` calls `assertAiConfig()` before the app starts. The call sends only the model, the prompt and the records: `temperature`, `topP` and `topK` are not sent, because the current Gemini models should run with their default values. The API key stays on the backend: it is never sent to the frontend and never committed, since `.env` is in `.gitignore`. On the Gemini API's free tier, Google may use the prompts and responses to improve its products, and human reviewers may read them; this is acceptable only because all data in the system is synthetic (NFR-03), and no real personal data may be sent.
+**Configuration.** `AI_MODE`, `GEMINI_API_KEY` and `GEMINI_MODEL` are read from `server/.env`. The model name is not written in the code, because Gemini model names change often; `server/.env.example` suggests one from the Gemini documentation (`gemini-3.5-flash-lite` since December 2026: during the demo preparation, `gemini-3.6-flash`, `gemini-3.7-flash` and `gemini-3.8-flash` took 20 to 90 seconds or returned 503 on the free tier, while `gemini-3.5-flash-lite` wrote a weekly summary in about 3 seconds, well under the 15-second timeout), and it must be one that the key's tier may use. The SDK is pinned to an exact version (`@google/genai` 3.2.0) and is loaded only in `gemini` mode, so the mock mode, the tests and CI never load it. `src/index.js` calls `assertAiConfig()` before the app starts. The call sends only the model, the prompt and the records: `temperature`, `topP` and `topK` are not sent, because the current Gemini models should run with their default values. The API key stays on the backend: it is never sent to the frontend and never committed, since `.env` is in `.gitignore`. On the Gemini API's free tier, Google may use the prompts and responses to improve its products, and human reviewers may read them; this is acceptable only because all data in the system is synthetic (NFR-03), and no real personal data may be sent.
 
 **Prompts (FR-M8-03, FR-M8-04).** There is one prompt for parents and one for specialists:
 
@@ -710,3 +710,4 @@ The pages follow the browser's light or dark color scheme.
 | 2026-12-16 | New screenshots of every screen for v1.0; the "Kind" column of the user interface table removed | Yağız Yalçınöz |
 | 2026-12-16 | Final check of M1, M2 and M6 against the code: frontend components of M1 and M6, no sign-up, the same login time for unknown emails, HS256 only and the page after the login | Yağız Yalçınöz |
 | 2026-12-16 | Final check of M3, M5 and M8 against the code: `utils/entries.js`, the week in the address and "Try again" on the summary page, and one copy of a page for each child | Zeynep Dila Tetik |
+| 2026-12-17 | M8: the suggested Gemini model is now `gemini-3.5-flash-lite`, because the other models were too slow on the free tier for the 15-second timeout | Zeynep Dila Tetik |
