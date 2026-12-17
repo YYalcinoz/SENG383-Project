@@ -21,7 +21,7 @@ A web-based decision support platform that brings parents, specialists and child
 | M7 – Weekly statistics | Ready | Parents and linked specialists see how many of a child's tasks were done in a week, in total and for each development area (for example "3 / 4, 75%"), and move between weeks. A child does not see statistics. |
 | M8 – Role-based AI summary | Ready | Parents and linked specialists see an AI summary of a child's week, labelled "AI-generated", with links to the records it is based on, and rate it as helpful or incorrect. Parents and specialists get different summaries. A child does not see summaries. By default the summary comes from the mock mode (see `AI_MODE`). |
 
-Five "Could" requirements are not part of v0.2: the monthly view (FR-M3-06), the "Overdue" label (FR-M4-09), sharing an entry with chosen specialists (FR-M5-07), the edit history of an entry (FR-M5-08) and AI task suggestions (FR-M8-10). Every "Must" and "Should" requirement is implemented; see "Not implemented" in `docs/SRS.md`.
+Five "Could" requirements are not implemented: the monthly view (FR-M3-06), the "Overdue" label (FR-M4-09), sharing an entry with chosen specialists (FR-M5-07), the edit history of an entry (FR-M5-08) and AI task suggestions (FR-M8-10). Every "Must" and "Should" requirement is implemented; see "Not implemented" in `docs/SRS.md`.
 
 ## Team
 
