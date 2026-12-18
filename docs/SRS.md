@@ -2,7 +2,7 @@
 
 **Team name:** Team Helix  
 **Version:** ☐ First version (Week 6) ☒ Final (Week 10)  
-**Last updated:** 2026-12-06
+**Last updated:** 2026-12-17
 
 ---
 
@@ -66,7 +66,7 @@ The platform is a web-based decision support platform that brings together the p
 
 | ID | Requirement | Priority |
 |---|---|---|
-| FR-M4-01 | The system shall let a parent or a linked specialist assign a task to the child by entering a title, a description, a development area (motor, language, cognitive, social-emotional or self-care) and a due date. | Must |
+| FR-M4-01 | The system shall let a parent or a linked specialist assign a task to the child by entering a title, an optional description, a development area (motor, language, cognitive, social-emotional or self-care) and a due date. | Must |
 | FR-M4-02 | The system shall reject a new task and show an error when the title, development area or due date is missing, or when the development area is not one of the listed values. | Must |
 | FR-M4-03 | The system shall give every new task the status "To do". | Must |
 | FR-M4-04 | The system shall let the child see their own tasks with title, description, development area, due date and status. | Must |
@@ -81,7 +81,7 @@ The platform is a web-based decision support platform that brings together the p
 | ID | Requirement | Priority |
 |---|---|---|
 | FR-M5-01 | The system shall let a linked specialist add an entry for the child by entering a date, an entry type (must be one of: observation, session note, evaluation), a development area, a title and an observation text. | Must |
-| FR-M5-02 | The system shall reject a new entry and show an error when the date, entry type, development area, title or observation text is missing. | Must |
+| FR-M5-02 | The system shall reject a new entry and show an error when the date, entry type, development area, title or observation text is missing, or when the date is in the future. | Must |
 | FR-M5-03 | The system shall show the parent and every linked specialist all of the child's entries, each with its date, type, development area, title, text and the name of the specialist who wrote it. | Must |
 | FR-M5-04 | The system shall let a specialist edit an entry they created. | Must |
 | FR-M5-05 | The system shall mark an entry as "Edited" in the interface if it has been changed after its creation. | Must |
@@ -94,7 +94,7 @@ The platform is a web-based decision support platform that brings together the p
 | ID | Requirement | Priority |
 |---|---|---|
 | FR-M6-01 | The system shall let the parent and linked specialists upload a document for the child. | Must |
-| FR-M6-02 | The system shall accept only PDF and image files and reject other file types. | Must |
+| FR-M6-02 | The system shall accept only PDF, PNG and JPEG files and reject other file types. | Must |
 | FR-M6-03 | The system shall list the child's documents with name, type, uploader and upload date. | Must |
 | FR-M6-04 | The system shall let the parent and linked specialists view and download the child's documents. | Must |
 | FR-M6-05 | The system shall not show documents to the child, in the interface or through the API. | Must |
@@ -128,9 +128,9 @@ Example: if 4 tasks are due in the week and 3 are done, the completion rate is 7
 | FR-M8-09 | The system shall display an informative message and skip AI generation if there are no tasks, schedule events, or specialist entries recorded for the selected week. | Must |
 | FR-M8-10 | The system shall generate AI task suggestions based on the weekly records and let the parent or specialist approve or reject them. | Could |
 
-### Not implemented in v0.2
+### Not implemented
 
-The requirements below stay in the tables above, because requirement IDs are never deleted, but they are not implemented in v0.2. All of them are "Could" requirements; every "Must" and "Should" requirement is implemented.
+The requirements below stay in the tables above, because requirement IDs are never deleted, but they are not implemented in the final version (v1.0). All of them are "Could" requirements; every "Must" and "Should" requirement is implemented.
 
 | ID | Module | Requirement | Priority |
 |---|---|---|---|
@@ -204,3 +204,4 @@ flowchart LR
 | 2026-11-01 | M3, M5, and M8 requirements added | Zeynep Dila Tetik |
 | 2026-11-08 | Introduction, system accounts note, Flow 2 requirement links and use case diagram added | Kerem Alp Ustaoğlu |
 | 2026-12-06 | Final version (Week 10): version and date on the cover, and the list "Not implemented in v0.2" added to Section 2 | Kerem Alp Ustaoğlu |
+| 2026-12-17 | Final check against the code: the description of a task is optional (FR-M4-01), an entry date in the future is rejected (FR-M5-02), the accepted file types are PDF, PNG and JPEG (FR-M6-02), and the list of requirements that are not implemented is for the final version, not for v0.2 | Kerem Alp Ustaoğlu |
