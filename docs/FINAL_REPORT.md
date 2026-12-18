@@ -140,10 +140,25 @@ A parent or a linked specialist chooses a week and gets a summary of the child's
 
 ## 5. Testing and Quality
 
-<!-- Yağız. The kinds of tests (server unit and API tests, client component tests, end-to-end tests with
-Playwright including the three critical flows), how many tests there are at v1.0, coverage against
-NFR-05, what runs in CI on every pull request (build, lint, tests, E2E, CodeQL), how the reviews checked
-the tests (breaking the code on purpose to see that a test fails), and the Dependabot decisions. -->
+The project has three kinds of automated tests:
+
+- **Server tests (Jest and Supertest):** unit tests for the helpers and API tests that send real HTTP requests to the app with a test database. They check every endpoint for the success case, the validation errors and the access rules: no token (401), the wrong role and a child the user may not access (403).
+- **Client tests (Vitest and Testing Library):** component tests for the pages and unit tests for the helpers, with the API mocked.
+- **End-to-end tests (Playwright):** a real browser against the real backend and a freshly seeded database. There is at least one test for each module, and one for each of the three critical flows in the SDD: linking a specialist, assigning and completing a task, and the weekly AI summary. Several tests also call the API directly as a user without access, so the backend check is tested and not only the screen.
+
+| Tests at v1.0 | Count | Branch coverage |
+|---|---|---|
+| Server (Jest) | 812 | 95.3% |
+| Client (Vitest) | 611 | 94.5% |
+| End-to-end (Playwright) | 30 | – |
+
+NFR-05 asks for at least 60% branch coverage at v1.0. This limit is set in the Jest and Vitest configurations, so CI fails if the coverage falls below it.
+
+CI runs on every pull request: the server and the client are linted (oxlint, warnings count as errors) and tested with coverage, the client is built, and the end-to-end tests run in a second job. The end-to-end tests have no retries: a flaky test is fixed, not hidden. GitHub's CodeQL scans the code for security problems as well.
+
+The reviews checked the tests themselves, not only the code. When a reviewer was not sure that a test would notice a mistake, they broke the code on purpose and ran the test again. This found tests that passed for the wrong reason, for example an access test that only checked the message on the screen and not the API's answer (another example is in section 7). They were fixed before merging.
+
+Dependabot reported several alerts in dependencies during the project. We updated where the fix was in the allowed versions, as for `semver` and the critical alert in the Vite development server. Where the only fix was a new major version that another package does not allow yet, we checked the real risk and dismissed the alert with the reason written down: the `tar` alerts, because `sqlite3` requires `tar` 7, and the `glob` and `minimatch` alerts, which come only through Jest and never see user input. When this report was written, no alert was open.
 
 ## 6. Project Management
 
@@ -213,6 +228,6 @@ Its suggestions still had to be checked. In one review it reported that a form d
 
 | Member | Contributions |
 |---|---|
-| Yağız Yalçınöz | |
+| Yağız Yalçınöz | Project manager: sprint planning and the Jira board, the PMP, the releases v0.0 to v1.0. Modules M1, M2 and M6. CI (lint, tests, coverage, end-to-end job). Review of the teammates' pull requests, dependency updates and Dependabot alerts. The final checks of M1, M2 and M6 in the SDD, the screenshots in the SDD, and sections 1, 3.1, 3.2, 5 and 6 of this report. |
 | Zeynep Dila Tetik | Modules M3, M5 and M8, including the AI module (the prompts, the mock mode and the stored summaries) and the choice of the Gemini model for the demo. End-to-end tests for the schedule, the specialist entries and the summary feedback, and the UI polish of the M3, M5 and M8 pages. The M3, M5, M8 and AI module parts of the SDD and their final check. Reviews of the teammates' pull requests. Sections 3.3 and the M3, M5 and M8 parts of section 4 of this report. |
 | Kerem Alp Ustaoğlu | |
