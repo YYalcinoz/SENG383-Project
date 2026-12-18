@@ -78,10 +78,17 @@ See [SDD, access control](SDD.md#access-control) and [rate limits](SDD.md#rate-l
 
 ### 3.3 AI module
 
-<!-- Zeynep. The single AI module, the mock mode for tests and CI, the role-based prompts, what is sent to
-the AI and what is not (no names, ids or emails), the safety rules (no diagnosis), the source links and
-the feedback, the stored summary and the result of the test with the real Gemini API. Link to
-the SDD AI module section. -->
+All AI calls go through one module, `server/src/ai/`; the summary route builds the list of records and never calls the Gemini SDK itself. The module has two modes. In `mock` mode it returns a fixed text built from the record counts, which starts with "(Mock summary)"; in `gemini` mode it sends the prompt to the Gemini API with a 15-second timeout. The tests always run in mock mode, whatever `.env` says, so the tests and CI never call an outside service and always get the same text (FR-M8-07).
+
+There is one prompt for parents and one for specialists (FR-M8-03). The parent prompt asks for plain language: what was done this week and what is still planned. The specialist prompt groups the week by development area, with the tasks and the entries, and their types, in each area. Both prompts contain the same rules: use only the given records, say when information is missing, and never make decisions, diagnoses or treatment suggestions (FR-M8-04).
+
+Only records that the user may see are sent (FR-M8-02): the backend checks the access first and then selects the records of the week. It adds no names, email addresses or ids; the child is called "the child". Titles and notes are sent as the user wrote them, so a note can still contain a first name; this is acceptable only because all data in the system is synthetic (NFR-03). The records are placed between delimiters as data that must not be followed as instructions, and the answer is shown as plain text, never as HTML, so a note cannot turn into an attack on the page.
+
+The page shows the summary with the "AI-generated" label, the time it was written and a link to each record it is based on (FR-M8-05). The links are built by the backend from the records it sent, not from the AI's answer, so the model cannot invent a source. Under the summary the page says that it can be wrong and is not a diagnosis, and the user can rate it "Helpful" or "Incorrect info" (FR-M8-06). A week without records gets a message and no AI call (FR-M8-09). The last summary of each week and role is stored with a hash of its input, so the AI is called again only when a record of the week changes; opening the same week again is fast and uses no quota. If the AI fails or does not answer in time, the page shows a message with "Try again", and the rest of the app keeps working.
+
+Tests with the real Gemini API found two problems that the mock mode could not show. First, the specialist summary left out the tasks and called areas with done tasks "no records"; the prompt was fixed. Second, during the demo preparation the larger models on the free tier (`gemini-3.6-flash` to `gemini-3.8-flash`) took 20 to 90 seconds or returned 503, so the page showed an error after 15 seconds. `gemini-3.5-flash-lite` wrote the same weekly summaries in about 3 seconds, so it is the model we use. Its summaries matched the records, and the problem with the tasks did not come back. One weakness remains: the specialist summary sometimes starts every task line with "Task done:", even for a task it then calls "to do". This is why the summary is labelled and links to its records: the reader checks it against them.
+
+See [SDD, AI module](SDD.md#ai-module-m8) for the prompts, the limits on the input and the stored summaries.
 
 ## 4. Modules
 
@@ -105,9 +112,17 @@ A parent links a registered specialist to their child by typing the specialist's
 
 ### M3 – Weekly schedule
 
+Parents and linked specialists add events for the child with a title, a date, a time and a type (school, support, health, sports or other), and see the child's week from Monday to Sunday, with today highlighted. "Previous week", "This week" and "Next week" move between weeks, and the shown week is kept in the address, so a reload or a link opens the same week; the AI summary uses this to link an event to its own week. The child sees their own schedule for this week and next week, but cannot add events. The week is always computed on the backend with the same function as in M7 and M8, so the three modules agree on which days a week has.
+
+![Weekly schedule](img/schedule.png)
+
 ### M4 – Tasks
 
 ### M5 – Specialist entries
+
+A linked specialist writes dated entries about the child: an observation, a session note or an evaluation, with a development area, a title and a text. A date in the future is rejected. The parent and every linked specialist see all entries with the name of the specialist who wrote them, but only the author can edit an entry, and an edited entry is labelled "Edited". The child never sees entries, in the interface or in the API. An entry being written is kept when the session expires and filled in again after the login, so a long note is not lost.
+
+![Specialist entries](img/entries.png)
 
 ### M6 – Documents
 
@@ -118,6 +133,10 @@ Parents and linked specialists upload PDF, PNG and JPEG files of at most 10 MB f
 ### M7 – Weekly statistics
 
 ### M8 – Role-based AI summary
+
+A parent or a linked specialist chooses a week and gets a summary of the child's tasks, events and specialist entries in that week. The parent gets it in plain language; the specialist gets it grouped by development area. The summary is labelled "AI-generated", shows when it was written and links to every record it is based on, and the user can rate it "Helpful" or "Incorrect info". A week without records shows a message instead of a summary, and the child cannot see summaries. Section 3.3 describes the AI module behind this page.
+
+![AI summary](img/summary.png)
 
 ## 5. Testing and Quality
 
@@ -174,7 +193,11 @@ We used AI tools during the whole project, but as a helper and not as a member o
 
 The AI also made mistakes, and checking its work by hand mattered. It suggested forcing `tar` 8 to close the Dependabot alerts in `tar`; this broke the install of `sqlite3`, which requires `tar` 7, so we did not use it and dismissed the alerts with a reason instead. A count of our Jira tasks was wrong because the export left out two tasks without an epic, and the translation of the code comments into English missed seven comments in YAML and SVG files, which a later search of the whole repository found.
 
-<!-- Zeynep and Kerem: add your example here (what you used AI for, what you checked yourself, one suggestion you did not use). -->
+**Zeynep (M3, M5, M8):** I used Claude, an AI assistant, to plan my tasks, to write code and tests, and to review the teammates' pull requests. I ran every test on my own computer and made the commits and pull requests myself. It was most useful where a problem was hard to see: an end-to-end test of the summary failed only sometimes in CI, and it found that the test read the summary before the new week had loaded; the test now waits for the week heading to change.
+
+Its suggestions still had to be checked. In one review it reported that a form draft could appear on another child's page; when we read the code again, this could not happen, because the page removes the forms while it loads the new child, so the comment was withdrawn and a sentence in the PMP that had used it was corrected. When the Gemini API was too slow for the demo, it suggested a lower "thinking level" for the model; I measured it, it did not help, so it was not used, and the measurements led to the lighter model instead (section 3.3).
+
+<!-- Kerem: add your example here (what you used AI for, what you checked yourself, one suggestion you did not use). -->
 
 ## 8. Final Evaluation and Demo
 
@@ -187,7 +210,10 @@ The AI also made mistakes, and checking its work by hand mattered. It suggested 
 - **Yağız:** Designing access control once, in the backend, paid off. Because every endpoint about a child goes through the same database check, each new module was protected from its first line, and a specialist loses access the moment they are unlinked. Checking the same rule in the end-to-end tests by calling the API directly, and not only through the pages, found a test that only checked the interface.
 - **Yağız:** Reviews are worth the time when they run the code. Most problems the reviews found were not visible in the diff, only when the tests were broken on purpose or the page was opened in a browser.
 
-<!-- Zeynep and Kerem: add at least one point each. -->
+- **Zeynep:** Test with the real AI early, and under the conditions of the demo. The mock mode made the tests fast and stable, but it hid both problems that the real API showed: a prompt that made the model leave out the tasks, and models that were too slow for our timeout on the free tier. A direct call to the API, outside the app, showed in a few minutes that the key and the network worked and that the delay was on the provider's side.
+- **Zeynep:** End-to-end tests that share one seeded database must wait for what the user would see, not only for a click to finish. A test that read the page too early passed on our computers and failed only sometimes in CI.
+
+<!-- Kerem: add at least one point. -->
 
 ### Future work
 
@@ -203,5 +229,5 @@ The AI also made mistakes, and checking its work by hand mattered. It suggested 
 | Member | Contributions |
 |---|---|
 | Yağız Yalçınöz | Project manager: sprint planning and the Jira board, the PMP, the releases v0.0 to v1.0. Modules M1, M2 and M6. CI (lint, tests, coverage, end-to-end job). Review of the teammates' pull requests, dependency updates and Dependabot alerts. The final checks of M1, M2 and M6 in the SDD, the screenshots in the SDD, and sections 1, 3.1, 3.2, 5 and 6 of this report. |
-| Zeynep Dila Tetik | |
+| Zeynep Dila Tetik | Modules M3, M5 and M8, including the AI module (the prompts, the mock mode and the stored summaries) and the choice of the Gemini model for the demo. End-to-end tests for the schedule, the specialist entries and the summary feedback, and the UI polish of the M3, M5 and M8 pages. The M3, M5, M8 and AI module parts of the SDD and their final check. Reviews of the teammates' pull requests. Section 3.3 and the M3, M5 and M8 parts of section 4 of this report. |
 | Kerem Alp Ustaoğlu | |
