@@ -137,7 +137,7 @@ NFR-05 asks for at least 60% branch coverage at v1.0. This limit is set in the J
 
 CI runs on every pull request: the server and the client are linted (oxlint, warnings count as errors) and tested with coverage, the client is built, and the end-to-end tests run in a second job. The end-to-end tests have no retries: a flaky test is fixed, not hidden. GitHub's CodeQL scans the code for security problems as well.
 
-The reviews checked the tests themselves, not only the code. When a reviewer was not sure that a test would notice a mistake, they broke the code on purpose and ran the test again. This found tests that passed for the wrong reason: a test for the cached summary also passed with the cache turned off, and an access test only checked the message on the screen and not the API's answer. Both were fixed before merging.
+The reviews checked the tests themselves, not only the code. When a reviewer was not sure that a test would notice a mistake, they broke the code on purpose and ran the test again. This found tests that passed for the wrong reason, for example an access test that only checked the message on the screen and not the API's answer (another example is in section 7). They were fixed before merging.
 
 Dependabot reported several alerts in dependencies during the project. We updated where the fix was in the allowed versions, as for `semver` and the critical alert in the Vite development server. Where the only fix was a new major version that another package does not allow yet, we checked the real risk and dismissed the alert with the reason written down: the `tar` alerts, because `sqlite3` requires `tar` 7, and the `glob` and `minimatch` alerts, which come only through Jest and never see user input. When this report was written, no alert was open.
 
@@ -202,6 +202,6 @@ The AI also made mistakes, and checking its work by hand mattered. It suggested 
 
 | Member | Contributions |
 |---|---|
-| Yağız Yalçınöz | Project manager: sprint planning and the Jira board, the PMP, the releases v0.0 to v1.0. Modules M1, M2 and M6. CI (lint, tests, coverage, end-to-end job). Review of every pull request, dependency updates and Dependabot alerts. The final checks of M1, M2 and M6 in the SDD, the screenshots in the SDD, and sections 1, 3.1, 3.2, 5 and 6 of this report. |
+| Yağız Yalçınöz | Project manager: sprint planning and the Jira board, the PMP, the releases v0.0 to v1.0. Modules M1, M2 and M6. CI (lint, tests, coverage, end-to-end job). Review of the teammates' pull requests, dependency updates and Dependabot alerts. The final checks of M1, M2 and M6 in the SDD, the screenshots in the SDD, and sections 1, 3.1, 3.2, 5 and 6 of this report. |
 | Zeynep Dila Tetik | |
 | Kerem Alp Ustaoğlu | |
