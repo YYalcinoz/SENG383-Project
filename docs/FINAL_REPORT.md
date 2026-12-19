@@ -45,10 +45,23 @@ It has eight modules:
 
 ## 2. Requirements
 
-<!-- Kerem. Half a page. How the requirements are organized (one table per module, Must / Should / Could),
-the non-functional requirements in one or two sentences, and the three critical flows. List the five
-Could requirements that are not implemented (SRS, section 2) with one line each on why they were left out
-(time; every Must and Should requirement is implemented). Link to the SRS. -->
+The requirements are in the [SRS](SRS.md). There is one table for each module, and each requirement has an ID such as FR-M4-05, a sentence that starts with "The system shall" and a priority. There are 61 functional requirements: 53 Must, 3 Should and 5 Could. The IDs are never deleted or reused, so a test, a comment or a pull request that names an ID always points to the same requirement.
+
+There are five non-functional requirements. Passwords are stored only as bcrypt hashes (NFR-01). Every request about a child is authorized on the server: 401 without a valid token and 403 outside the user's permissions (NFR-02). The system uses only synthetic data, and the AI receives only data that the user may see (NFR-03). The application can be installed from a clean clone with `npm install`, `npm run seed` and `npm start` (NFR-04). All tests run in CI on every pull request, and branch coverage must be at least 40% at v0.2 and 60% at v1.0 (NFR-05).
+
+The SRS also describes three critical flows with acceptance criteria. They are the flows that the whole system depends on, and each one has an end-to-end test:
+
+- **Flow 1:** a parent links a specialist, and after the parent unlinks them the specialist's requests about the child are refused.
+- **Flow 2:** a specialist assigns a task, the child marks it as done, and the specialist sees it as done.
+- **Flow 3:** a parent opens the weekly summary and sees it labelled "AI-generated", with links to the records it is based on.
+
+Every Must and Should requirement is implemented. Five Could requirements are not, and the SRS lists them in the section "Not implemented". All five were left out because of time, after the Must and Should requirements were finished:
+
+- **FR-M3-06, monthly view:** the weekly view already shows every event of a week, so the schedule can be used without it.
+- **FR-M4-09, "Overdue" label:** the due date and the status are shown for every task, so a late task can still be seen.
+- **FR-M5-07, sharing an entry with chosen specialists:** every linked specialist sees all of the child's records (FR-M2-07), so this would have needed a new access rule for entries, on top of the check of the link.
+- **FR-M5-08, edit history of an entry:** an edited entry is marked "Edited", but the earlier versions are not kept.
+- **FR-M8-10, AI task suggestions:** this needs an approval step, and the AI would add data to the system, not only text to read.
 
 ## 3. Architecture and Design
 
@@ -92,12 +105,6 @@ See [SDD, AI module](SDD.md#ai-module-m8) for the prompts, the limits on the inp
 
 ## 4. Modules
 
-<!-- One short paragraph per module (what the user can do, anything special in the design) and one
-screenshot from docs/img. Each module owner writes their own:
-- M1 Login and roles, M2 Linking specialists, M6 Documents: Yağız
-- M3 Weekly schedule, M5 Specialist entries, M8 AI summary: Zeynep
-- M4 Tasks, M7 Weekly statistics: Kerem -->
-
 ### M1 – Login and roles
 
 A user logs in with their email and password and lands on the home page of their role: a parent sees their children, a specialist the children linked to them, and a child their own modules. A page of another role cannot be opened, and "Log out" ends the session. When the token expires during work, the app goes to the login page and returns to the same page after the login; an entry being written is kept and filled in again (M5).
@@ -118,6 +125,10 @@ Parents and linked specialists add events for the child with a title, a date, a 
 
 ### M4 – Tasks
 
+A parent or a linked specialist assigns a task to the child with a title, an optional description, a development area and a due date. The form shows what is missing before it sends anything. Every new task starts as "To do". The parent and the specialists see all of the child's tasks in the order of their due dates, each with its status and the name of the person who assigned it. The child sees their own tasks and marks them as done. Only the child can do this: the same request from a parent or a specialist gets 403. Marking a task as done twice is not an error and keeps the first time. The child's own page takes the child's id from the login and never from the address.
+
+![Tasks page](img/tasks.png)
+
 ### M5 – Specialist entries
 
 A linked specialist writes dated entries about the child: an observation, a session note or an evaluation, with a development area, a title and a text. A date in the future is rejected. The parent and every linked specialist see all entries with the name of the specialist who wrote them, but only the author can edit an entry, and an edited entry is labelled "Edited". The child never sees entries, in the interface or in the API. An entry being written is kept when the session expires and filled in again after the login, so a long note is not lost.
@@ -131,6 +142,10 @@ Parents and linked specialists upload PDF, PNG and JPEG files of at most 10 MB f
 ![Documents page](img/documents.png)
 
 ### M7 – Weekly statistics
+
+A parent or a linked specialist sees how many of the child's tasks were done in one week (Monday to Sunday), in total and for each of the five development areas, for example "3 / 4, 75%". The rate is a whole number. A week without tasks shows "No tasks this week" and not 0%, because they are not the same. The page opens on the current week and has "Previous week", "This week" and "Next week" buttons; the week is kept in the address, so a refresh keeps it. A task counts in the week of its due date and is done if it is done now, even if it was finished later. The bar is only decoration; the numbers are also written as text. M7 has no table of its own: the backend counts the tasks again on every request. A child cannot see statistics, and the API refuses the request.
+
+![Weekly statistics page](img/weekly-statistics.png)
 
 ### M8 – Role-based AI summary
 
@@ -197,7 +212,7 @@ The AI also made mistakes, and checking its work by hand mattered. It suggested 
 
 Its suggestions still had to be checked. In one review it reported that a form draft could appear on another child's page; when we read the code again, this could not happen, because the page removes the forms while it loads the new child, so the comment was withdrawn and a sentence in the PMP that had used it was corrected. When the Gemini API was too slow for the demo, it suggested a lower "thinking level" for the model; I measured it, it did not help, so it was not used, and the measurements led to the lighter model instead (section 3.3).
 
-<!-- Kerem: add your example here (what you used AI for, what you checked yourself, one suggestion you did not use). -->
+**Kerem (M4, M7):** I used Claude, an AI assistant, to prepare my pull requests (code, tests and the description), to explain my own code so that I can answer questions about it, to review my teammates' pull requests, and to check the SRS and the SDD against the code. I copied every change into my own branch, ran the client tests, the lint and the end-to-end tests on my computer, and wrote the commit and the pull request myself. This mattered more than once. The AI could not reproduce a failing end-to-end test that only failed in the full run on my computer; I ran the tests in different combinations until I found which test file caused it, and the fix was then confirmed by a full run. It also wrote requirement numbers from memory in the first version of one pull request, and they were wrong. After that we read the SRS before writing a number, and in the final check of the SRS and SDD every claim was compared with the code. One suggestion we did not keep was the borderless "quiet" style for the week buttons of the statistics page; the reviewer asked for ordinary buttons like on the other pages, and we changed it.
 
 ## 8. Final Evaluation and Demo
 
@@ -213,7 +228,7 @@ Its suggestions still had to be checked. In one review it reported that a form d
 - **Zeynep:** Test with the real AI early, and under the conditions of the demo. The mock mode made the tests fast and stable, but it hid both problems that the real API showed: a prompt that made the model leave out the tasks, and models that were too slow for our timeout on the free tier. A direct call to the API, outside the app, showed in a few minutes that the key and the network worked and that the delay was on the provider's side.
 - **Zeynep:** End-to-end tests that share one seeded database must wait for what the user would see, not only for a click to finish. A test that read the page too early passed on our computers and failed only sometimes in CI.
 
-<!-- Kerem: add at least one point. -->
+- **Kerem:** Poor planning and communication make more work. When two pull requests changed the same file, for example the same comment in the end-to-end test configuration, the second one had a conflict that had to be solved by hand before it could be merged. Telling each other early which files we change would have avoided this. Working with other people also means that you are not alone with a problem: when a test failed only on my computer, a teammate fixed it, and every review found something that I had not seen myself.
 
 ### Future work
 
@@ -230,4 +245,4 @@ Its suggestions still had to be checked. In one review it reported that a form d
 |---|---|
 | Yağız Yalçınöz | Project manager: sprint planning and the Jira board, the PMP, the releases v0.0 to v1.0. Modules M1, M2 and M6. CI (lint, tests, coverage, end-to-end job). Review of the teammates' pull requests, dependency updates and Dependabot alerts. The final checks of M1, M2 and M6 in the SDD, the screenshots in the SDD, and sections 1, 3.1, 3.2, 5 and 6 of this report. |
 | Zeynep Dila Tetik | Modules M3, M5 and M8, including the AI module (the prompts, the mock mode and the stored summaries) and the choice of the Gemini model for the demo. End-to-end tests for the schedule, the specialist entries and the summary feedback, and the UI polish of the M3, M5 and M8 pages. The M3, M5, M8 and AI module parts of the SDD and their final check. Reviews of the teammates' pull requests. Section 3.3 and the M3, M5 and M8 parts of section 4 of this report. |
-| Kerem Alp Ustaoğlu | |
+| Kerem Alp Ustaoğlu | M4 (tasks) and M7 (weekly statistics): the tasks and statistics pages and their tests; the M4 and M7 parts of the SRS and the SDD; end-to-end tests for the tasks and statistics modules; the role check on the tasks list; UI polish of the tasks, "My tasks" and statistics pages; the final check of the SRS and of the M4 and M7 sections of the SDD; reviews of teammates' pull requests. |
