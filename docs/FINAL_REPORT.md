@@ -179,7 +179,7 @@ Dependabot reported several alerts in dependencies during the project. We update
 
 We worked in nine one-week sprints (Monday–Sunday) that followed the course weeks, from Sprint 1 (19 Oct) to Sprint 9 (14–20 Dec). Every sprint had a goal and ended with a deliverable of the course: a PMP section, a release or an evaluation.
 
-The work was planned and tracked in Jira (114 tasks in 16 epics; Scrum template, board columns To Do → In Progress → In Review → Done). Each module, each document and each PMP section was an epic with one owner, so it was always clear who answered for what. Every task had its own branch and pull request, both named with the task's key, so Jira showed the pull request and its checks on the task. A teammate reviewed every pull request, and a Jira automation moved the task to Done when its pull request was merged into `main`.
+The work was planned and tracked in Jira (114 tasks, 109 of them in 16 epics; Scrum template, board columns To Do → In Progress → In Review → Done). Each module, each document and each PMP section was an epic with one owner, so it was always clear who answered for what. Every task had its own branch and pull request, both named with the task's key, so Jira showed the pull request and its checks on the task. A teammate reviewed every pull request, and a Jira automation moved the task to Done when its pull request was merged into `main`.
 
 | Release | Date | Content |
 |---|---|---|
