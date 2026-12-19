@@ -6,7 +6,7 @@ SENG 383 Software Project III (Fall 2026) term project by **Team Helix**.
 
 A web-based decision support platform that brings parents, specialists and children together around a shared weekly schedule, task list and observation record. An AI component summarizes the week's records for each reader according to their role; it supports decisions and never makes them.
 
-> **Status: v0.2.** All eight modules (M1–M8) are ready. The frontend, backend and database are connected, and their unit, integration and end-to-end tests (including the three critical flows of the SRS) run in CI on every pull request. The final version (v1.0) is planned for 20 Dec 2026. Released versions are listed on the [Releases page](https://github.com/YYalcinoz/SENG383-Project/releases); see `docs/PMP.md` for the plan.
+> **Status: v1.0 (final).** All eight modules (M1–M8) are ready, and every Must and Should requirement of the SRS is implemented. The frontend, backend and database are connected, and their unit, integration and end-to-end tests (including an end-to-end test for each module and the three critical flows of the SRS) run in CI on every pull request. Released versions are listed on the [Releases page](https://github.com/YYalcinoz/SENG383-Project/releases); see `docs/PMP.md` for the plan.
 
 ## Modules
 
@@ -210,5 +210,6 @@ docs/                    SRS, SDD and PMP
 - [Software Requirements Specification](docs/SRS.md)
 - [Software Design Document](docs/SDD.md)
 - [Project Management Plan](docs/PMP.md)
+- [Final Report](docs/FINAL_REPORT.md)
 - [Releases](https://github.com/YYalcinoz/SENG383-Project/releases)
 - [Jira board](https://teamhelix.atlassian.net/jira/software/projects/HLX/boards/1)
