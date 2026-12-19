@@ -44,19 +44,19 @@ The Jira space uses the Scrum template with the board columns To Do → In Progr
 | PMP-3 | Yağız Yalçınöz | 2 | Sprints 3–4 |
 | PMP-4 | Yağız Yalçınöz | 1 | Sprint 5 |
 | PMP-5 | Yağız Yalçınöz | 1 | Sprint 7 |
-| PMP-6 | Yağız Yalçınöz | 0 | Sprint 8 |
-| M1 | Yağız Yalçınöz | 26 | Sprint 2 (walking skeleton), Sprints 3–4 |
-| M2 | Yağız Yalçınöz | 6 | Sprints 3–5 |
-| M3 | Zeynep Dila Tetik | 6 | Sprints 3–5 |
-| M4 | Kerem Alp Ustaoğlu | 5 | Sprints 4–5 |
-| M5 | Zeynep Dila Tetik | 2 | Sprints 5–6 |
+| PMP-6 | Yağız Yalçınöz | 1 | Sprint 8 |
+| M1 | Yağız Yalçınöz | 31 | Sprint 2 (walking skeleton), Sprints 3–4 |
+| M2 | Yağız Yalçınöz | 7 | Sprints 3–5 |
+| M3 | Zeynep Dila Tetik | 8 | Sprints 3–5 |
+| M4 | Kerem Alp Ustaoğlu | 7 | Sprints 4–5 |
+| M5 | Zeynep Dila Tetik | 3 | Sprints 5–6 |
 | M6 | Yağız Yalçınöz | 3 | Sprints 5–6 |
-| M7 | Kerem Alp Ustaoğlu | 2 | Sprints 6–7 |
-| M8 | Zeynep Dila Tetik | 6 | Sprints 5–7 |
-| SRS | Kerem Alp Ustaoğlu | 7 | Sprint 2 (first version), Sprint 3 (remaining sections), Sprint 7 (final) |
-| DESIGN | Kerem Alp Ustaoğlu | 12 | Sprint 2 (first version), Sprint 3 (remaining sections), Sprint 7 (final) |
+| M7 | Kerem Alp Ustaoğlu | 3 | Sprints 6–7 |
+| M8 | Zeynep Dila Tetik | 9 | Sprints 5–7 |
+| SRS | Kerem Alp Ustaoğlu | 8 | Sprint 2 (first version), Sprint 3 (remaining sections), Sprint 7 (final) |
+| DESIGN | Kerem Alp Ustaoğlu | 19 | Sprint 2 (first version), Sprint 3 (remaining sections), Sprint 7 (final) |
 
-Walking skeleton tasks are tracked under M1, as the skeleton is the foundation of the first module. Each module owner is responsible for the module and creates its tasks at the start of the sprints in which it is planned; individual tasks may be assigned to other team members. The task counts above show the state at the end of Sprint 7; tasks already created for Sprint 8 are not counted yet, and the counts will grow accordingly.
+Walking skeleton tasks are tracked under M1, as the skeleton is the foundation of the first module. Each module owner is responsible for the module and creates its tasks at the start of the sprints in which it is planned; individual tasks may be assigned to other team members. The task counts above are final, at the release of v1.0: 114 tasks in nine sprints, 109 of them in the 16 epics. Five tasks belong to no epic: the npm install check, the test environment, the dependency updates, the code comments in English and the final report.
 
 ### Sprint Plan
 
@@ -197,13 +197,19 @@ All eight modules are complete. Every Must and Should requirement is implemented
 
 ## PMP-6. Retrospective
 
-We reviewed how the team used Jira over eight one-week sprints using the board, the Jira export and the pull requests. Of the 102 tasks in Sprints 1–8, 100 belonged to epics and two had no epic. The counts in PMP-2 cover only the first seven sprints.
+We reviewed how the team used Jira over eight one-week sprints using the board, the Jira export and the pull requests. Of the 103 tasks in Sprints 1–8, 100 belonged to epics and three had no epic.
 
 **Jira board screenshot:**
 
 ![Jira board at the end of Sprint 8](img/sprint8-board.png)
 
 *Board at the end of Sprint 8 (13 Dec 2026): 16 of 17 tasks done. Only this PMP section (HLX-111) was still in progress when the screenshot was taken.*
+
+**After the retrospective (Sprint 9):** In the last sprint we applied two of the points below. 9 of the 11 tasks had a description when they were created, and the two most important tasks had the priority High: the code comments in English and the release.
+
+![Jira board at the end of Sprint 9](img/sprint9-board.png)
+
+*Board at the end of Sprint 9 (19 Dec 2026): 10 of 11 tasks done. Only the release of v1.0 (HLX-132) was in review when the screenshot was taken.*
 
 **What worked well in using Jira:**
 
