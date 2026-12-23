@@ -1,8 +1,8 @@
 # Final Report
 
-**Project:** AI-Assisted Child Development Platform
-**Course:** SENG 383 Software Project III (Fall 2026)
-**Team:** Team Helix: Yağız Yalçınöz, Zeynep Dila Tetik, Kerem Alp Ustaoğlu
+**Project:** AI-Assisted Child Development Platform\
+**Course:** SENG 383 Software Project III (Fall 2026)\
+**Team:** Team Helix: Yağız Yalçınöz, Zeynep Dila Tetik, Kerem Alp Ustaoğlu\
 **Version:** v1.0 (20 Dec 2026), [Releases page](https://github.com/YYalcinoz/SENG383-Project/releases)
 
 This report summarizes the project. The details are in the other documents, and the report refers to them instead of repeating them:
@@ -10,13 +10,6 @@ This report summarizes the project. The details are in the other documents, and 
 - [SRS](SRS.md): requirements and critical flows
 - [SDD](SDD.md): architecture, data model, API formats and screenshots
 - [PMP](PMP.md): plan, sprints, progress reviews and retrospective
-
-<!--
-Notes for the authors (delete each note when the section is written):
-- Write in the same plain English as the other documents. Short sentences, no marketing words.
-- Keep each section short: summarize and link to the SRS, SDD or PMP section with the details.
-- Numbers (tests, coverage, tasks) must match the documents and the v1.0 state.
--->
 
 ---
 
@@ -214,11 +207,7 @@ Its suggestions still had to be checked. In one review it reported that a form d
 
 **Kerem (M4, M7):** I used Claude, an AI assistant, to prepare my pull requests (code, tests and the description), to explain my own code so that I can answer questions about it, to review my teammates' pull requests, and to check the SRS and the SDD against the code. I copied every change into my own branch, ran the client tests, the lint and the end-to-end tests on my computer, and wrote the commit and the pull request myself. This mattered more than once. The AI could not reproduce a failing end-to-end test that only failed in the full run on my computer; I ran the tests in different combinations until I found which test file caused it, and the fix was then confirmed by a full run. It also wrote requirement numbers from memory in the first version of one pull request, and they were wrong. After that we read the SRS before writing a number, and in the final check of the SRS and SDD every claim was compared with the code. One suggestion we did not keep was the borderless "quiet" style for the week buttons of the statistics page; the reviewer asked for ordinary buttons like on the other pages, and we changed it.
 
-## 8. Final Evaluation and Demo
-
-<!-- After 21 Dec. What was shown in the lab, the feedback, and the link to the demo video. -->
-
-## 9. Lessons Learned and Future Work
+## 8. Lessons Learned and Future Work
 
 ### Lessons learned
 
@@ -237,9 +226,7 @@ Its suggestions still had to be checked. In one review it reported that a form d
 - A longer session without logging in again: the token expires after 2 hours and there is no refresh token.
 - Running the platform on a server for real users, with a server database, HTTPS and backups, instead of the local SQLite file.
 
-## 10. Team Contributions
-
-<!-- Everyone writes their own row: modules, documents and other work (reviews, tests, CI, releases). -->
+## 9. Team Contributions
 
 | Member | Contributions |
 |---|---|
